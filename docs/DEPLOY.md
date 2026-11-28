@@ -204,6 +204,7 @@ Trước khi phân tích số liệu thử nghiệm (RQ3), chép một bản sao
 | Tin nhắn không đến ngay (phải đợi khoảng 10 giây) | Kênh WebSocket không kết nối được, app tự chuyển sang tải lại định kỳ: kiểm tra đã chép `deploy/nginx-badminton.conf` mới (có `location = /api/ws`) và reload Nginx; `CLIENT_URL` trong `backend/.env` phải đúng `https://sv22.bcse-vju.com`; xem `pm2 logs badminton-backend` |
 | Web báo lỗi 502 | Backend không chạy: `pm2 ls`, `pm2 logs badminton-backend --lines 50` |
 | Lỗi 52x trang Cloudflare | Nginx không chạy hoặc máy chủ tắt: `systemctl status nginx` |
+| Ngay sau khi cập nhật, tab mở từ trước báo "Không tạo được file PDF" | Tab đó còn chạy bản cũ, thư viện PDF của bản cũ đã bị thay. Từ 29/11/2026: `deploy.sh` giữ file của bản trước 7 ngày, trang tự tải lại khi thiếu file; nếu vẫn gặp, tải lại trang (Ctrl + F5) |
 | `deploy.sh` dừng ở "Thiếu backend/.env" | Làm lại mục 3.3 |
 | Backend khởi động rồi tắt ngay | Thường do `.env`: thiếu `JWT_SECRET` / `MONGODB_URI` hoặc `JWT_SECRET` quá ngắn; xem `pm2 logs` |
 | Tham gia kèo báo lỗi 500 | MongoDB không phải replica set: xem log khi khởi động, mục 2 |
