@@ -50,7 +50,14 @@ main() {
 
     step "Frontend: chép bản build vào $WEB_ROOT"
     sudo rm -rf "$WEB_ROOT.new" "$WEB_ROOT.old"
-    sudo cp -r frontend/dist "$WEB_ROOT.new"
+    sudo mkdir -p "$WEB_ROOT.new/assets"
+    # Giữ lại file của bản trước: tab đang mở từ trước vẫn tải được phần tải sau (thư viện PDF…)
+    # thay vì lỗi 404. Chép file cũ vào trước (giữ ngày sửa, bỏ file cũ hơn 7 ngày), bản mới chép đè lên sau.
+    if [ -d "$WEB_ROOT/assets" ]; then
+        sudo cp -rp "$WEB_ROOT/assets/." "$WEB_ROOT.new/assets/"
+        sudo find "$WEB_ROOT.new/assets" -type f -mtime +7 -delete
+    fi
+    sudo cp -r frontend/dist/. "$WEB_ROOT.new/"
     # Nginx (www-data) phải đọc được, kể cả khi terminal đang đặt umask chặt (vd: 077)
     sudo chmod -R a+rX "$WEB_ROOT.new"
     if [ -d "$WEB_ROOT" ]; then sudo mv "$WEB_ROOT" "$WEB_ROOT.old"; fi
