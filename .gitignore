@@ -30,3 +30,6 @@ backend/uploads/
 # Hướng dẫn cho trợ lý lập trình AI, chỉ dùng trên máy
 AGENTS.md
 CLAUDE.md
+
+# Kết quả chạy E2E (ảnh chụp, file tải về, log backend)
+e2e/output/
