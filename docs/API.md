@@ -1,7 +1,12 @@
 # Đặc tả API — Badminton Matching
 
-> Cập nhật: 27/11/2026. Địa chỉ gốc khi chạy trên máy: `http://localhost:8080/api`.
+> Cập nhật: 02/12/2026. Địa chỉ gốc khi chạy trên máy: `http://localhost:8080/api`.
 > Tài liệu liên quan: [project.md](project.md) (quy tắc BR-xx) · [database.md](database.md)
+> Sơ đồ API (3 trang: kiến trúc, danh sách endpoint, luồng chính): [diagrams/api.drawio](diagrams/api.drawio), mở bằng https://app.diagrams.net hoặc extension Draw.io Integration trong VS Code.
+
+![Hình 1. Kiến trúc phân lớp của API: Client, biên mạng (Cloudflare, Nginx), ứng dụng (middleware, 5 module, lớp xử lý), dữ liệu](diagrams/API.drawio.png)
+
+*Hình 1. Kiến trúc phân lớp của API. Request đi từ trái sang phải: Client → Cloudflare → Nginx → middleware → module → Controller / Service / Model → MongoDB, thư mục ảnh, Gmail SMTP. Danh sách endpoint và sơ đồ tuần tự nằm ở trang 2, 3 của file draw.io.*
 
 ## 1. Quy ước chung
 
@@ -183,7 +188,7 @@ Phản hồi của các endpoint có giới hạn kèm header chuẩn `RateLimit
 | POST | `/auth/forgot-password` | | Gửi mã 4 số qua email |
 | POST | `/auth/reset-password` | | Đặt mật khẩu mới bằng email + mã 4 số |
 | GET | `/users/me` | Có | Thông tin của mình |
-| PUT | `/users/me` | Có | Sửa tên, giới tính, trình độ |
+| PUT | `/users/me` | Có | Sửa tên, giới tính, trình độ, số điện thoại |
 | GET | `/users/me/posts` | Có | Kèo mình đã đăng và đã tham gia |
 | PUT | `/users/me/bank-account` | Có | Lưu / sửa tài khoản nhận tiền |
 | DELETE | `/users/me/bank-account` | Có | Xóa tài khoản nhận tiền |
@@ -221,7 +226,7 @@ Phản hồi của các endpoint có giới hạn kèm header chuẩn `RateLimit
 | POST / DELETE | `/chats/blocks/:userId` | Có | Chặn / bỏ chặn nhắn riêng |
 | WebSocket | `/ws` | Có | Nhận tin mới tức thì (xem mục 3.5) |
 
-Ảnh tải lên được phục vụ tĩnh tại `/uploads/avatars/<file>` và `/uploads/covers/<file>` (không qua `/api`; máy chủ chạy thật do Nginx phục vụ).
+Ảnh tải lên được phục vụ tĩnh tại `/uploads/avatars/<file>`, `/uploads/covers/<file>`, `/uploads/bills/<file>` và `/uploads/proofs/<file>` (không qua `/api`; máy chủ chạy thật do Nginx phục vụ).
 
 ## 3. Chi tiết endpoint
 
