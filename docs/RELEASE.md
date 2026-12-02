@@ -1,7 +1,7 @@
 # Phát hành và tự nghiệm thu
 
 **Sinh viên thực hiện:** An Đức Mạnh – MSSV 23110310 · Đồ án cá nhân
-> Cập nhật: 29/11/2026. Quy ước nhánh, tag và số phiên bản: [GIT.md](GIT.md) mục 5. Cách cập nhật máy chủ: [DEPLOY.md](DEPLOY.md) mục 5.
+> Cập nhật: 03/12/2026. Quy ước nhánh, tag và số phiên bản: [GIT.md](GIT.md) mục 5. Cách cập nhật máy chủ: [DEPLOY.md](DEPLOY.md) mục 5.
 
 ## 1. Các bản phát hành
 
@@ -10,7 +10,7 @@
 | `v0.1.0` | 13/11/2026 | M0 | Charter, WBS, Gantt; lõi nghiệp vụ ghép kèo, unit test, CI |
 | `v0.2.0` | 23/11/2026 | M1 | Fullstack chạy thật tại https://sv22.bcse-vju.com: đăng ký / đăng nhập, tìm và lọc kèo, đăng kèo, tham gia / rời / hủy, Kèo của tôi |
 | `v0.9.0` | 30/11/2026 | M2 | Chia chi phí theo từng khoản, thu tiền QR và các tiện ích quanh kèo (mục 2) |
-| `v1.0.0` | 15/12/2026 (dự kiến) | M5 | Hoàn thành dự án (mục 4) |
+| `v1.0.0` | 03/12/2026 | M5 | Lệnh xuất số liệu nghiên cứu, số liên hệ của kèo, trang Tìm kèo gọn hơn, sửa lỗi PDF, E2E trong repo (mục 4, 5) |
 
 ## 2. Ghi chú phát hành v0.9.0
 
@@ -141,11 +141,80 @@ Kiểm tra ngày **29/11/2026** trên bản production, do sinh viên tự thự
 
 **Quyết định:** phát hành `v0.9.0` (mốc M2, feature freeze). Từ bản này chỉ sửa lỗi và làm US-22 cho tới `v1.0.0`; các giới hạn ở mục 2.5 được ghi nhận, không chặn phát hành.
 
-## 4. v1.0.0 (dự kiến 15/12/2026)
+## 4. Ghi chú phát hành v1.0.0
 
-Điều kiện phát hành:
+### 4.1 Tính năng mới (PR #44 – #50 và nhánh `test/5.3-e2e-bao-cao-kiem-thu`)
 
-- US-22 đạt: lệnh xuất CSV ẩn danh và `summary.txt` cho RQ1 – RQ3. **Xong 29/11/2026** (nhánh `feature/6.3-xuat-so-lieu`; cách chạy: [DEPLOY.md](DEPLOY.md) mục 9).
-- `docs/TEST-REPORT.md` có kết quả E2E và bug log; không còn lỗi mức cao chưa sửa.
-- Số liệu thử nghiệm (nếu có người dùng) đã xuất và phân tích.
-- Ghi chú phát hành theo mẫu mục 2; tự nghiệm thu lại các story đổi từ sau `v0.9.0`.
+- **Lệnh xuất số liệu nghiên cứu** (US-22, PR #44): `npm run export:research` trên máy chủ xuất 5 file CSV ẩn danh và `summary.txt` tính sẵn H1 – H3; mã giả HMAC từ `RESEARCH_SALT`; tự loại tài khoản demo / thử ([DEPLOY.md](DEPLOY.md) mục 9).
+- **Số liên hệ của từng kèo** (US-43, WBS 4.16, PR #46): ô số ở trang Đăng kèo (điền sẵn số hồ sơ, đổi được; "Lưu vào hồ sơ" khi hồ sơ chưa có số), sửa ở trang chi tiết; mời thêm số khi tham gia; nút gọi trong chat riêng và Lịch sử; số trên hóa đơn; tìm "số điện thoại" ở Tổng quan.
+- **Trang Tìm kèo gọn hơn** (US-07, WBS 4.17, PR #48): ô tìm tên sân / địa chỉ; mọi bộ lọc gom vào nút "Bộ lọc" (trượt từ đáy trên điện thoại, xổ xuống trên máy tính, bấm "Áp dụng" mới lọc); nhãn bộ lọc đang bật có dấu ×.
+- **Sơ đồ API** draw.io 3 trang (PR #50), ảnh kiến trúc trong [API.md](API.md).
+- **E2E trong repo**: thư mục `e2e/`, 10 luồng, chạy bằng `npm test` ([TEST-REPORT.md](TEST-REPORT.md)).
+
+### 4.2 Sửa lỗi
+
+- PDF hóa đơn thiếu mã QR trên Safari (B-12, PR #47).
+- Tab mở từ trước lần cập nhật máy chủ không tạo được PDF (B-13, PR #49).
+- Gói JS chính vượt 150 KB: tách 6 trang ít dùng thành phần tải sau, còn 102,4 KB gzip (B-16).
+
+Danh sách đầy đủ: bug log ở [TEST-REPORT.md](TEST-REPORT.md) mục 6.
+
+### 4.3 Cấu hình máy chủ
+
+- Biến mới, **không bắt buộc**: `RESEARCH_SALT` (chỉ cần khi chạy lệnh xuất số liệu; đã thêm trên máy chủ ngày 29/11/2026, không đổi giá trị).
+- Không có thay đổi dữ liệu; trường `contactPhone` của kèo không có thì dùng số trong hồ sơ như cũ.
+
+### 4.4 Nâng cấp
+
+1. PR `develop` → `main` (merge commit), gắn tag `v1.0.0`.
+2. Trên máy chủ: `bash deploy/deploy.sh main` ([DEPLOY.md](DEPLOY.md) mục 5). Từ bản này `deploy.sh` giữ file của bản trước 7 ngày cho các tab đang mở.
+3. Kiểm tra theo [DEPLOY.md](DEPLOY.md) mục 4; footer hiện `v1.0.0`.
+
+### 4.5 Giới hạn còn biết
+
+- **Chưa có số liệu thử nghiệm thực tế** và chưa có usability test (WBS 6.2, 5.5): công cụ thu và xuất số liệu đã sẵn sàng.
+- US-24, US-28 làm một phần; US-25, US-26 chưa làm; US-19, US-20 (email thông báo) bỏ, chuyển sang thông báo của ứng dụng di động (giai đoạn 2).
+- E2E chưa chạy trong CI; chưa thử trên iPhone thật; chưa đo tải với ≥ 100 kèo ([TEST-REPORT.md](TEST-REPORT.md) mục 7).
+
+## 5. Tự nghiệm thu v1.0.0
+
+### 5.1 Kết quả test tự động (03/12/2026)
+
+| Phần | Kết quả |
+|---|---|
+| Backend | 30 / 30 bộ, **286 / 286 test đạt**, coverage dòng 97,3% |
+| Frontend | 13 / 13 file, **80 / 80 test đạt** |
+| E2E | 10 / 10 luồng, **202 / 202 bước đạt** |
+| Thư viện | 0 lỗ hổng (`npm audit --omit=dev`) |
+
+### 5.2 Story thay đổi từ sau v0.9.0
+
+| Story | Thay đổi | Test tự động | E2E | Kết quả |
+|---|---|---|---|---|
+| US-22 Xuất số liệu | Lệnh xuất CSV + `summary.txt` | `research/compute.test.js`, `research/export.test.js` | — (chạy trên máy chủ 29/11/2026: xuất được, `summary.txt` đúng định dạng) | **Đạt** |
+| US-43 Số điện thoại | Số liên hệ của từng kèo, mời thêm số, gọi nhanh | `post/contact-phone.test.js` | 09 (25 bước) | **Đạt** (tự động); kiểm tra tay K11 |
+| US-07 Lọc kèo | Bảng "Bộ lọc", ô tìm tên sân | `postFilter.test.ts` | 01, 10 (28 bước) | **Đạt** (tự động); kiểm tra tay K12 |
+| US-38 Hóa đơn | Sửa thiếu QR, tab cũ sau deploy | `pdf.test.ts` | 05, 08 | **Đạt** (tự động); kiểm tra tay K13 |
+
+Các story còn lại không đổi so với `v0.9.0` (mục 3.2); E2E chạy lại toàn bộ đều đạt.
+
+### 5.3 Kiểm tra tay bổ sung (trên production, sau khi deploy v1.0.0)
+
+Kết quả chỉ ghi sau khi sinh viên tự làm trên thiết bị.
+
+| Mã | Bước | Kết quả mong đợi | Điện thoại | Máy tính |
+|---|---|---|---|---|
+| K11 | A đăng kèo với số liên hệ khác số hồ sơ; B tham gia; A sửa số ở trang chi tiết; B mở Lịch sử và chat riêng với A | B thấy số mới ở chi tiết kèo, Lịch sử (gọi nhanh), chat riêng; khách không thấy số | | |
+| K12 | Trang Tìm kèo: gõ tên sân không dấu; mở "Bộ lọc", chọn ngày mai + khu vực, Áp dụng; bấm × một nhãn; tải lại trang | Danh sách đúng; nhãn bộ lọc đúng; tải lại vẫn giữ | | |
+| K13 | Tab hóa đơn mở từ trước lần deploy; bấm "Tải PDF"; mở file | Trang tự tải lại nếu cần; PDF có mã QR và đủ khoản | | |
+
+### 5.4 Điều kiện phát hành
+
+| Điều kiện (mục 4 cũ) | Trạng thái |
+|---|---|
+| US-22 đạt | **Đạt** 29/11/2026 |
+| `docs/TEST-REPORT.md` có kết quả E2E và bug log; không còn lỗi mức cao chưa sửa | **Đạt** 03/12/2026 (16 lỗi đã ghi, 15 đã sửa, 1 không tái hiện được) |
+| Số liệu thử nghiệm đã xuất và phân tích (nếu có người dùng) | **Chưa có người dùng thật**: ghi ở mục 4.5 |
+| Ghi chú phát hành; tự nghiệm thu lại các story đổi từ sau `v0.9.0` | **Đạt** (mục 4, 5.2); kiểm tra tay K11 – K13 chờ sau khi deploy |
+
+**Quyết định:** phát hành `v1.0.0` (mốc M5) với các giới hạn ở mục 4.5. Ghi kết quả K11 – K13 vào mục 5.3 sau khi kiểm tra trên production.

@@ -70,7 +70,7 @@ Bản vẽ gốc chỉnh sửa được: [diagrams/wbs-tong-quan.drawio](diagram
 | **5** | **KIỂM THỬ & ĐÁNH GIÁ** | | | **28** | | |
 | 5.1 | Unit test (liên tục, coverage ≥ 80%) | `backend/tests/` (Jest), test frontend (Vitest) | M | 12 | 4.1.2 | Đang làm |
 | 5.2 | Integration / API test | Jest + Supertest + MongoDB trong RAM | M | 6 | 4.4.2 | Xong |
-| 5.3 | E2E test cho 3 luồng chính (đăng, tìm, tham gia) | Bộ test Playwright | S | 5 | 4.5.2 | Chưa |
+| 5.3 | E2E test cho 3 luồng chính (đăng, tìm, tham gia); thực tế làm 10 luồng | Thư mục `e2e/` (Puppeteer + Chrome), [TEST-REPORT.md](TEST-REPORT.md) | S | 5 | 4.5.2 | Xong (03/12) |
 | 5.5 | Usability test luồng đăng kèo, chia tiền theo khoản, thu tiền (≥ 8 người) | Tỉ lệ hoàn thành nhiệm vụ, thời gian, điểm SUS | M | 5 | 4.8.2 | Chưa |
 | **6** | **TRIỂN KHAI & PILOT** | | | **22** | | |
 | 6.1 | Deploy production | URL production (D6): https://sv22.bcse-vju.com | M | 3 | 4.1.3 | Xong |
