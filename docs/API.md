@@ -1,6 +1,6 @@
 # Đặc tả API — Badminton Matching
 
-> Cập nhật: 02/12/2026. Địa chỉ gốc khi chạy trên máy: `http://localhost:8080/api`.
+> Cập nhật: 03/12/2026. Địa chỉ gốc khi chạy trên máy: `http://localhost:8080/api`.
 > Tài liệu liên quan: [project.md](project.md) (quy tắc BR-xx) · [database.md](database.md)
 > Sơ đồ API (3 trang: kiến trúc, danh sách endpoint, luồng chính): [diagrams/api.drawio](diagrams/api.drawio), mở bằng https://app.diagrams.net hoặc extension Draw.io Integration trong VS Code.
 
@@ -190,6 +190,7 @@ Phản hồi của các endpoint có giới hạn kèm header chuẩn `RateLimit
 | GET | `/users/me` | Có | Thông tin của mình |
 | PUT | `/users/me` | Có | Sửa tên, giới tính, trình độ, số điện thoại |
 | GET | `/users/me/posts` | Có | Kèo mình đã đăng và đã tham gia |
+| GET | `/users/me/spending` | Có | Chi tiêu theo tháng (6 tháng gần nhất) |
 | PUT | `/users/me/bank-account` | Có | Lưu / sửa tài khoản nhận tiền |
 | DELETE | `/users/me/bank-account` | Có | Xóa tài khoản nhận tiền |
 | PUT | `/users/me/avatar` | Có | Tải ảnh đại diện (multipart) |
@@ -278,6 +279,10 @@ Body (đều không bắt buộc): `{ displayName?, gender?, level? }`. Các tr�
 - Mỗi danh sách tối đa 50 kèo, mới nhất trước, **gồm cả kèo đã qua và đã hủy**.
 - `joined[]` của kèo chưa kết thúc, chưa hủy có thêm `hostPhone` (WBS 4.16): số liên hệ của chủ kèo, `null` nếu chủ kèo không để số.
 
+#### `GET /users/me/spending`
+`200` → `data: { months: [{ month: "2026-12", total, posts, estimated }], total }` (6 tháng, cũ → mới, theo giờ VN; US-36)
+- Tính kèo **đã diễn ra, chưa hủy** mà mình đăng hoặc tham gia. Kèo có khoản chi: phần của mình theo từng khoản (chủ kèo: phần của chính mình). Kèo chưa có khoản chi: giá dự kiến mỗi người, đếm vào `estimated`.
+
 #### `PUT /users/me/bank-account`
 | Trường | Bắt buộc | Ràng buộc |
 |---|:-:|---|
@@ -320,6 +325,7 @@ Body: `{ "items": ["search", "shuttles", "mine"] }` hoặc `{ "items": null }` (
 - Không bắt buộc đăng nhập. Gửi kèm token thì: chủ kèo và người đã tham gia nhận thêm `participants[].paid` và `payment`; token hỏng hoặc hết hạn thì coi như khách (không báo 401).
 - `200` → `data: PostDetail` · `404 NOT_FOUND`
 
+- Chủ kèo có thêm `lateLeaves: [{ userId, displayName, slot, at }]`: người đã rời trong vòng 2 giờ trước giờ chơi (US-31).
 #### `POST /posts`
 | Trường | Bắt buộc | Ràng buộc |
 |---|:-:|---|
@@ -336,6 +342,7 @@ Body: `{ "items": ["search", "shuttles", "mine"] }` hoặc `{ "items": null }` (
 
 - `201` → `data: PostDetail` (`status: "open"`, `participants: []`)
 - `400 VALIDATION_ERROR` · `401`
+- `409` (BR-19, US-24): `DUPLICATE_POST` (đã có kèo cùng sân, giờ bắt đầu cách dưới 1 giờ, chưa hủy; tên sân không phân biệt hoa thường / dấu cách; `message` có giờ của kèo trùng) · `POST_LIMIT` (đã có 3 kèo chưa diễn ra, chưa hủy) · `DAILY_POST_LIMIT` (đã đăng 5 kèo hôm nay theo giờ VN, tính cả kèo đã hủy)
 - Chủ kèo, trạng thái, người tham gia luôn do server đặt; client gửi lên sẽ bị bỏ qua.
 
 #### `PATCH /posts/:id/contact-phone`
@@ -351,6 +358,7 @@ Body: `{ "contactPhone": "0912345678" }` hoặc `{ "contactPhone": "" }` (xóa s
 
 #### `DELETE /posts/:id/join`
 - `200` → `data: PostDetail` (kèo `full` sẽ mở lại `open`, BR-12)
+- Rời trong vòng **2 giờ trước giờ bắt đầu** (US-31): nhật ký ghi `meta.late: true`, nhóm chat của kèo có tin tự động (`kind: "system"`) báo chủ kèo và người còn lại.
 - `409`: `NOT_JOINED` · `POST_STARTED` · `POST_NOT_OPEN` (kèo đã hủy)
 - `401` · `404 NOT_FOUND`
 
@@ -474,7 +482,7 @@ Body (đều không bắt buộc): `{ name?, quantity? }` — kiểm kê lại s
 - Nhắn riêng: hai người cùng ở trong ít nhất một kèo (một người là chủ kèo, hoặc cả hai cùng tham gia). Người thứ ba mở → `404`.
 - Gửi được tới **2 giờ sau giờ kết thúc** (nhắn riêng: của kèo chung kết thúc muộn nhất); sau đó chỉ xem lại → `409 CHAT_CLOSED`. Bị chặn (một trong hai bên) → `409 CHAT_CLOSED` với lý do tương ứng.
 
-**ChatMessage:** `{ "id": "…", "text": "Mình đến muộn 10 phút", "at": "2026-11-25T12:00:00.000Z", "sender": { "id", "displayName", "avatarUrl" } }`
+**ChatMessage:** `{ "id": "…", "kind": "user", "text": "Mình đến muộn 10 phút", "at": "2026-11-25T12:00:00.000Z", "sender": { "id", "displayName", "avatarUrl" } }` `kind: "system"`: tin tự động (rời kèo sát giờ), `sender` là người liên quan.
 
 #### `GET /chats`
 `200` → `data: ChatSummary[]`: `{ key, kind: "post" | "direct", title, subtitle, postId?, startsAt?, coverUrl?, other?, canSend?, lastMessage: { text, at, mine } | null, unread }` (`unread` = số tin chưa xem của cuộc đó).
@@ -535,6 +543,9 @@ Body: `{ "text": "…" }` (1 – 1.000 ký tự sau khi bỏ khoảng trắng ha
 | `BILL_LIMIT` | 409 | Kèo đã có 7 ảnh bill | Tối đa 7 ảnh bill mỗi kèo. |
 | `INVALID_RESET_CODE` | 400 | Mã đặt lại mật khẩu sai / hết hạn / đã dùng / sai quá 5 lần | Mã không đúng hoặc đã hết hạn. Kiểm tra lại, hoặc bấm "Gửi lại mã". |
 | `PROOF_LIMIT` | 409 | Đã gửi đủ 3 ảnh chuyển khoản | Tối đa 3 ảnh chuyển khoản. |
+| `DUPLICATE_POST` | 409 | Kèo trùng (BR-19) | (câu của server, có giờ của kèo trùng) |
+| `POST_LIMIT` | 409 | Đã có 3 kèo chưa diễn ra (BR-19) | Bạn đang có 3 kèo chưa diễn ra. Hủy bớt hoặc chờ kèo diễn ra rồi đăng tiếp. |
+| `DAILY_POST_LIMIT` | 409 | Đã đăng 5 kèo hôm nay (BR-19) | Mỗi ngày đăng tối đa 5 kèo. Mai bạn đăng tiếp nhé. |
 | `NOT_CONNECTED` | 403 | Nhắn tin với người / nhóm chưa cùng ở trong kèo | Chỉ nhắn được cho người đã cùng chơi một kèo. |
 | `CHAT_CLOSED` | 409 | Quá 2 giờ sau kèo, hoặc bị chặn | (lý do do server gửi kèm) |
 | `RATE_LIMITED` | 429 | Thử quá nhiều lần | Bạn thử quá nhiều lần, vui lòng đợi ít phút rồi thử lại. |

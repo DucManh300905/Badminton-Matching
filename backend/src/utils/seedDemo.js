@@ -112,6 +112,29 @@ const run = async () => {
             levelMax: 'KHA',
             pricePerPerson: 55_000,
             slots: { male: 1, female: 0, any: 1 }
+        },
+        // Kèo đã diễn ra 2 ngày trước, đã chốt chi phí: Lịch sử có kèo "Đã diễn ra", thẻ chi tiêu (US-36) có số liệu.
+        // Sân 240.000đ + nước 30.000đ chia đều 3 người → mỗi người 90.000đ; Hùng đã trả.
+        {
+            author: minh._id,
+            courtName: 'Sân Tây Hồ',
+            district: 'Tây Hồ',
+            startsAt: vnDateTime(-2, 19),
+            endsAt: vnDateTime(-2, 21),
+            levelMin: 'TB_MINUS',
+            levelMax: 'KHA',
+            pricePerPerson: 90_000,
+            slots: { male: 1, female: 1, any: 0 },
+            status: 'full',
+            participants: [
+                { user: lan._id, slot: 'female', attended: true },
+                { user: hung._id, slot: 'male', attended: true, paidAt: vnDateTime(-2, 22), paidAmount: 90_000 }
+            ],
+            expenses: [
+                { kind: 'court', amount: 240_000, everyone: true },
+                { kind: 'water', amount: 30_000, everyone: true }
+            ],
+            costsUpdatedAt: vnDateTime(-2, 21, 30)
         }
     ]);
 

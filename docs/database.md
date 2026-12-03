@@ -180,7 +180,7 @@ Model: `backend/src/modules/chat/chat.model.js`. Quyền **không lưu** mà tí
 | Collection | Trường | Ghi chú |
 |---|---|---|
 | `conversations` | `key` (duy nhất), `kind` (`post` / `direct`), `post` (nhóm), `members` (nhắn riêng: 2 người), `lastMessage { text ≤ 200, sender, at }` | Tạo khi có tin đầu tiên; giữ tin cuối để hiện danh sách nhanh |
-| `messages` | `key`, `sender`, `text` (1 – 1.000), `createdAt` | Chỉ chữ |
+| `messages` | `key`, `sender`, `text` (1 – 1.000), `kind` (`user` / `system`), `createdAt` | Chỉ chữ; `system` = tin tự động khi rời kèo sát giờ (US-31) |
 | `chatreads` | `user`, `key`, `at` | Lần cuối mở cuộc trò chuyện → tính "chưa đọc" |
 | `blocks` | `blocker`, `blocked`, `createdAt` | Chặn nhắn riêng |
 
@@ -194,7 +194,7 @@ Model: `backend/src/modules/post/postEvent.model.js`. Mỗi dòng là **một s�
 | `user` | ObjectId → `users` \| null | Người liên quan; `null` với `full`, `reopen` |
 | `type` | String | `created`, `join`, `leave`, `full`, `reopen`, `cancel`, `costs_saved`, `paid`, `unpaid`, `proof`, `attendance` |
 | `at` | Date | Thời điểm |
-| `meta` | Object | Theo loại: `slots` (created), `slot` (join / leave), `amount` (paid), `total` / `expenses` / `notAll` / `guests` (costs_saved), `attended` (attendance) |
+| `meta` | Object | Theo loại: `slots` (created), `slot` (join / leave; leave có thêm `late: true` khi rời trong vòng 2 giờ trước giờ chơi), `amount` (paid), `total` / `expenses` / `notAll` / `guests` (costs_saved), `attended` (attendance) |
 
 **Chỉ có mã và số**: không tên, email, số điện thoại, tên sân, nội dung tin nhắn. Dùng cho lệnh xuất số liệu ẩn danh (mã giả thay cho id). `npm run seed:demo` xóa luôn nhật ký của kèo mẫu cũ.
 

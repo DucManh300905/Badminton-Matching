@@ -8,14 +8,54 @@ const costs = require('./post.costs');
 const { saveImage, removeImage } = require('../../utils/images');
 const AppError = require('../../utils/AppError');
 const { SKILL_LEVELS, levelIndex } = require('../../utils/skillLevel');
-const { vnDayRange } = require('../../utils/vnTime');
+const { vnDayRange, vnDateString } = require('../../utils/vnTime');
 const User = require('../user/user.model');
 const { sendMail, appUrl } = require('../../utils/mailer');
 const Shuttle = require('../shuttle/shuttle.model');
 const shuttleService = require('../shuttle/shuttle.service');
-const { logEvents } = require('./postEvent.model');
+const { logEvents, PostEvent } = require('./postEvent.model');
+const chatService = require('../chat/chat.service');
 
 const LIST_LIMIT = 100;
+
+// ── BR-19: chống đăng kèo hàng loạt (US-24) ──
+const MAX_ACTIVE_POSTS = 3;
+const MAX_POSTS_PER_DAY = 5;
+const DUPLICATE_WINDOW_MS = 3600 * 1000;
+// Rời trong vòng 2 giờ trước giờ bắt đầu = "rời sát giờ" (US-31)
+const LATE_LEAVE_MS = 2 * 3600 * 1000;
+
+/** Test cũ tạo nhiều kèo giống nhau cho một người: tắt BR-19 bằng POST_LIMITS=off (tests/setup/env.js) */
+const postLimitsOn = () => process.env.POST_LIMITS !== 'off';
+const sameCourt = (a, b) => String(a).trim().replace(/\s+/g, ' ').toLowerCase() === String(b).trim().replace(/\s+/g, ' ').toLowerCase();
+const vnClock = (d) => new Date(d.getTime() + 7 * 3600 * 1000).toISOString().slice(11, 16);
+
+/**
+ * BR-19: kèo trùng (cùng người, cùng sân, giờ bắt đầu cách nhau dưới 1 giờ, chưa hủy);
+ * tối đa 3 kèo chưa diễn ra, chưa hủy; tối đa 5 kèo đăng trong một ngày (giờ VN, tính cả kèo đã hủy).
+ */
+const assertPostLimits = async (authorId, input, now) => {
+    if (!postLimitsOn()) return;
+    const startsAt = new Date(input.startsAt);
+    const near = await Post.find({
+        author: authorId,
+        status: { $ne: 'closed' },
+        startsAt: { $gt: new Date(startsAt.getTime() - DUPLICATE_WINDOW_MS), $lt: new Date(startsAt.getTime() + DUPLICATE_WINDOW_MS) }
+    }).select('courtName startsAt');
+    const dup = near.find((p) => sameCourt(p.courtName, input.courtName));
+    if (dup) {
+        throw new AppError(409, 'DUPLICATE_POST', `Bạn đã có kèo ở sân này lúc ${vnClock(dup.startsAt)}. Mở kèo đó thay vì đăng lại.`);
+    }
+    const active = await Post.countDocuments({ author: authorId, status: { $ne: 'closed' }, startsAt: { $gt: now } });
+    if (active >= MAX_ACTIVE_POSTS) {
+        throw new AppError(409, 'POST_LIMIT', `Bạn đang có ${MAX_ACTIVE_POSTS} kèo chưa diễn ra. Hủy bớt hoặc chờ kèo diễn ra rồi đăng tiếp.`);
+    }
+    const { start, end } = vnDayRange(vnDateString(now));
+    const today = await Post.countDocuments({ author: authorId, createdAt: { $gte: start, $lt: end } });
+    if (today >= MAX_POSTS_PER_DAY) {
+        throw new AppError(409, 'DAILY_POST_LIMIT', `Mỗi ngày đăng tối đa ${MAX_POSTS_PER_DAY} kèo. Mai bạn đăng tiếp nhé.`);
+    }
+};
 
 /** Chạy `work(session)` trong một transaction (thao tác + nhật ký ghi cùng nhau hoặc cùng không ghi) */
 const inTransaction = async (work) => {
@@ -109,6 +149,8 @@ const getPost = async (id) => {
 const createPost = async (authorId, input, now) => {
     // BR-01 → BR-05
     rules.assertValidPostInput({ ...input, authorId }, now);
+    // BR-19
+    await assertPostLimits(authorId, input, now);
 
     const post = await inTransaction(async (session) => {
         const [created] = await Post.create(
@@ -154,15 +196,17 @@ const createPost = async (authorId, input, now) => {
  * @param {string} postId
  * @param {(post: import('./post.rules').Post) => import('./post.rules').Post} change
  */
-const updateParticipants = async (postId, change, actorId) => {
+const updateParticipants = async (postId, change, actorId, now = new Date()) => {
+    const late = [];
     await inTransaction(async (session) => {
+        late.length = 0;
         const post = await Post.findById(postId).session(session);
         if (!post) {
             throw notFound();
         }
 
         const next = change(post.toRules());
-        const at = new Date();
+        const at = now;
 
         // Ghi lại đúng danh sách người tham gia mới, giữ nguyên joinedAt của người cũ
         const before = new Map(post.participants.map((p) => [String(p.user), p]));
@@ -181,7 +225,12 @@ const updateParticipants = async (postId, change, actorId) => {
                 .map((p) => ({ post: post._id, user: p.playerId, type: 'join', at, meta: { slot: p.slot } })),
             ...[...before.values()]
                 .filter((p) => !after.has(String(p.user)))
-                .map((p) => ({ post: post._id, user: p.user, type: 'leave', at, meta: { slot: p.slot } }))
+                .map((p) => {
+                    // US-31: rời trong vòng 2 giờ trước giờ bắt đầu (kèo chưa hủy) = rời sát giờ
+                    const isLate = next.status !== 'closed' && post.startsAt.getTime() - at.getTime() < LATE_LEAVE_MS;
+                    if (isLate) late.push({ userId: String(p.user), slot: p.slot, at });
+                    return { post: post._id, user: p.user, type: 'leave', at, meta: isLate ? { slot: p.slot, late: true } : { slot: p.slot } };
+                })
         ];
         if (prevStatus !== next.status) {
             if (next.status === 'closed') events.push({ post: post._id, user: actorId, type: 'cancel', at });
@@ -191,18 +240,80 @@ const updateParticipants = async (postId, change, actorId) => {
         await logEvents(events, session);
     });
 
+    // Báo cả kèo bằng tin tự động trong nhóm chat (thông báo email đã bỏ); lỗi gửi tin không làm hỏng thao tác rời
+    for (const l of late) {
+        await chatService.lateLeaveNotice(postId, l, now).catch((err) => console.error('[chat] tin rời sát giờ lỗi:', err.message));
+    }
     return getPost(postId);
 };
 
 /** @param {string} postId @param {{ userId: string, gender: string, level: string }} user @param {Date} now */
 const joinPost = (postId, user, now) =>
-    updateParticipants(postId, (post) => rules.joinPost(post, { id: user.userId, gender: user.gender, level: user.level }, now), user.userId);
+    updateParticipants(postId, (post) => rules.joinPost(post, { id: user.userId, gender: user.gender, level: user.level }, now), user.userId, now);
 
 /** @param {string} postId @param {string} userId @param {Date} now */
-const leavePost = (postId, userId, now) => updateParticipants(postId, (post) => rules.leavePost(post, userId, now), userId);
+const leavePost = (postId, userId, now) => updateParticipants(postId, (post) => rules.leavePost(post, userId, now), userId, now);
 
 /** @param {string} postId @param {string} userId @param {Date} now */
-const cancelPost = (postId, userId, now) => updateParticipants(postId, (post) => rules.cancelPost(post, userId, now), userId);
+const cancelPost = (postId, userId, now) => updateParticipants(postId, (post) => rules.cancelPost(post, userId, now), userId, now);
+
+/**
+ * Người rời sát giờ của một kèo (US-31), cho chủ kèo xem ở trang chi tiết.
+ * @returns {Promise<{ userId: string, displayName: string, slot: string, at: Date }[]>}
+ */
+const lateLeavesOf = async (postId) => {
+    const rows = await PostEvent.find({ post: postId, type: 'leave', 'meta.late': true })
+        .sort({ at: 1 })
+        .populate('user', 'displayName')
+        .lean();
+    return rows.map((r) => ({
+        userId: String(r.user?._id ?? r.user),
+        displayName: r.user?.displayName ?? 'Người dùng đã xóa',
+        slot: r.meta?.slot ?? null,
+        at: r.at
+    }));
+};
+
+/**
+ * Chi tiêu cho cầu lông theo tháng (US-36): kèo đã diễn ra, chưa hủy, mình đăng hoặc tham gia.
+ * Có khoản chi → phần của mình theo từng khoản (chủ kèo: phần của chính mình); chưa có → giá dự kiến (ước tính).
+ * @param {string} userId
+ * @param {Date} now
+ * @param {number} [months]
+ */
+const spendingByMonth = async (userId, now, months = 6) => {
+    const keys = [];
+    const [y, m] = vnDateString(now).split('-').map(Number);
+    for (let i = months - 1; i >= 0; i -= 1) {
+        const d = new Date(Date.UTC(y, m - 1 - i, 1));
+        keys.push(d.toISOString().slice(0, 7));
+    }
+    const from = vnDayRange(`${keys[0]}-01`).start;
+    const posts = await Post.find({
+        $or: [{ author: userId }, { 'participants.user': userId }],
+        status: { $ne: 'closed' },
+        startsAt: { $gte: from, $lte: now }
+    }).lean();
+
+    const byMonth = new Map(keys.map((k) => [k, { month: k, total: 0, posts: 0, estimated: 0 }]));
+    for (const p of posts) {
+        const row = byMonth.get(vnDateString(p.startsAt).slice(0, 7));
+        if (!row) continue;
+        const isHost = String(p.author) === userId;
+        let amount;
+        if ((p.expenses ?? []).length > 0) {
+            const dues = costs.computeDues(costs.toCostPost(p));
+            amount = dues.get(isHost ? costs.HOST : costs.userRef(userId)) ?? 0;
+        } else {
+            amount = p.pricePerPerson;
+            row.estimated += 1;
+        }
+        row.total += amount;
+        row.posts += 1;
+    }
+    const list = [...byMonth.values()];
+    return { months: list, total: list.reduce((s, r) => s + r.total, 0) };
+};
 
 /**
  * Chủ kèo đánh dấu một người đã / chưa chuyển tiền (BR-14).
@@ -544,6 +655,8 @@ module.exports = {
     removeBill,
     setCover,
     setContactPhone,
+    lateLeavesOf,
+    spendingByMonth,
     updateCosts,
     setAttendance,
     setPaid,

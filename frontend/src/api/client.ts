@@ -96,6 +96,9 @@ const CODE_MESSAGES: Record<string, string> = {
   INVALID_RESET_CODE: 'Mã không đúng hoặc đã hết hạn. Kiểm tra lại, hoặc bấm "Gửi lại mã".',
   PROOF_LIMIT: 'Tối đa 3 ảnh chuyển khoản.',
   NOT_STARTED: 'Chỉ điểm danh được từ giờ bắt đầu kèo.',
+  // BR-19 (US-24); DUPLICATE_POST dùng câu của server vì có giờ của kèo trùng
+  POST_LIMIT: 'Bạn đang có 3 kèo chưa diễn ra. Hủy bớt hoặc chờ kèo diễn ra rồi đăng tiếp.',
+  DAILY_POST_LIMIT: 'Mỗi ngày đăng tối đa 5 kèo. Mai bạn đăng tiếp nhé.',
   NETWORK: 'Không kết nối được máy chủ. Kiểm tra mạng hoặc backend.',
 };
 

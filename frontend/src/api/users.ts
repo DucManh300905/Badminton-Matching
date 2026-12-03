@@ -13,7 +13,19 @@ export interface MyPosts {
   joined: PostSummary[];
 }
 
+/** Chi tiêu theo tháng (US-36) */
+export interface Spending {
+  /** 6 tháng, cũ → mới; month = "YYYY-MM"; estimated = số kèo tính theo giá dự kiến */
+  months: { month: string; total: number; posts: number; estimated: number }[];
+  total: number;
+}
+
 export const usersApi = {
+  async spending() {
+    const res = await client.get<ApiResponse<Spending>>('/users/me/spending');
+    return res.data.data;
+  },
+
   async me() {
     const res = await client.get<ApiResponse<User>>('/users/me');
     return res.data.data;
