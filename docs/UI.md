@@ -1,0 +1,128 @@
+# Giao diện các màn hình chính
+
+**Sinh viên thực hiện:** An Đức Mạnh – MSSV 23110310 · Đồ án cá nhân
+> Cập nhật: 03/12/2026, bản `v1.0.0`. WBS 3.4: dùng ảnh chụp giao diện thật thay cho wireframe vẽ tay.
+> Ảnh chụp tự động trên dữ liệu mẫu (tài khoản demo, tên và số tài khoản giả) bằng `cd e2e && npm run chup`; giao diện đổi thì chạy lại để có ảnh mới. Ảnh nằm ở [`docs/ui/`](ui).
+
+## 1. Quy ước giao diện
+
+| Hạng mục | Quy ước |
+|---|---|
+| Cỡ màn hình | Dưới 1024 px (điện thoại, máy tính bảng): kiểu app, thanh tiêu đề gọn, **thanh tiện ích** cố định ở đáy, nút hành động chính dính ở đáy trang chi tiết. Từ 1024 px (máy tính): thanh điều hướng trên cùng, bố cục hai cột |
+| Thanh tiện ích (điện thoại) | Tìm kèo · ô tự chọn · **Đăng kèo** (giữa) · ô tự chọn · Tổng quan; 3 ô tự chọn đổi được trong Cài đặt, lưu theo tài khoản |
+| Màu | Xanh lá chủ đạo; chế độ **Sáng / Tối / Theo máy**, mọi màu đi qua biến CSS nên đổi chế độ không cần sửa từng trang; khi tạo PDF luôn dùng màu sáng |
+| Icon | SVG nét mảnh tự vẽ, luôn đứng cạnh chữ; không dùng emoji |
+| Ngôn ngữ | Toàn bộ tiếng Việt; thông báo lỗi theo mã lỗi của API ([API.md](API.md) mục 4) |
+| Quyền riêng tư | Số điện thoại, số tài khoản, chi phí, ảnh bill chỉ hiện cho người trong kèo |
+| Cài như app | PWA: "Thêm vào màn hình chính" trên Android, mở không có thanh địa chỉ |
+
+## 2. Sơ đồ điều hướng
+
+```mermaid
+flowchart LR
+    Tab["Thanh tiện ích / thanh trên"] --> Tim[Tìm kèo]
+    Tab --> Dang[Đăng kèo]
+    Tab --> LS[Lịch sử]
+    Tab --> KC[Kho cầu]
+    Tab --> TQ[Tổng quan]
+    Tim -->|bấm thẻ kèo| CT[Chi tiết kèo]
+    Tim -->|nút Bộ lọc| BL[Bảng lọc]
+    Dang -->|đăng xong| CT
+    CT --> HD[Hóa đơn / PDF]
+    CT --> TN[Tin nhắn nhóm / riêng]
+    LS -->|Đã tham gia, Đã đăng| CT
+    LS -->|Tin nhắn| TN
+    TQ --> HS[Hồ sơ cá nhân]
+    TK["Menu tài khoản (góc phải)"] --> CD[Cài đặt]
+    CD --> HS
+    CD --> DMK[Đổi mật khẩu]
+    DN[Đăng nhập] --> DK[Đăng ký]
+    DN --> QMK[Quên mật khẩu]
+```
+
+Trang cần đăng nhập (Đăng kèo, Lịch sử, Kho cầu, Hóa đơn, Cài đặt…) chuyển khách sang Đăng nhập, đăng nhập xong quay lại đúng trang đang mở.
+
+## 3. Các màn hình
+
+### 3.1 Tìm kèo
+
+Danh sách kèo sắp diễn ra, ai cũng xem được. Ô **tìm tên sân / địa chỉ** (gõ không dấu vẫn ra) và nút **"Bộ lọc"**: bảng lọc ngày, khu vực, "hợp trình độ của tôi"; bấm "Áp dụng" mới lọc; bộ lọc đang bật hiện thành nhãn có dấu ×. User story: US-06, US-07, US-08.
+
+<table>
+<tr><th>Điện thoại</th><th>Máy tính</th></tr>
+<tr><td><img src="ui/01-tim-keo-dt.webp" width="260" alt="Tìm kèo trên điện thoại"></td><td><img src="ui/01-tim-keo-mt.webp" width="560" alt="Tìm kèo trên máy tính"></td></tr>
+<tr><td><img src="ui/02-bo-loc-dt.webp" width="260" alt="Bảng Bộ lọc trượt từ đáy trên điện thoại"></td><td><img src="ui/02-bo-loc-mt.webp" width="560" alt="Bảng Bộ lọc xổ xuống trên máy tính"></td></tr>
+</table>
+
+### 3.2 Chi tiết kèo
+
+Thông tin kèo, số chỗ còn theo nam / nữ / chung, người tham gia, nút Tham gia / Rời kèo (chủ kèo: Hủy kèo), chia sẻ kèo, gửi tin thu tiền. Người trong kèo thấy thêm số liên hệ (gọi, Zalo), nhắn tin, chi phí, thanh toán. User story: US-09, US-14 – US-17, US-43.
+
+<table>
+<tr><th>Điện thoại (người tham gia)</th><th>Máy tính (người tham gia)</th></tr>
+<tr><td><img src="ui/03-chi-tiet-keo-dt.webp" width="260" alt="Chi tiết kèo trên điện thoại"></td><td><img src="ui/03-chi-tiet-keo-mt.webp" width="560" alt="Chi tiết kèo trên máy tính"></td></tr>
+</table>
+
+### 3.3 Thanh toán bằng mã QR
+
+Thẻ "Thanh toán" của người tham gia: phần của mình theo từng khoản, mã VietQR có sẵn số tiền và nội dung chuyển khoản (mã kèo + tên), thông tin tài khoản để đối chiếu, gửi ảnh chuyển khoản; trạng thái Chưa trả / Đã trả / Còn thiếu. User story: US-32, US-41.
+
+<img src="ui/04-thanh-toan-qr-dt.webp" width="260" alt="Thẻ Thanh toán có mã QR trên điện thoại">
+
+### 3.4 Đăng kèo
+
+Sân, khu vực, địa chỉ, ngày giờ, khoảng trình độ, chi phí dự kiến, số chỗ cần thêm theo nam / nữ / chung, số liên hệ (điền sẵn từ hồ sơ), ảnh bìa, ghi chú. Lỗi hiện ngay dưới ô sai. User story: US-11, US-43.
+
+<table>
+<tr><th>Điện thoại</th><th>Máy tính</th></tr>
+<tr><td><img src="ui/05-dang-keo-dt.webp" width="260" alt="Đăng kèo trên điện thoại"></td><td><img src="ui/05-dang-keo-mt.webp" width="560" alt="Đăng kèo trên máy tính"></td></tr>
+</table>
+
+### 3.5 Chi phí theo từng khoản
+
+Chủ kèo tích người có chơi (gồm bạn không dùng app), bấm loại khoản (Sân, Cầu, Nước, Ăn, Khác) để thêm, chọn người cùng chịu từng khoản ("Tất cả" hoặc từng người), khoản Cầu lấy từ kho theo số quả; vuốt trái để xóa khoản. Mỗi khoản hiện phần chia mỗi người. User story: US-33, US-37.
+
+<table>
+<tr><th>Điện thoại</th><th>Máy tính</th></tr>
+<tr><td><img src="ui/06-chi-phi-theo-khoan-dt.webp" width="260" alt="Sửa chi phí theo khoản trên điện thoại"></td><td><img src="ui/06-chi-phi-theo-khoan-mt.webp" width="560" alt="Sửa chi phí theo khoản trên máy tính"></td></tr>
+</table>
+
+### 3.6 Hóa đơn
+
+Thông tin kèo, từng khoản chi, mỗi người phải trả và trạng thái, mã QR chuyển khoản cho chủ kèo, ảnh bill. Nút "Tải PDF" tạo file ngay trong trình duyệt; trên điện thoại mở bảng chia sẻ (lưu máy, gửi Zalo). User story: US-38.
+
+<table>
+<tr><th>Điện thoại</th><th>Máy tính</th></tr>
+<tr><td><img src="ui/07-hoa-don-dt.webp" width="260" alt="Hóa đơn trên điện thoại"></td><td><img src="ui/07-hoa-don-mt.webp" width="560" alt="Hóa đơn trên máy tính"></td></tr>
+</table>
+
+### 3.7 Kho cầu, Lịch sử, Tin nhắn
+
+- **Kho cầu:** số quả đã dùng theo tuần / tháng, các loại cầu với giá mỗi quả và thanh mức cầu, nhập thêm (12 / 24 / 36 quả), kiểm kê. User story: US-37.
+- **Lịch sử:** kèo đã tham gia / đã đăng (kèo đã qua ghi "Đã diễn ra"), nút gọi nhanh chủ kèo với kèo sắp diễn ra, tab Tin nhắn có số tin chưa đọc. User story: US-18, US-43.
+- **Tin nhắn:** nhóm của kèo và nhắn riêng, tin đến ngay không cần tải lại, gửi được tới 2 giờ sau giờ kết thúc. User story: US-40.
+
+<table>
+<tr><th>Kho cầu</th><th>Lịch sử</th><th>Tin nhắn nhóm</th></tr>
+<tr><td><img src="ui/08-kho-cau-dt.webp" width="240" alt="Kho cầu"></td><td><img src="ui/09-lich-su-dt.webp" width="240" alt="Lịch sử"></td><td><img src="ui/10-tin-nhan-dt.webp" width="240" alt="Tin nhắn nhóm của kèo"></td></tr>
+</table>
+
+### 3.8 Tổng quan, Cài đặt, Hồ sơ
+
+- **Tổng quan:** mọi tiện ích theo nhóm (Kèo, Chi phí và cầu, Tài khoản), ô tìm tiện ích không dấu, số liệu nhỏ của tài khoản. User story: US-39.
+- **Cài đặt:** Hồ sơ cá nhân, Đổi mật khẩu, giao diện Sáng / Tối / Theo máy, chọn 3 tiện ích cho thanh dưới.
+- **Hồ sơ:** ảnh đại diện, tên, giới tính, trình độ, số điện thoại, tài khoản nhận tiền. User story: US-32, US-43.
+
+<table>
+<tr><th>Tổng quan</th><th>Cài đặt</th><th>Hồ sơ</th></tr>
+<tr><td><img src="ui/11-tong-quan-dt.webp" width="240" alt="Tổng quan"></td><td><img src="ui/12-cai-dat-dt.webp" width="240" alt="Cài đặt"></td><td><img src="ui/13-ho-so-dt.webp" width="240" alt="Hồ sơ cá nhân"></td></tr>
+</table>
+
+### 3.9 Đăng nhập, Quên mật khẩu
+
+Đăng nhập bằng email và mật khẩu; quên mật khẩu nhận **mã 4 số** qua email (10 phút), nhập mã và mật khẩu mới ngay trên cùng trang. User story: US-42.
+
+<table>
+<tr><th>Đăng nhập</th><th>Quên mật khẩu</th></tr>
+<tr><td><img src="ui/14-dang-nhap-dt.webp" width="240" alt="Đăng nhập"></td><td><img src="ui/15-quen-mat-khau-dt.webp" width="240" alt="Quên mật khẩu"></td></tr>
+</table>
