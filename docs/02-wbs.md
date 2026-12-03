@@ -37,7 +37,7 @@ Bản vẽ gốc chỉnh sửa được: [diagrams/wbs-tong-quan.drawio](diagram
 | 3.1 | Kiến trúc hệ thống (modular monolith) | Sơ đồ kiến trúc trong `docs/project.md` | M | 4 | 2.4.1 | Xong |
 | 3.2 | Thiết kế CSDL (MongoDB collections, index) | `docs/database.md` | M | 4 | 3.1 | Xong |
 | 3.3 | Đặc tả API (endpoint, định dạng response, mã lỗi) | `docs/API.md` | M | 4 | 3.1 | Xong |
-| 3.4 | Wireframe các màn hình chính (từ giao diện đã làm) | Wireframe (Figma / giấy) | M | 3 | 4.5.1, 4.5.2 | Chưa |
+| 3.4 | Wireframe các màn hình chính (từ giao diện đã làm): ảnh chụp giao diện thật, sơ đồ điều hướng | [UI.md](UI.md), ảnh `docs/ui/` (chụp tự động `e2e/chup-man-hinh.cjs`) | M | 3 | 4.5.1, 4.5.2 | Xong (03/12) |
 | **4** | **PHÁT TRIỂN** | | | **172** | | |
 | 4.1.1 | Khởi tạo repo, cấu trúc mã nguồn | Repo + TypeScript + Vitest | M | 2 | – | Xong |
 | 4.1.2 | Cấu hình CI (GitHub Actions) + quy ước Git/PR | `.github/workflows/ci.yml`, `docs/GIT.md` | M | 2 | 4.1.1 | Xong |
@@ -115,7 +115,7 @@ Cỡ mẫu đã giảm so với kế hoạch ban đầu: khảo sát ≥ 30 ph�
 
 **Bổ sung 29/11/2026 (lần 2):** thêm 4.17 Trang Tìm kèo gọn hơn (3h) theo yêu cầu: hàng 7 chip lọc dài, trên điện thoại phải vuốt ngang; đã làm xong. Tổng **324 giờ**.
 
-Nếu trễ so với lịch, cắt theo thứ tự: 4.7 Uy tín → 4.8.5 Lịch sử chi tiêu → 3.4 Wireframe (dùng ảnh chụp giao diện). 4.6 Thông báo email đã bỏ (28/11/2026), 5.3 E2E test đã xong (03/12/2026). Xem [Gantt](03-gantt.md) mục 5.
+Nếu trễ so với lịch, cắt theo thứ tự: 4.7 Uy tín → 4.8.5 Lịch sử chi tiêu. 4.6 Thông báo email đã bỏ (28/11/2026); 5.3 E2E test và 3.4 Wireframe đã xong (03/12/2026). Xem [Gantt](03-gantt.md) mục 5.
 
 Giai đoạn 2 (app di động, mục 5) **không** nằm trong khối lượng trên và **không** được bắt đầu trước mốc M5.
 

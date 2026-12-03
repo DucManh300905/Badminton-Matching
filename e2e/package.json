@@ -4,7 +4,8 @@
   "private": true,
   "description": "Kiểm thử E2E trên trình duyệt thật (WBS 5.3)",
   "scripts": {
-    "test": "node run.cjs"
+    "test": "node run.cjs",
+    "chup": "node chup-man-hinh.cjs"
   },
   "dependencies": {
     "puppeteer-core": "24.43.1"

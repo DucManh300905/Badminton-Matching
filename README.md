@@ -21,6 +21,7 @@ Nền tảng web ghép kèo cầu lông vãng lai, có cơ chế chia chi phí t
 | [docs/API.md](docs/API.md) | Đặc tả API: endpoint, định dạng phản hồi, mã lỗi |
 | [docs/database.md](docs/database.md) | Thiết kế CSDL MongoDB: collection, index, transaction |
 | [docs/QUALITY.md](docs/QUALITY.md) | Kế hoạch chất lượng: ngưỡng đạt, ca kiểm tra, kết quả đo |
+| [docs/UI.md](docs/UI.md) | Giao diện các màn hình chính: quy ước, sơ đồ điều hướng, ảnh chụp điện thoại / máy tính |
 | [docs/TEST-REPORT.md](docs/TEST-REPORT.md) | Báo cáo kiểm thử: chiến lược, kết quả unit / E2E, ma trận truy vết, bug log |
 | [docs/RISKS.md](docs/RISKS.md) | Sổ rủi ro: chấm điểm, phòng ngừa, dự phòng |
 | [docs/RELEASE.md](docs/RELEASE.md) | Ghi chú phát hành từng bản, tự nghiệm thu theo user story, điều kiện phát hành v1.0.0 |
@@ -59,7 +60,7 @@ Badminton-Matching/
 │     ├─ utils/             Hằng số, định dạng, chuyển đổi form
 │     ├─ types.ts           Kiểu dữ liệu dùng chung
 │     └─ styles.css         Toàn bộ CSS (biến màu ở :root)
-├─ e2e/                    Kiểm thử E2E trên Chrome: npm install && npm test (xem docs/TEST-REPORT.md)
+├─ e2e/                    Kiểm thử E2E trên Chrome: npm install && npm test; npm run chup chụp ảnh cho docs/UI.md
 ├─ deploy/                 Cấu hình máy chủ: Nginx, deploy.sh, backup.sh (xem docs/DEPLOY.md)
 └─ docs/
 ```
