@@ -241,7 +241,7 @@ Chi tiết từng rủi ro (dấu hiệu nhận biết sớm, kế hoạch dự 
 
 **Lý do:**
 1. Khi thử nghiệm với người dùng thật, vấn đề lớn nhất của kèo vãng lai nằm ở **chia tiền và thu tiền** (chi phí phát sinh, bạn của chủ kèo, người không ăn uống, bùng tiền), không phải ở việc gõ bài đăng.
-2. Các ứng dụng ghép kèo hiện có chưa giải quyết việc chia chi phí theo từng khoản; đây là đóng góp rõ ràng hơn của đồ án.
+2. Các ứng dụng ghép kèo hiện có chưa giải quyết việc chia chi phí theo từng khoản; đây là đóng góp rõ ràng hơn của đồ án (bảng so sánh: [05-so-sanh-giai-phap.md](05-so-sanh-giai-phap.md)).
 3. Số liệu cho RQ1, RQ2 mới **sinh ra ngay trong thử nghiệm thực tế**, không cần thu thập và gán nhãn thủ công 100 bài, phù hợp với thời gian còn lại (3 tuần).
 4. Các phần đã làm vẫn dùng được: nền tảng ghép kèo, thu tiền bằng mã QR, máy chủ chạy thật, bộ test.
 

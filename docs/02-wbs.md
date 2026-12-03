@@ -30,7 +30,7 @@ Bản vẽ gốc chỉnh sửa được: [diagrams/wbs-tong-quan.drawio](diagram
 | 2.1.1 | Thiết kế bảng hỏi (kèm phiếu đồng ý): cách chia tiền hiện nay, bùng kèo, bùng tiền, thời gian nhắc nợ (đầu vào cho RQ1, RQ2) | Google Form | M | 3 | 1.1.2 | Chưa |
 | 2.1.2 | Thu thập ≥ 30 phản hồi | Dữ liệu khảo sát | M | 3 | 2.1.1 | Chưa |
 | 2.1.3 | Phân tích kết quả khảo sát | Báo cáo khảo sát (D2) | M | 3 | 2.1.2 | Chưa |
-| 2.3 | Phân tích giải pháp hiện có | Bảng so sánh | S | 3 | – | Chưa |
+| 2.3 | Phân tích giải pháp hiện có | Bảng so sánh: [05-so-sanh-giai-phap.md](05-so-sanh-giai-phap.md) | S | 3 | – | Xong (03/12) |
 | 2.4.1 | User stories + use case (MoSCoW) | Product backlog: [04-user-stories.md](04-user-stories.md) (31 story, 14 use case) | M | 5 | 2.1.3 | Xong |
 | 2.4.2 | Đặc tả yêu cầu + quy tắc nghiệp vụ (mã BR-xx) | `docs/project.md` (D4) | M | 4 | 2.4.1 | Xong (cập nhật 03/12 theo `v1.0.0`) |
 | **3** | **THIẾT KẾ** | | | **15** | | |
