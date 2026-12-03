@@ -17,6 +17,7 @@ Nền tảng web ghép kèo cầu lông vãng lai, có cơ chế chia chi phí t
 | [docs/03-gantt.md](docs/03-gantt.md) | Mốc, đường găng, quy tắc cắt phạm vi, lộ trình 2 giai đoạn (lịch chi tiết: [docs/diagrams/gantt.xlsx](docs/diagrams/gantt.xlsx)) |
 | [docs/PLAN.md](docs/PLAN.md) | Kế hoạch 4 tuần: kế hoạch và thực tế từng tuần, mốc trên Git, nhật ký điều chỉnh phạm vi |
 | [docs/04-user-stories.md](docs/04-user-stories.md) | User stories (MoSCoW, tiêu chí chấp nhận) và use case |
+| [docs/05-so-sanh-giai-phap.md](docs/05-so-sanh-giai-phap.md) | So sánh với giải pháp hiện có: hội nhóm, app đặt sân, app chia tiền; khoảng trống đồ án lấp |
 | [docs/project.md](docs/project.md) | Tổng quan kỹ thuật: kiến trúc, chức năng, **quy tắc nghiệp vụ BR-01…BR-18**, chi phí theo từng khoản |
 | [docs/API.md](docs/API.md) | Đặc tả API: endpoint, định dạng phản hồi, mã lỗi |
 | [docs/database.md](docs/database.md) | Thiết kế CSDL MongoDB: collection, index, transaction |
