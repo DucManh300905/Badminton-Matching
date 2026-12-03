@@ -31,7 +31,9 @@ const messageSchema = new mongoose.Schema(
     {
         key: { type: String, required: true },
         sender: { type: ObjectId, ref: 'User', required: true },
-        text: { type: String, required: true, trim: true, minlength: 1, maxlength: MAX_TEXT }
+        text: { type: String, required: true, trim: true, minlength: 1, maxlength: MAX_TEXT },
+        // system = tin tự động (vd rời kèo sát giờ, US-31); sender là người liên quan
+        kind: { type: String, enum: ['user', 'system'], default: 'user' }
     },
     { timestamps: { createdAt: true, updatedAt: false } }
 );

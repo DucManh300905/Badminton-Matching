@@ -11,6 +11,7 @@
 | `v0.2.0` | 23/11/2026 | M1 | Fullstack chạy thật tại https://sv22.bcse-vju.com: đăng ký / đăng nhập, tìm và lọc kèo, đăng kèo, tham gia / rời / hủy, Kèo của tôi |
 | `v0.9.0` | 30/11/2026 | M2 | Chia chi phí theo từng khoản, thu tiền QR và các tiện ích quanh kèo (mục 2) |
 | `v1.0.0` | 03/12/2026 | M5 | Lệnh xuất số liệu nghiên cứu, số liên hệ của kèo, trang Tìm kèo gọn hơn, sửa lỗi PDF, E2E trong repo (mục 4, 5) |
+| `v1.1.0` | 03/12/2026 | — | Chống đăng kèo hàng loạt, chi tiêu theo tháng, báo rời kèo sát giờ (mục 6) |
 
 ## 2. Ghi chú phát hành v0.9.0
 
@@ -218,3 +219,35 @@ Sinh viên tự kiểm tra trên production sau khi deploy `v1.0.0` (03/12/2026)
 | Ghi chú phát hành; tự nghiệm thu lại các story đổi từ sau `v0.9.0` | **Đạt** (mục 4, 5.2); kiểm tra tay K11 – K13 đạt 03/12/2026 |
 
 **Quyết định:** phát hành `v1.0.0` (mốc M5) với các giới hạn ở mục 4.5. Đã gắn tag và triển khai 03/12/2026; kiểm tra tay K11 – K13 đạt.
+
+## 6. Ghi chú phát hành và tự nghiệm thu v1.1.0
+
+### 6.1 Tính năng mới (WBS 4.8.5, 4.18)
+
+- **Chống đăng kèo hàng loạt** (US-24, BR-19): tối đa 3 kèo chưa diễn ra, 5 kèo / ngày, chặn kèo trùng; báo lỗi tiếng Việt ở trang Đăng kèo.
+- **Chi tiêu theo tháng** (US-36): thẻ ở đầu trang Lịch sử, 6 tháng gần nhất, phần của mình theo từng khoản (chưa có chi phí thì theo giá dự kiến, ghi rõ là ước tính).
+- **Báo rời kèo sát giờ** (US-31): rời trong vòng 2 giờ trước giờ chơi → tin tự động trong nhóm chat của kèo (chủ kèo và người còn lại có tin chưa đọc), chủ kèo thấy "Đã rời sát giờ" ở trang chi tiết. Tiêu chí gốc là email; thay bằng tin trong app vì thông báo email đã bỏ.
+- Dữ liệu mẫu có thêm một kèo đã diễn ra, đã chốt chi phí (để demo Lịch sử và thẻ chi tiêu).
+
+### 6.2 Thay đổi có thể ảnh hưởng người dùng
+
+- Người đang có 3 kèo chưa diễn ra sẽ không đăng thêm được cho tới khi hủy bớt hoặc kèo diễn ra.
+- Không cần đổi cấu hình máy chủ, không cần chuyển dữ liệu (trường mới đều có giá trị mặc định).
+
+### 6.3 Kết quả test tự động (03/12/2026)
+
+| Phần | Kết quả |
+|---|---|
+| Backend | 33 / 33 bộ, **295 / 295 test đạt**, coverage dòng 97,5% |
+| Frontend | 13 / 13 file, **81 / 81 test đạt** |
+| E2E | 11 / 11 luồng, **213 / 213 bước đạt** |
+
+### 6.4 Kiểm tra tay (trên production, sau khi deploy v1.1.0)
+
+Kết quả chỉ ghi sau khi sinh viên tự làm trên thiết bị.
+
+| Mã | Bước | Kết quả mong đợi | Điện thoại | Máy tính |
+|---|---|---|---|---|
+| K14 | Tài khoản A đăng 3 kèo ở tương lai, thử đăng kèo thứ 4; đăng lại một kèo cùng sân, lệch 30 phút | Kèo thứ 4 bị chặn với lời báo "3 kèo chưa diễn ra"; kèo trùng báo giờ của kèo cũ | | |
+| K15 | A đăng kèo bắt đầu sau khoảng 1 giờ; B tham gia rồi rời | A thấy tin tự động trong nhóm chat (có số tin chưa đọc) và dòng "Đã rời sát giờ: B" ở chi tiết kèo | | |
+| K16 | Mở Lịch sử với tài khoản đã có kèo đã diễn ra, đã chốt chi phí | Thẻ "Chi tiêu theo tháng" có cột tháng này đúng phần của mình | | |

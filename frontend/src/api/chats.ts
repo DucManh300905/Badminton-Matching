@@ -4,6 +4,8 @@ import type { PublicUser } from '../types';
 /** Nhắn tin trong app (WBS 4.13) */
 export interface ChatMessage {
   id: string;
+  /** system = tin tự động (vd rời kèo sát giờ, US-31) */
+  kind?: 'user' | 'system';
   text: string;
   at: string;
   sender: PublicUser;

@@ -10,10 +10,10 @@
 
 | ID | Hạng mục | Ngưỡng đạt | Hiện trạng (13/11/2026) |
 |---|---|---|---|
-| Q1 | Đúng nghiệp vụ | 0 test lỗi trên CI ở mọi PR; 18/18 quy tắc BR có test; coverage dòng backend ≥ 80% | **Đạt**: 286 test backend + 80 test frontend; 18/18 BR; coverage dòng 97,3% (29/11/2026); smoke test 17/17 trên máy chủ chạy thật (23/11/2026) |
+| Q1 | Đúng nghiệp vụ | 0 test lỗi trên CI ở mọi PR; mọi quy tắc BR có test; coverage dòng backend ≥ 80% | **Đạt**: 295 test backend + 81 test frontend; 19/19 BR; coverage dòng 97,5% (03/12/2026); smoke test 17/17 trên máy chủ chạy thật (23/11/2026) |
 | Q2 | Bảo mật | 0 bí mật trong repo; 0 lỗ hổng mức cao trong thư viện chạy thật; các ca tấn công ở mục Q2 đều bị chặn | **Đạt**, xem mục Q2 |
 | Q3 | Hiệu năng | `GET /api/posts` ≤ 300 ms (trung vị 20 lần) với ≥ 100 kèo; gói JS ≤ 150 KB (gzip) | **Một phần**: 7,7 ms với 5 kèo (chưa đo với 100 kèo); gói JS chính 102,4 KB gzip (03/12/2026, sau khi tách 6 trang ít dùng; trước đó 152,9 KB vượt ngưỡng, bug B-16) |
-| Q4 | Dễ dùng | Luồng chính chạy được trên màn hình máy tính 1366 px và điện thoại 390 px; 0 thông báo lỗi tiếng Anh ở luồng chính; usability test luồng chia tiền ≥ 8 người (WBS 5.5) | **Một phần**: 10 luồng E2E, 202 / 202 bước đạt ở 390 px và 1366 px (03/12/2026, [TEST-REPORT.md](TEST-REPORT.md)); usability test chưa làm |
+| Q4 | Dễ dùng | Luồng chính chạy được trên màn hình máy tính 1366 px và điện thoại 390 px; 0 thông báo lỗi tiếng Anh ở luồng chính; usability test luồng chia tiền ≥ 8 người (WBS 5.5) | **Một phần**: 11 luồng E2E, 213 / 213 bước đạt ở 390 px và 1366 px (03/12/2026, [TEST-REPORT.md](TEST-REPORT.md)); usability test chưa làm |
 | Q5 | Số liệu nghiên cứu (Charter 2.0) | Xuất được số liệu ẩn danh cho RQ1–RQ3 (khoản chi, người cùng chịu, thời điểm đã trả, kèo đủ người); không có tên, email, số tài khoản | **Đạt về công cụ** (29/11/2026): nhật ký sự kiện của mọi kèo (từ 28/11) và lệnh `npm run export:research` xuất 5 file CSV + `summary.txt` (H1–H3 so với ngưỡng), mã giả HMAC, loại tài khoản demo / thử; test quét file xuất không có tên, email, số điện thoại, tên sân, ghi chú, id thật. **Chưa có số liệu** vì chưa có người dùng thật. Q5 cũ (độ chính xác bộ trích xuất) đã bỏ 24/11/2026 |
 
 ---
@@ -42,6 +42,9 @@
 | TC-Q1-09 | Mã QR chuyển khoản theo chuẩn VietQR: đủ trường, đúng BIN / số tài khoản / số tiền / nội dung, CRC16 đúng (mẫu chuẩn "123456789" → 29B1) | Mọi trường đúng; giải mã ảnh QR trên giao diện ra đúng chuỗi | `tests/utils/vietqr.test.js`; giải mã ảnh chụp màn hình bằng jsQR (24/11/2026) |
 | TC-Q1-10 | Chủ kèo đánh dấu đã trả; người khác thử đánh dấu; đánh dấu người ngoài kèo; kèo đã hủy; người khác vào / rời kèo | 200; 403 `NOT_AUTHOR`; 409 `NOT_JOINED`; 409 `POST_NOT_OPEN`; trạng thái đã trả không mất (BR-14) | `tests/post/payment.test.js` |
 | TC-Q1-11 | Chi phí theo từng khoản: sân chia tất cả + ăn chia 3 người; "Tất cả" gồm người vào sau; người rời bị loại; chia lẻ làm tròn lên; còn thiếu / trả dư sau khi đã trả; sửa sau giờ chơi; người khác sửa; kèo đã hủy; dữ liệu sai; điểm danh trước giờ bắt đầu | 180.000đ / 80.000đ đúng; 403, 409, 400 đúng trường (BR-16 → BR-18) | `tests/post/costs.rules.test.js`, `tests/post/payment.test.js` |
+| TC-Q1-12 | BR-19: kèo thứ 4 khi còn 3 kèo chưa diễn ra (một kèo đã đủ người); kèo đầu qua giờ rồi đăng lại; 6 kèo một ngày (3 kèo đã hủy); kèo trùng sân viết hoa / dấu cách khác, lệch 59 phút; lệch 1 giờ; người khác; kèo trùng đã hủy | 409 `POST_LIMIT`, đăng được khi kèo cũ đã qua; 409 `DAILY_POST_LIMIT`; 409 `DUPLICATE_POST` có giờ kèo trùng; các trường hợp còn lại 201 | `tests/post/post-limits.test.js` |
+| TC-Q1-13 | Rời kèo trước giờ chơi 90 phút; rời trước 1 ngày; chủ kèo hủy kèo sát giờ | Nhật ký `late`, tin tự động trong nhóm, chủ kèo và người còn lại có tin chưa đọc, chủ kèo thấy `lateLeaves`; rời sớm và hủy kèo: không | `tests/post/late-leave.test.js` |
+| TC-Q1-14 | Chi tiêu: kèo có chi phí, kèo chưa có chi phí, kèo hủy, kèo chưa diễn ra, kèo quá 6 tháng, kèo đầu tháng theo giờ VN (UTC vẫn tháng trước) | Phần theo từng khoản / giá dự kiến (ước tính) đúng tháng; bỏ kèo hủy, kèo tương lai, kèo quá 6 tháng | `tests/user/spending.test.js` |
 
 ## Q2 — Bảo mật
 

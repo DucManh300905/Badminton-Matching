@@ -17,7 +17,7 @@ import { Alert, Avatar, CardTitle, Spinner } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 import type { PostDetail } from '../types';
 import { GENDER_LABELS, LEVEL_LABELS } from '../utils/constants';
-import { formatLevelRange, formatMoney, formatPrice, formatTimeRange } from '../utils/format';
+import { formatClock, formatLevelRange, formatMoney, formatPrice, formatTimeRange } from '../utils/format';
 
 const SLOT_LABELS = { male: 'chỗ nam', female: 'chỗ nữ', any: 'chỗ chung' } as const;
 const SLOT_ROWS = [
@@ -235,6 +235,14 @@ export default function PostDetailPage() {
                 <Alert tone="info">
                   Thêm số tài khoản để người chơi chuyển tiền bằng mã QR:{' '}
                   <Link to="/tai-khoan/ho-so">mở Hồ sơ cá nhân</Link>.
+                </Alert>
+              </div>
+            )}
+            {isAuthor && (post.lateLeaves?.length ?? 0) > 0 && (
+              <div className="notice">
+                <Alert tone="info">
+                  Đã rời sát giờ:{' '}
+                  {post.lateLeaves!.map((l) => `${l.displayName} (${formatClock(l.at)})`).join(', ')}
                 </Alert>
               </div>
             )}

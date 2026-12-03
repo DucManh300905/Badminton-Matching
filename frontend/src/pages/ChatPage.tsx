@@ -225,7 +225,19 @@ export default function ChatPage() {
             const mine = m.sender.id === user?.id;
             const prev = messages[i - 1];
             const newDay = !prev || dayOf(prev.at) !== dayOf(m.at);
-            const sameSender = !newDay && prev?.sender.id === m.sender.id;
+            const sameSender = !newDay && prev?.sender.id === m.sender.id && prev?.kind !== 'system';
+            // Tin tự động (rời kèo sát giờ): căn giữa, không phải bong bóng của ai
+            if (m.kind === 'system') {
+              return (
+                <div key={m.id}>
+                  {newDay && <p className="chat__day">{dayOf(m.at)}</p>}
+                  <p className="chat__system">
+                    <Icon name="info" size={14} />
+                    <span>{m.text}</span>
+                  </p>
+                </div>
+              );
+            }
             return (
               <div key={m.id}>
                 {newDay && <p className="chat__day">{dayOf(m.at)}</p>}

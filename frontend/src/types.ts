@@ -224,6 +224,8 @@ export interface PostDetail extends PostSummary {
   /** Ảnh bill / hóa đơn (WBS 4.11), chỉ người trong kèo */
   bills?: { file: string; url: string }[];
   payment?: PostPayment;
+  /** Chỉ chủ kèo: người đã rời trong vòng 2 giờ trước giờ chơi (US-31) */
+  lateLeaves?: { userId: string; displayName: string; slot: SlotKind | null; at: string }[];
 }
 
 export interface PostFilter {

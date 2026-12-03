@@ -1,6 +1,6 @@
 # Tổng quan dự án — Badminton Matching
 
-> Đồ án cá nhân: An Đức Mạnh (MSSV 23110310). Cập nhật: 03/12/2026 (bản `v1.0.0`).
+> Đồ án cá nhân: An Đức Mạnh (MSSV 23110310). Cập nhật: 03/12/2026 (bản `v1.1.0`).
 > Tài liệu liên quan: [Charter](01-project-charter.md) · [API.md](API.md) · [database.md](database.md) · [QUALITY.md](QUALITY.md) · [TEST-REPORT.md](TEST-REPORT.md) · [RISKS.md](RISKS.md) · [GIT.md](GIT.md)
 
 ## 1. Mục tiêu và phạm vi
@@ -120,14 +120,15 @@ Chưa có trang quản trị (US-26): xử lý vi phạm, nếu có, làm trực
 | F4 | Đăng kèo: sân, giờ, trình độ, số chỗ nam / nữ / chung, chi phí dự kiến, ảnh bìa, số liên hệ | Đăng kèo | `POST /posts`, `PUT /posts/:id/cover` | 4.4.2, 4.5.1, 4.9, 4.16 · US-11 | Xong |
 | F5 | Chi tiết kèo, tham gia, rời, hủy; chia sẻ kèo; sửa số liên hệ | Chi tiết kèo | `/posts/:id/…` | 4.2, 4.4.2, 4.8.4, 4.16 · US-09, US-14 – US-17 | Xong |
 | F6 | Lịch sử: kèo đã tham gia / đã đăng, gọi nhanh chủ kèo, tin nhắn | Lịch sử | `GET /users/me/posts` | 4.4.2, 4.13, 4.16 · US-18 | Xong |
-| F7 | Chi phí theo từng khoản, thu tiền bằng mã QR (còn thiếu / trả dư), điểm danh, tin thu tiền | Chi tiết kèo, Hồ sơ | `PUT /posts/:id/costs`, `PATCH …/payment`, `PUT /posts/:id/attendance` | 4.8 · US-32, US-33, US-35 | Xong; lịch sử chi tiêu theo tháng (US-36) chưa làm |
+| F7 | Chi phí theo từng khoản, thu tiền bằng mã QR (còn thiếu / trả dư), điểm danh, tin thu tiền; chi tiêu theo tháng ở Lịch sử | Chi tiết kèo, Hồ sơ, Lịch sử | `PUT /posts/:id/costs`, `PATCH …/payment`, `PUT /posts/:id/attendance`, `GET /users/me/spending` | 4.8 · US-32, US-33, US-35, US-36 | Xong |
 | F8 | Kho cầu: nhiều loại, nhập 12 / 24 / 36 quả, giá bình quân, tự trừ kho, thống kê tuần / tháng | Kho cầu | `/shuttles/*` | 4.10 · US-37 | Xong |
 | F9 | Ảnh bill, hóa đơn có mã QR, tải PDF | Chi tiết kèo, Hóa đơn | `/posts/:id/bills` | 4.11, 4.14 · US-38 | Xong |
 | F10 | Ảnh chuyển khoản, email báo chủ kèo, nhãn "Chờ xác nhận" | Chi tiết kèo | `/posts/:id/proofs` | 4.14 · US-41 | Xong |
 | F11 | Nhắn tin nhóm theo kèo và nhắn riêng, thời gian thực, đếm tin chưa đọc, chặn | Lịch sử → Tin nhắn | `/chats/*`, `/api/ws` | 4.13 · US-40 | Xong |
 | F12 | Tổng quan (mọi tiện ích, tìm không dấu), Cài đặt (thanh dưới, Sáng / Tối / Theo máy), cài lên màn hình chính | Tổng quan, Cài đặt | `PUT /users/me/tab-bar` | 4.12, 4.8.3 · US-34, US-39 | Xong |
 | F13 | Nhật ký sự kiện của kèo, xuất số liệu nghiên cứu ẩn danh (CSV + `summary.txt` H1 – H3) | — (lệnh máy chủ) | — | 6.3 · US-22 | Xong |
-| F14 | Chống spam: giới hạn đăng ký, đăng nhập sai; giới hạn số kèo, chặn kèo trùng | — | — | US-24 | Một phần (chưa giới hạn số kèo) |
+| F14 | Chống spam: giới hạn đăng ký, đăng nhập sai; giới hạn số kèo, chặn kèo trùng (BR-19) | Đăng kèo | `POST /posts` | 4.18 · US-24 | Xong |
+| F19 | Báo rời kèo sát giờ: tin tự động trong nhóm chat, danh sách cho chủ kèo | Chi tiết kèo, Tin nhắn | `DELETE /posts/:id/join` | 4.18 · US-31 | Xong |
 | F15 | Báo cáo kèo giả, quản trị | — | — | US-25, US-26 | Chưa làm |
 | F16 | Thông báo email khi có người tham gia, nhắc trước giờ chơi | — | — | 4.6 · US-19, US-20 | **Bỏ** 28/11/2026, chuyển sang thông báo đẩy của app (giai đoạn 2) |
 | F17 | Đánh giá uy tín sau kèo | — | — | 4.7 · US-21, US-29 | Chưa làm (Could) |
@@ -137,7 +138,7 @@ Chưa có trang quản trị (US-26): xử lý vi phạm, nếu có, làm trực
 
 ### 6.1 Quy tắc có mã BR
 
-Mỗi quy tắc có mã **BR-xx**. Mã này xuất hiện trong code (`post.rules.js`, `post.costs.js`, `post.serializer.js`) và trong test, để tra ngược từ quy tắc tới code và bằng chứng kiểm thử.
+Mỗi quy tắc có mã **BR-xx**. Mã này xuất hiện trong code (`post.rules.js`, `post.costs.js`, `post.serializer.js`, `post.service.js`) và trong test, để tra ngược từ quy tắc tới code và bằng chứng kiểm thử.
 
 | Mã | Quy tắc | Lỗi khi vi phạm | Test |
 |---|---|---|---|
@@ -159,10 +160,11 @@ Mỗi quy tắc có mã **BR-xx**. Mã này xuất hiện trong code (`post.rule
 | BR-16 | Chỉ chủ kèo sửa chi phí (khoản chi, bạn không dùng app) và điểm danh; sửa chi phí **bất cứ lúc nào** trừ kèo đã hủy; điểm danh từ giờ bắt đầu | 403 `NOT_AUTHOR`, 409 `POST_NOT_OPEN` / `NOT_STARTED` | `costs.rules.test.js`, `payment.test.js` |
 | BR-17 | Mỗi khoản chia đều cho người được chọn ("Chọn tất cả" = mọi người hiện có, gồm người vào sau; người đã rời tự bị loại); mỗi người trả tổng phần của mình, làm tròn lên 1.000đ; mỗi khoản 0 – 10.000.000đ, tối đa 30 khoản, tối đa 20 bạn không dùng app, ít nhất 1 người chịu | 400 `VALIDATION_ERROR` | `costs.rules.test.js`, `payment.test.js` |
 | BR-18 | Đánh dấu đã trả lưu số tiền lúc đó; nếu sau đó phải trả nhiều hơn → "còn thiếu" (có mã QR cho phần thiếu), ít hơn → "trả dư" (chủ kèo tự hoàn lại ngoài app) | — | `costs.rules.test.js`, `payment.test.js` |
+| BR-19 | Mỗi tài khoản tối đa 3 kèo chưa diễn ra, chưa hủy (tính cả kèo đủ người) và 5 kèo đăng trong một ngày theo giờ VN (tính cả kèo đã hủy); không đăng kèo trùng: cùng người, cùng sân (không phân biệt hoa thường, dấu cách), giờ bắt đầu cách nhau dưới 1 giờ, kèo cũ chưa hủy | 409 `POST_LIMIT` / `DAILY_POST_LIMIT` / `DUPLICATE_POST` | `tests/post/post-limits.test.js` |
 
 ### 6.2 Quy tắc của các tính năng bổ sung
 
-Các tính năng 4.9 – 4.17 có quy tắc riêng, chưa đặt mã BR; mỗi dòng có test kiểm tra.
+Các tính năng 4.8.5 – 4.18 có quy tắc riêng, chưa đặt mã BR; mỗi dòng có test kiểm tra.
 
 | Tính năng | Quy tắc | Lỗi khi vi phạm | Test |
 |---|---|---|---|
@@ -172,6 +174,8 @@ Các tính năng 4.9 – 4.17 có quy tắc riêng, chưa đặt mã BR; mỗi d
 | Quên mật khẩu (4.14) | Mã OTP 4 số, chỉ lưu mã băm HMAC, hiệu lực 10 phút, dùng một lần, sai 5 lần thì hủy mã; tối đa 1 thư / phút cho mỗi tài khoản; câu trả lời như nhau dù email có tồn tại hay không; đặt mật khẩu mới thì mọi phiên cũ hết hiệu lực | 400 `INVALID_RESET_CODE`, 429 | `auth/reset-password.test.js` |
 | Số điện thoại (4.15, 4.16) | Không bắt buộc; số di động Việt Nam 10 chữ số (`+84` tự đổi thành `0`); chỉ người cùng kèo thấy. Số liên hệ của kèo: không có trường (kèo cũ) = số trong hồ sơ, `null` = không để số; "Lưu vào hồ sơ" chỉ ghi khi hồ sơ chưa có số; chat riêng chỉ hiện số khi hai người còn chung một kèo chưa hủy, chưa quá 2 giờ sau giờ kết thúc, không ai chặn ai | 400 `VALIDATION_ERROR` (`phone`, `contactPhone`), 403 `NOT_AUTHOR`, 409 `POST_NOT_OPEN` | `user/phone.test.js`, `post/contact-phone.test.js` |
 | Giới hạn số lần (4.4.1) | Đăng nhập sai ≤ 10 lần / 15 phút; đăng ký ≤ 10 tài khoản / giờ; đổi mật khẩu sai ≤ 5 lần / 15 phút; xin mã quên mật khẩu ≤ 5 lần / giờ (theo IP) | 429 `RATE_LIMITED` | `auth/rate-limit.test.js` |
+| Rời kèo sát giờ (4.18) | Rời trong vòng 2 giờ trước giờ bắt đầu (kèo chưa hủy) ghi nhật ký `late`, gửi tin tự động vào nhóm chat của kèo (tính là tin chưa đọc của chủ kèo và người còn lại), chủ kèo thấy danh sách ở trang chi tiết; chủ kèo hủy kèo không tính | — | `post/late-leave.test.js` |
+| Chi tiêu theo tháng (4.8.5) | 6 tháng gần nhất theo giờ VN; chỉ kèo đã diễn ra, chưa hủy; có khoản chi thì lấy phần của mình theo từng khoản, chưa có thì lấy giá dự kiến (đánh dấu ước tính) | — | `user/spending.test.js` |
 | Thanh dưới (4.12) | Đúng 3 tiện ích khác nhau trong danh mục; dữ liệu hỏng thì dùng mặc định | 400 | `user/tab-bar.test.js`, `features.test.ts` |
 | Nhật ký và số liệu (6.3) | Mỗi thao tác ghi của kèo ghi sự kiện trong cùng transaction, chỉ mã và số (không tên, email, số điện thoại, tên sân); thao tác bị từ chối không ghi; xuất số liệu loại tài khoản demo / thử, mã kèo / người là mã giả HMAC | — | `post/events.test.js`, `research/*.test.js` |
 
@@ -179,7 +183,6 @@ Các tính năng 4.9 – 4.17 có quy tắc riêng, chưa đặt mã BR; mỗi d
 
 | Mã | Quy tắc | Story |
 |---|---|---|
-| BR-19 | Mỗi tài khoản tối đa 3 kèo đang mở và 5 kèo / ngày; chặn kèo trùng (cùng người, cùng sân, giờ bắt đầu cách nhau dưới 1 giờ) | US-24 |
 | BR-20 | Kèo bị 3 người khác nhau báo cáo thì tạm ẩn cho tới khi quản trị viên xem | US-25 |
 | BR-21 | 2 lần "Không đến" trong 30 ngày thì tạm không tham gia kèo được | US-30 |
 

@@ -160,6 +160,7 @@ const metaOf = (a) =>
 
 const toMessage = (m, sender) => ({
     id: String(m._id),
+    kind: m.kind ?? 'user',
     text: m.text,
     at: m.createdAt,
     sender: publicUser(sender ?? m.sender)
@@ -204,6 +205,37 @@ const rateLimited = (userId, now) => {
     recent.push(t);
     sentAt.set(userId, recent);
     return false;
+};
+
+const SLOT_TEXT = { male: 'nam', female: 'nữ', any: 'chung' };
+const vnClock = (d) => new Date(d.getTime() + 7 * 3600 * 1000).toISOString().slice(11, 16);
+
+/**
+ * Tin tự động trong nhóm của kèo khi có người rời sát giờ (US-31): đẩy ngay tới chủ kèo và người còn lại,
+ * tính là tin chưa đọc. Không kiểm tra quyền gửi / giới hạn tốc độ vì do hệ thống tạo.
+ * @param {string} postId
+ * @param {{ userId: string, slot: string, at: Date }} leave
+ * @param {Date} now
+ */
+const lateLeaveNotice = async (postId, leave, now = new Date()) => {
+    const post = await Post.findById(postId).select('author participants.user status');
+    if (!post || post.status === 'closed') return null;
+    const user = await User.findById(leave.userId).select('displayName avatar');
+    const name = user?.displayName ?? 'Một người chơi';
+    const text = `${name} đã rời kèo lúc ${vnClock(leave.at)} (sát giờ). Kèo mở lại 1 chỗ ${SLOT_TEXT[leave.slot] ?? ''}.`.replace(' .', '.');
+    const key = postKey(postId);
+    const msg = await Message.create({ key, sender: leave.userId, text, kind: 'system', createdAt: now });
+    await Conversation.updateOne(
+        { key },
+        {
+            $set: { lastMessage: { text: text.slice(0, 200), sender: leave.userId, at: msg.createdAt } },
+            $setOnInsert: { key, kind: 'post', post: post._id }
+        },
+        { upsert: true }
+    );
+    const message = toMessage(msg, user ?? leave.userId);
+    hub.notify(memberIdsOf(post), { type: 'message', key, message });
+    return message;
 };
 
 /** Gửi tin; đẩy ngay tới các thành viên đang mở app */
@@ -362,6 +394,7 @@ const unblock = async (userId, otherId) => {
 };
 
 module.exports = {
+    lateLeaveNotice,
     OPEN_AFTER_END_MS,
     PAGE,
     RATE_LIMIT,

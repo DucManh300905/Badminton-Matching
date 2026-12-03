@@ -1,7 +1,7 @@
 # Giao diện các màn hình chính
 
 **Sinh viên thực hiện:** An Đức Mạnh – MSSV 23110310 · Đồ án cá nhân
-> Cập nhật: 03/12/2026, bản `v1.0.0`. WBS 3.4: dùng ảnh chụp giao diện thật thay cho wireframe vẽ tay.
+> Cập nhật: 03/12/2026, bản `v1.1.0`. WBS 3.4: dùng ảnh chụp giao diện thật thay cho wireframe vẽ tay.
 > Ảnh chụp tự động trên dữ liệu mẫu (tài khoản demo, tên và số tài khoản giả) bằng `cd e2e && npm run chup`; giao diện đổi thì chạy lại để có ảnh mới. Ảnh nằm ở [`docs/ui/`](ui).
 
 ## 1. Quy ước giao diện
@@ -99,8 +99,8 @@ Thông tin kèo, từng khoản chi, mỗi người phải trả và trạng th�
 ### 3.7 Kho cầu, Lịch sử, Tin nhắn
 
 - **Kho cầu:** số quả đã dùng theo tuần / tháng, các loại cầu với giá mỗi quả và thanh mức cầu, nhập thêm (12 / 24 / 36 quả), kiểm kê. User story: US-37.
-- **Lịch sử:** kèo đã tham gia / đã đăng (kèo đã qua ghi "Đã diễn ra"), nút gọi nhanh chủ kèo với kèo sắp diễn ra, tab Tin nhắn có số tin chưa đọc. User story: US-18, US-43.
-- **Tin nhắn:** nhóm của kèo và nhắn riêng, tin đến ngay không cần tải lại, gửi được tới 2 giờ sau giờ kết thúc. User story: US-40.
+- **Lịch sử:** thẻ "Chi tiêu theo tháng" (6 tháng, phần của mình theo từng khoản), kèo đã tham gia / đã đăng (kèo đã qua ghi "Đã diễn ra"), nút gọi nhanh chủ kèo với kèo sắp diễn ra, tab Tin nhắn có số tin chưa đọc. User story: US-18, US-36, US-43.
+- **Tin nhắn:** nhóm của kèo và nhắn riêng, tin đến ngay không cần tải lại, gửi được tới 2 giờ sau giờ kết thúc; có tin tự động khi ai đó rời kèo sát giờ. User story: US-31, US-40.
 
 <table>
 <tr><th>Kho cầu</th><th>Lịch sử</th><th>Tin nhắn nhóm</th></tr>
