@@ -7,7 +7,7 @@
 
 | Tầng | Công cụ | Phạm vi | Chạy khi nào |
 |---|---|---|---|
-| Unit + API (backend) | Jest, Supertest, MongoDB trong bộ nhớ (replica set) | Quy tắc nghiệp vụ BR-01…BR-19, mọi endpoint, quyền, bảo mật, transaction, nhật ký, xuất số liệu | Mỗi lần commit (CI GitHub Actions) |
+| Unit + API (backend) | Jest, Supertest, MongoDB trong bộ nhớ (replica set) | Quy tắc nghiệp vụ BR-01…BR-18, mọi endpoint, quyền, bảo mật, transaction, nhật ký, xuất số liệu | Mỗi lần commit (CI GitHub Actions) |
 | Unit + component (frontend) | Vitest, Testing Library | Hàm tính chi phí, bộ lọc, định dạng, ảnh, form, thẻ thanh toán | Mỗi lần commit (CI) |
 | E2E (trình duyệt thật) | Puppeteer + Chrome, thư mục [`e2e/`](../e2e) | 10 luồng người dùng trên giao diện thật, cỡ điện thoại 390 px và máy tính 1366 px, cả chế độ tối | Trước mỗi lần phát hành, trên máy phát triển |
 | Smoke test máy chủ | `npm run smoke` (backend) | Đăng ký, đăng nhập, đăng kèo, tranh chỗ cùng lúc, rời, hủy trên production | Sau mỗi lần triển khai |
