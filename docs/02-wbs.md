@@ -32,7 +32,7 @@ Bản vẽ gốc chỉnh sửa được: [diagrams/wbs-tong-quan.drawio](diagram
 | 2.1.3 | Phân tích kết quả khảo sát | Báo cáo khảo sát (D2) | M | 3 | 2.1.2 | Chưa |
 | 2.3 | Phân tích giải pháp hiện có | Bảng so sánh | S | 3 | – | Chưa |
 | 2.4.1 | User stories + use case (MoSCoW) | Product backlog: [04-user-stories.md](04-user-stories.md) (31 story, 14 use case) | M | 5 | 2.1.3 | Xong |
-| 2.4.2 | Đặc tả yêu cầu + quy tắc nghiệp vụ (mã BR-xx) | `docs/project.md` (D4) | M | 4 | 2.4.1 | Đang làm |
+| 2.4.2 | Đặc tả yêu cầu + quy tắc nghiệp vụ (mã BR-xx) | `docs/project.md` (D4) | M | 4 | 2.4.1 | Xong (cập nhật 03/12 theo `v1.0.0`) |
 | **3** | **THIẾT KẾ** | | | **15** | | |
 | 3.1 | Kiến trúc hệ thống (modular monolith) | Sơ đồ kiến trúc trong `docs/project.md` | M | 4 | 2.4.1 | Xong |
 | 3.2 | Thiết kế CSDL (MongoDB collections, index) | `docs/database.md` | M | 4 | 3.1 | Xong |
@@ -51,7 +51,7 @@ Bản vẽ gốc chỉnh sửa được: [diagrams/wbs-tong-quan.drawio](diagram
 | 4.5.2 | Danh sách kèo + bộ lọc | UI tìm kèo | M | 10 | 4.4.3 | Xong |
 | 4.5.3 | Trang cá nhân | UI profile | S | 5 | 4.4.1 | Xong |
 | 4.5.4 | Giao diện kiểu app trên điện thoại / máy tính bảng (dưới 1024px): thanh tab đáy, thanh tiêu đề có nút quay lại, chip lọc, nút hành động dính ở đáy; máy tính giữ bố cục web | `TabBar`, `PageHeader`, CSS | S | 8 | 4.5.2 | Xong |
-| 4.6 | Thông báo qua email | Module notify | S | 4 | 4.4.2 | Chưa |
+| 4.6 | Thông báo qua email | Module notify | S | 4 | 4.4.2 | **Bỏ** (28/11/2026: chuyển sang thông báo đẩy của app di động, WBS 8.7) |
 | 4.7 | Đánh giá uy tín sau kèo | API + UI rating | C | 6 | 4.4.2 | Chưa |
 | 4.8.1 | Thu tiền kèo bằng mã QR chuyển khoản (VietQR): số tài khoản trong hồ sơ, QR đúng số tiền từng người, chủ kèo đánh dấu đã trả | API + UI thanh toán kèo (US-32) | M | 6 | 4.4.2 | Xong |
 | 4.8.2 | **Chi phí theo từng khoản** (sân, cầu, nước, ăn, khác): chủ kèo thêm / sửa bất cứ lúc nào, chọn người cùng chịu từng khoản (có "Chọn tất cả"), thêm bạn không dùng app; mọi người trong kèo xem được; điểm danh; "còn thiếu" khi chi phí tăng sau khi đã trả. Thay cho bản chốt chi phí chia đều | API + UI chi phí kèo (US-33, US-28) | M | 10 | 4.8.1 | Xong |
@@ -115,7 +115,7 @@ Cỡ mẫu đã giảm so với kế hoạch ban đầu: khảo sát ≥ 30 ph�
 
 **Bổ sung 29/11/2026 (lần 2):** thêm 4.17 Trang Tìm kèo gọn hơn (3h) theo yêu cầu: hàng 7 chip lọc dài, trên điện thoại phải vuốt ngang; đã làm xong. Tổng **324 giờ**.
 
-Nếu trễ so với lịch, cắt theo thứ tự: 4.7 Uy tín → 4.8.5 Lịch sử chi tiêu → 4.6 Thông báo email → 5.3 E2E test → 3.4 Wireframe (dùng ảnh chụp giao diện). Xem [Gantt](03-gantt.md) mục 5.
+Nếu trễ so với lịch, cắt theo thứ tự: 4.7 Uy tín → 4.8.5 Lịch sử chi tiêu → 3.4 Wireframe (dùng ảnh chụp giao diện). 4.6 Thông báo email đã bỏ (28/11/2026), 5.3 E2E test đã xong (03/12/2026). Xem [Gantt](03-gantt.md) mục 5.
 
 Giai đoạn 2 (app di động, mục 5) **không** nằm trong khối lượng trên và **không** được bắt đầu trước mốc M5.
 
