@@ -17,10 +17,12 @@ Nền tảng web ghép kèo cầu lông vãng lai, có cơ chế chia chi phí t
 | [docs/03-gantt.md](docs/03-gantt.md) | Mốc, đường găng, quy tắc cắt phạm vi, lộ trình 2 giai đoạn (lịch chi tiết: [docs/diagrams/gantt.xlsx](docs/diagrams/gantt.xlsx)) |
 | [docs/PLAN.md](docs/PLAN.md) | Kế hoạch 4 tuần: kế hoạch và thực tế từng tuần, mốc trên Git, nhật ký điều chỉnh phạm vi |
 | [docs/04-user-stories.md](docs/04-user-stories.md) | User stories (MoSCoW, tiêu chí chấp nhận) và use case |
+| [docs/05-so-sanh-giai-phap.md](docs/05-so-sanh-giai-phap.md) | So sánh với giải pháp hiện có: hội nhóm, app đặt sân, app chia tiền; khoảng trống đồ án lấp |
 | [docs/project.md](docs/project.md) | Tổng quan kỹ thuật: kiến trúc, chức năng, **quy tắc nghiệp vụ BR-01…BR-18**, chi phí theo từng khoản |
 | [docs/API.md](docs/API.md) | Đặc tả API: endpoint, định dạng phản hồi, mã lỗi |
 | [docs/database.md](docs/database.md) | Thiết kế CSDL MongoDB: collection, index, transaction |
 | [docs/QUALITY.md](docs/QUALITY.md) | Kế hoạch chất lượng: ngưỡng đạt, ca kiểm tra, kết quả đo |
+| [docs/UI.md](docs/UI.md) | Giao diện các màn hình chính: quy ước, sơ đồ điều hướng, ảnh chụp điện thoại / máy tính |
 | [docs/TEST-REPORT.md](docs/TEST-REPORT.md) | Báo cáo kiểm thử: chiến lược, kết quả unit / E2E, ma trận truy vết, bug log |
 | [docs/RISKS.md](docs/RISKS.md) | Sổ rủi ro: chấm điểm, phòng ngừa, dự phòng |
 | [docs/RELEASE.md](docs/RELEASE.md) | Ghi chú phát hành từng bản, tự nghiệm thu theo user story, điều kiện phát hành v1.0.0 |
@@ -59,7 +61,7 @@ Badminton-Matching/
 │     ├─ utils/             Hằng số, định dạng, chuyển đổi form
 │     ├─ types.ts           Kiểu dữ liệu dùng chung
 │     └─ styles.css         Toàn bộ CSS (biến màu ở :root)
-├─ e2e/                    Kiểm thử E2E trên Chrome: npm install && npm test (xem docs/TEST-REPORT.md)
+├─ e2e/                    Kiểm thử E2E trên Chrome: npm install && npm test; npm run chup chụp ảnh cho docs/UI.md
 ├─ deploy/                 Cấu hình máy chủ: Nginx, deploy.sh, backup.sh (xem docs/DEPLOY.md)
 └─ docs/
 ```

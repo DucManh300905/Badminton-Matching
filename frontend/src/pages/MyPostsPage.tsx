@@ -6,6 +6,7 @@ import Icon from '../components/Icon';
 import PageHeader from '../components/PageHeader';
 import ChatList from '../components/ChatList';
 import PhoneLinks from '../components/PhoneLinks';
+import SpendingCard from '../components/SpendingCard';
 import PostCard from '../components/PostCard';
 import { Alert, CountBadge, Spinner } from '../components/ui';
 import { useChat } from '../context/ChatContext';
@@ -49,6 +50,8 @@ export default function MyPostsPage() {
           </Link>
         }
       />
+
+      <SpendingCard />
 
       <div className="tabs" role="tablist" aria-label="Loại kèo">
         {TABS.map((t) => (

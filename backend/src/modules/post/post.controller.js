@@ -30,8 +30,17 @@ const listMyPosts = asyncHandler(async (req, res) => {
 // GET /api/posts/:id — không cần đăng nhập
 const getPost = asyncHandler(async (req, res) => {
     const post = await postService.getPost(req.params.id);
+    const data = toPostDetail(post, req.user?.userId);
+    // Chủ kèo thấy ai đã rời sát giờ (US-31)
+    if (req.user && String(post.author?._id ?? post.author) === req.user.userId) {
+        data.lateLeaves = await postService.lateLeavesOf(post._id);
+    }
+    res.json({ success: true, data });
+});
 
-    res.json({ success: true, data: toPostDetail(post, req.user?.userId) });
+// GET /api/users/me/spending — chi tiêu theo tháng (US-36)
+const mySpending = asyncHandler(async (req, res) => {
+    res.json({ success: true, data: await postService.spendingByMonth(req.user.userId, new Date()) });
 });
 
 // POST /api/posts
@@ -150,6 +159,7 @@ module.exports = {
     setPaid,
     listPosts,
     listMyPosts,
+    mySpending,
     getPost,
     createPost,
     setContactPhone,

@@ -3,7 +3,7 @@
 **Sinh viên thực hiện:** An Đức Mạnh – MSSV 23110310 · Đồ án cá nhân
 Phiên bản 2.0 – 24/11/2026 (theo Charter 2.0) · Phương pháp: phân rã theo **giai đoạn → gói công việc**. Mỗi gói công việc có sản phẩm đầu ra, ước lượng công và mức ưu tiên rõ ràng.
 
-**Lộ trình 2 giai đoạn:** giai đoạn 1 là **ứng dụng web** (phạm vi đồ án, mục 1–4 của tài liệu này, 324 giờ công, **hạn hoàn thành 15/12/2026** ở mốc M5). Giai đoạn 2 là **app di động**, làm sau khi bảo vệ (mục 5), không tính vào khối lượng đồ án.
+**Lộ trình 2 giai đoạn:** giai đoạn 1 là **ứng dụng web** (phạm vi đồ án, mục 1–4 của tài liệu này, 328 giờ công, **hạn hoàn thành 15/12/2026** ở mốc M5). Giai đoạn 2 là **app di động**, làm sau khi bảo vệ (mục 5), không tính vào khối lượng đồ án.
 
 **Ưu tiên (MoSCoW):** M = Must · S = Should · C = Could (chỉ làm nếu còn thời gian)
 **Trạng thái:** Xong · Đang làm · Chưa (chưa bắt đầu)
@@ -30,14 +30,14 @@ Bản vẽ gốc chỉnh sửa được: [diagrams/wbs-tong-quan.drawio](diagram
 | 2.1.1 | Thiết kế bảng hỏi (kèm phiếu đồng ý): cách chia tiền hiện nay, bùng kèo, bùng tiền, thời gian nhắc nợ (đầu vào cho RQ1, RQ2) | Google Form | M | 3 | 1.1.2 | Chưa |
 | 2.1.2 | Thu thập ≥ 30 phản hồi | Dữ liệu khảo sát | M | 3 | 2.1.1 | Chưa |
 | 2.1.3 | Phân tích kết quả khảo sát | Báo cáo khảo sát (D2) | M | 3 | 2.1.2 | Chưa |
-| 2.3 | Phân tích giải pháp hiện có | Bảng so sánh | S | 3 | – | Chưa |
+| 2.3 | Phân tích giải pháp hiện có | Bảng so sánh: [05-so-sanh-giai-phap.md](05-so-sanh-giai-phap.md) | S | 3 | – | Xong (03/12) |
 | 2.4.1 | User stories + use case (MoSCoW) | Product backlog: [04-user-stories.md](04-user-stories.md) (31 story, 14 use case) | M | 5 | 2.1.3 | Xong |
-| 2.4.2 | Đặc tả yêu cầu + quy tắc nghiệp vụ (mã BR-xx) | `docs/project.md` (D4) | M | 4 | 2.4.1 | Đang làm |
+| 2.4.2 | Đặc tả yêu cầu + quy tắc nghiệp vụ (mã BR-xx) | `docs/project.md` (D4) | M | 4 | 2.4.1 | Xong (cập nhật 03/12 theo `v1.0.0`) |
 | **3** | **THIẾT KẾ** | | | **15** | | |
 | 3.1 | Kiến trúc hệ thống (modular monolith) | Sơ đồ kiến trúc trong `docs/project.md` | M | 4 | 2.4.1 | Xong |
 | 3.2 | Thiết kế CSDL (MongoDB collections, index) | `docs/database.md` | M | 4 | 3.1 | Xong |
 | 3.3 | Đặc tả API (endpoint, định dạng response, mã lỗi) | `docs/API.md` | M | 4 | 3.1 | Xong |
-| 3.4 | Wireframe các màn hình chính (từ giao diện đã làm) | Wireframe (Figma / giấy) | M | 3 | 4.5.1, 4.5.2 | Chưa |
+| 3.4 | Wireframe các màn hình chính (từ giao diện đã làm): ảnh chụp giao diện thật, sơ đồ điều hướng | [UI.md](UI.md), ảnh `docs/ui/` (chụp tự động `e2e/chup-man-hinh.cjs`) | M | 3 | 4.5.1, 4.5.2 | Xong (03/12) |
 | **4** | **PHÁT TRIỂN** | | | **172** | | |
 | 4.1.1 | Khởi tạo repo, cấu trúc mã nguồn | Repo + TypeScript + Vitest | M | 2 | – | Xong |
 | 4.1.2 | Cấu hình CI (GitHub Actions) + quy ước Git/PR | `.github/workflows/ci.yml`, `docs/GIT.md` | M | 2 | 4.1.1 | Xong |
@@ -51,13 +51,13 @@ Bản vẽ gốc chỉnh sửa được: [diagrams/wbs-tong-quan.drawio](diagram
 | 4.5.2 | Danh sách kèo + bộ lọc | UI tìm kèo | M | 10 | 4.4.3 | Xong |
 | 4.5.3 | Trang cá nhân | UI profile | S | 5 | 4.4.1 | Xong |
 | 4.5.4 | Giao diện kiểu app trên điện thoại / máy tính bảng (dưới 1024px): thanh tab đáy, thanh tiêu đề có nút quay lại, chip lọc, nút hành động dính ở đáy; máy tính giữ bố cục web | `TabBar`, `PageHeader`, CSS | S | 8 | 4.5.2 | Xong |
-| 4.6 | Thông báo qua email | Module notify | S | 4 | 4.4.2 | Chưa |
+| 4.6 | Thông báo qua email | Module notify | S | 4 | 4.4.2 | **Bỏ** (28/11/2026: chuyển sang thông báo đẩy của app di động, WBS 8.7) |
 | 4.7 | Đánh giá uy tín sau kèo | API + UI rating | C | 6 | 4.4.2 | Chưa |
 | 4.8.1 | Thu tiền kèo bằng mã QR chuyển khoản (VietQR): số tài khoản trong hồ sơ, QR đúng số tiền từng người, chủ kèo đánh dấu đã trả | API + UI thanh toán kèo (US-32) | M | 6 | 4.4.2 | Xong |
 | 4.8.2 | **Chi phí theo từng khoản** (sân, cầu, nước, ăn, khác): chủ kèo thêm / sửa bất cứ lúc nào, chọn người cùng chịu từng khoản (có "Chọn tất cả"), thêm bạn không dùng app; mọi người trong kèo xem được; điểm danh; "còn thiếu" khi chi phí tăng sau khi đã trả. Thay cho bản chốt chi phí chia đều | API + UI chi phí kèo (US-33, US-28) | M | 10 | 4.8.1 | Xong |
 | 4.8.3 | Cài web lên màn hình chính (PWA: manifest, biểu tượng) | `manifest.webmanifest`, biểu tượng | S | 2 | 4.5.2 | Xong |
 | 4.8.4 | Tin nhắn tổng kết kèo để sao chép / chia sẻ sang Zalo, Facebook | Nút "Chia sẻ kèo", "Gửi tin thu tiền" ở chi tiết kèo (US-35, gộp US-14) | S | 1 | 4.8.1 | Xong |
-| 4.8.5 | Lịch sử chi tiêu theo tháng | Mục trong "Kèo của tôi" (US-36) | C | 1 | 4.8.2 | Chưa |
+| 4.8.5 | Lịch sử chi tiêu theo tháng | Mục trong "Kèo của tôi" (US-36) | C | 1 | 4.8.2 | Xong (03/12) |
 | 4.9 | Icon nét mảnh cạnh chữ khắp giao diện; **ảnh đại diện** và **ảnh bìa kèo** (tải lên, cắt, đổi WebP, xóa EXIF / GPS; chưa có ảnh thì dùng chữ cái đầu / dải màu xanh) | `Icon.tsx`, `utils/images.js`, API `/users/me/avatar`, `/posts/:id/cover` | S | 12 | 4.5.3, 4.5.4 | Xong |
 | 4.10 | **Kho cầu**: nhiều loại cầu, nhập theo số quả (12 / 24 / 36 hoặc tự nhập) + tổng tiền → giá mỗi quả (bình quân khi nhập thêm), thanh mức cầu; khoản "Cầu" theo số quả tự trừ / hoàn kho; thống kê số quả đã dùng theo tuần / tháng | Module `shuttle`, trang `/kho-cau` (US-37) | S | 11 | 4.8.2 | Xong |
 | 4.11 | Ảnh bill (tối đa 7 ảnh / kèo) và trang **hóa đơn** in / lưu PDF cho mọi người trong kèo | API `/posts/:id/bills`, trang `/keo/:id/hoa-don` (US-38) | S | 6 | 4.8.2, 4.9 | Xong |
@@ -67,6 +67,7 @@ Bản vẽ gốc chỉnh sửa được: [diagrams/wbs-tong-quan.drawio](diagram
 | 4.15 | **Số điện thoại** trong hồ sơ / đăng ký, chỉ người cùng kèo thấy (gọi, Zalo); **"Hôm nay" thành bộ lọc** dùng chung điện thoại và máy tính, bỏ khỏi tiện ích | `utils/phone.js`, `PhoneLinks`, hàng chip lọc (US-43) | S | 3 | 4.12 | Xong |
 | 4.16 | **Số liên hệ của từng kèo**: ô số khi đăng kèo (điền sẵn từ hồ sơ, đổi được), sửa ở trang chi tiết; mời thêm số khi tham gia; nút gọi trong chat riêng, Lịch sử; số trên hóa đơn | Trường `contactPhone`, `PATCH /posts/:id/contact-phone`, `ContactPhone.tsx` (US-43) | S | 3 | 4.15 | Xong |
 | 4.17 | **Trang Tìm kèo gọn hơn**: ô tìm tên sân / địa chỉ; mọi bộ lọc (ngày, khu vực, hợp trình độ) gom vào nút "Bộ lọc" (bảng trượt từ đáy trên điện thoại, xổ xuống trên máy tính, bấm "Áp dụng" mới lọc); nhãn bộ lọc đang bật có dấu × | `FilterPanel.tsx`, `utils/postFilter.ts` (US-07) | S | 3 | 4.15 | Xong |
+| 4.18 | **Chống đăng kèo hàng loạt** (BR-19: 3 kèo chưa diễn ra, 5 kèo / ngày, chặn kèo trùng) và **báo rời kèo sát giờ** (tin tự động trong nhóm chat, danh sách cho chủ kèo) | `assertPostLimits`, `lateLeaveNotice` (US-24, US-31) | S | 4 | 4.4.2, 4.13 | Xong (03/12) |
 | **5** | **KIỂM THỬ & ĐÁNH GIÁ** | | | **28** | | |
 | 5.1 | Unit test (liên tục, coverage ≥ 80%) | `backend/tests/` (Jest), test frontend (Vitest) | M | 12 | 4.1.2 | Đang làm |
 | 5.2 | Integration / API test | Jest + Supertest + MongoDB trong RAM | M | 6 | 4.4.2 | Xong |
@@ -80,7 +81,7 @@ Bản vẽ gốc chỉnh sửa được: [diagrams/wbs-tong-quan.drawio](diagram
 | 7.1 | Viết báo cáo đồ án | Báo cáo (D8) | M | 20 | 5.5, 6.3 | Chưa |
 | 7.2 | Slide + video demo | Slide, video (D8) | M | 6 | 6.1 | Chưa |
 | 7.3 | Bảo vệ | – | M | 3 | 7.1, 7.2 | Chưa |
-| | **TỔNG GIAI ĐOẠN 1** | | | **324** | | |
+| | **TỔNG GIAI ĐOẠN 1** | | | **328** | | |
 
 ## 3. Tổng hợp khối lượng
 
@@ -88,7 +89,7 @@ Kế hoạch điều chỉnh ngày 17/11/2026 theo **hạn hoàn thành dự án
 
 | | Giờ công |
 |---|---:|
-| Tổng giai đoạn 1 (gồm cả 4.7 Uy tín) | 324 |
+| Tổng giai đoạn 1 (gồm cả 4.7 Uy tín) | 328 |
 | Còn lại tính từ 24/11 (không tính 7.3 Bảo vệ) | ~106 |
 | Số tuần còn lại (24/11/2026 → 15/12/2026) | 3 |
 | **Trung bình cần làm** | **~35 giờ/tuần** |
@@ -115,7 +116,9 @@ Cỡ mẫu đã giảm so với kế hoạch ban đầu: khảo sát ≥ 30 ph�
 
 **Bổ sung 29/11/2026 (lần 2):** thêm 4.17 Trang Tìm kèo gọn hơn (3h) theo yêu cầu: hàng 7 chip lọc dài, trên điện thoại phải vuốt ngang; đã làm xong. Tổng **324 giờ**.
 
-Nếu trễ so với lịch, cắt theo thứ tự: 4.7 Uy tín → 4.8.5 Lịch sử chi tiêu → 4.6 Thông báo email → 5.3 E2E test → 3.4 Wireframe (dùng ảnh chụp giao diện). Xem [Gantt](03-gantt.md) mục 5.
+**Bổ sung 03/12/2026:** thêm 4.18 Chống đăng kèo hàng loạt và báo rời kèo sát giờ (4h); làm cùng 4.8.5 Lịch sử chi tiêu theo tháng; phát hành `v1.1.0`. Tổng **328 giờ**.
+
+Nếu trễ so với lịch, cắt theo thứ tự: 4.7 Uy tín. 4.6 Thông báo email đã bỏ (28/11/2026); 5.3 E2E test và 3.4 Wireframe đã xong (03/12/2026). Xem [Gantt](03-gantt.md) mục 5.
 
 Giai đoạn 2 (app di động, mục 5) **không** nằm trong khối lượng trên và **không** được bắt đầu trước mốc M5.
 

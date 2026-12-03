@@ -23,6 +23,12 @@ export function formatTimeRange(startIso: string, endIso: string): string {
   return `${day} · ${pad(s.getHours())}:${pad(s.getMinutes())}–${pad(e.getHours())}:${pad(e.getMinutes())}`;
 }
 
+/** "17:30" (giờ của máy) */
+export function formatClock(iso: string): string {
+  const d = new Date(iso);
+  return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
 /** "TB- → TB+" hoặc "TB" nếu chỉ một mức */
 export function formatLevelRange(min: SkillLevel, max: SkillLevel): string {
   return min === max ? LEVEL_LABELS[min] : `${LEVEL_LABELS[min]} → ${LEVEL_LABELS[max]}`;

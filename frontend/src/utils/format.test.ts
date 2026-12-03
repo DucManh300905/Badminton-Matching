@@ -5,6 +5,7 @@ import {
   formatMoney,
   formatPrice,
   formatSlots,
+  formatClock,
   formatTimeRange,
   initials,
 } from './format';
@@ -23,6 +24,10 @@ describe('format', () => {
   it('formatPrice', () => {
     expect(formatPrice(50_000)).toBe('50.000đ');
     expect(formatPrice(0)).toBe('Miễn phí');
+  });
+
+  it('formatClock: giờ:phút có số 0 đứng đầu', () => {
+    expect(formatClock(new Date(2026, 11, 3, 7, 5).toISOString())).toBe('07:05');
   });
 
   it('formatTimeRange hiển thị thứ, ngày và khung giờ', () => {
