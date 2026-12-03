@@ -70,7 +70,7 @@ Mỗi luồng còn kiểm tra: không có lỗi JavaScript / console, không tr�
 
 ### 4.3 Kiểm tra tay
 
-Lần gần nhất: 29/11/2026 cho `v0.9.0`, 10 / 10 bước K1 – K10 đạt trên điện thoại Android và máy tính ([RELEASE.md](RELEASE.md) mục 3.4). Các bước bổ sung cho `v1.0.0` ở [RELEASE.md](RELEASE.md) mục 5.3.
+Lần gần nhất: 29/11/2026 cho `v0.9.0`, 10 / 10 bước K1 – K10 đạt trên điện thoại Android và máy tính ([RELEASE.md](RELEASE.md) mục 3.4). Bổ sung cho `v1.0.0`: K11 – K13 đạt 03/12/2026 trên production ([RELEASE.md](RELEASE.md) mục 5.3).
 
 ## 5. Ma trận truy vết
 
@@ -116,7 +116,7 @@ Chỉ ghi lỗi của **ứng dụng hoặc cách triển khai**. Mức: **Cao**
 | B-13 | 29/11 | Tab mở từ trước lần deploy không tạo được PDF | TB | Thư viện PDF tải sau theo tên file của bản cũ, deploy xóa file cũ → 404 | `deploy.sh` giữ file bản trước 7 ngày; trang tự tải lại khi thiếu file | `36cdbe0`, PR #49 | Đã sửa |
 | B-14 | 29/11 | Điện thoại: tên trong chat riêng bị cắt; thẻ kèo ở Lịch sử bị bóp hẹp | Thấp | Số điện thoại đặt trên thanh tiêu đề; dòng gọi nhanh nằm cạnh thẻ | Dải "Gọi nhanh" riêng; dòng gọi nằm dưới thẻ | `61d4376`, PR #46 (sửa trước khi merge) | Đã sửa |
 | B-15 | 29/11 | Ô tìm tên sân mất chữ khi gõ nhanh; bảng lọc trên điện thoại bị trong suốt | TB | Ô lấy giá trị thẳng từ URL (cập nhật chậm hơn phím gõ); hiệu ứng mờ dần bị kẹt | Ô giữ giá trị riêng, URL theo sau; bỏ hiệu ứng mờ, giữ trượt | `27b1296`, PR #48 (sửa trước khi merge) | Đã sửa |
-| B-16 | 03/12 | Gói JS chính 152,9 KB gzip, vượt ngưỡng 150 KB (QUALITY Q3) | Thấp | Tính năng 4.12 – 4.17 làm gói tăng dần | Tách 6 trang ít dùng (Cài đặt, Đổi / Quên mật khẩu, Tin nhắn, Kho cầu, Hóa đơn) thành phần tải sau → 102,4 KB | nhánh `test/5.3-e2e-bao-cao-kiem-thu` | Đã sửa |
+| B-16 | 03/12 | Gói JS chính 152,9 KB gzip, vượt ngưỡng 150 KB (QUALITY Q3) | Thấp | Tính năng 4.12 – 4.17 làm gói tăng dần | Tách 6 trang ít dùng (Cài đặt, Đổi / Quên mật khẩu, Tin nhắn, Kho cầu, Hóa đơn) thành phần tải sau → 102,4 KB | PR #51 | Đã sửa |
 
 **Không còn lỗi mức Cao chưa sửa.** B-11 chưa tái hiện được nên không xác định được mức.
 

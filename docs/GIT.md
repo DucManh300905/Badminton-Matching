@@ -100,7 +100,7 @@ git switch develop
 | M1 (23/11/2026) | `v0.2.0` | Chạy thật (production), bắt đầu thử nghiệm thực tế | Đã gắn |
 | M2 (30/11/2026) | `v0.9.0` | Feature freeze theo Charter 2.0: thu tiền QR, chi phí theo từng khoản và các tiện ích quanh kèo; ghi chú phát hành và tự nghiệm thu ở [RELEASE.md](RELEASE.md) | Đã gắn (29/11/2026) |
 | M3, M4 | — | Kết thúc thử nghiệm, xong báo cáo: không đổi code nên không gắn tag | |
-| M5 (15/12/2026) | `v1.0.0` | Hoàn thành dự án: xuất số liệu nghiên cứu, số liên hệ của kèo, bộ lọc gọn, E2E trong repo; ghi chú phát hành và tự nghiệm thu ở [RELEASE.md](RELEASE.md) mục 4, 5 | Chờ gắn |
+| M5 (15/12/2026) | `v1.0.0` | Hoàn thành dự án: xuất số liệu nghiên cứu, số liên hệ của kèo, bộ lọc gọn, E2E trong repo; ghi chú phát hành và tự nghiệm thu ở [RELEASE.md](RELEASE.md) mục 4, 5 | Đã gắn (03/12/2026) |
 | A1 (18/01/2027) | `mobile-v0.1.0` | Bản thử app di động Android (giai đoạn 2) | |
 
 Số phiên bản theo SemVer `MAJOR.MINOR.PATCH`. Khi phát hành, cập nhật `version` trong `backend/package.json`, `frontend/package.json` và `APP_VERSION` trong `frontend/src/utils/constants.ts` (hiện ở footer mọi trang).

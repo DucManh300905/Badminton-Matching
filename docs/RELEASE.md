@@ -143,7 +143,7 @@ Kiểm tra ngày **29/11/2026** trên bản production, do sinh viên tự thự
 
 ## 4. Ghi chú phát hành v1.0.0
 
-### 4.1 Tính năng mới (PR #44 – #50 và nhánh `test/5.3-e2e-bao-cao-kiem-thu`)
+### 4.1 Tính năng mới (PR #44 – #51)
 
 - **Lệnh xuất số liệu nghiên cứu** (US-22, PR #44): `npm run export:research` trên máy chủ xuất 5 file CSV ẩn danh và `summary.txt` tính sẵn H1 – H3; mã giả HMAC từ `RESEARCH_SALT`; tự loại tài khoản demo / thử ([DEPLOY.md](DEPLOY.md) mục 9).
 - **Số liên hệ của từng kèo** (US-43, WBS 4.16, PR #46): ô số ở trang Đăng kèo (điền sẵn số hồ sơ, đổi được; "Lưu vào hồ sơ" khi hồ sơ chưa có số), sửa ở trang chi tiết; mời thêm số khi tham gia; nút gọi trong chat riêng và Lịch sử; số trên hóa đơn; tìm "số điện thoại" ở Tổng quan.
@@ -192,21 +192,21 @@ Danh sách đầy đủ: bug log ở [TEST-REPORT.md](TEST-REPORT.md) mục 6.
 | Story | Thay đổi | Test tự động | E2E | Kết quả |
 |---|---|---|---|---|
 | US-22 Xuất số liệu | Lệnh xuất CSV + `summary.txt` | `research/compute.test.js`, `research/export.test.js` | — (chạy trên máy chủ 29/11/2026: xuất được, `summary.txt` đúng định dạng) | **Đạt** |
-| US-43 Số điện thoại | Số liên hệ của từng kèo, mời thêm số, gọi nhanh | `post/contact-phone.test.js` | 09 (25 bước) | **Đạt** (tự động); kiểm tra tay K11 |
-| US-07 Lọc kèo | Bảng "Bộ lọc", ô tìm tên sân | `postFilter.test.ts` | 01, 10 (28 bước) | **Đạt** (tự động); kiểm tra tay K12 |
-| US-38 Hóa đơn | Sửa thiếu QR, tab cũ sau deploy | `pdf.test.ts` | 05, 08 | **Đạt** (tự động); kiểm tra tay K13 |
+| US-43 Số điện thoại | Số liên hệ của từng kèo, mời thêm số, gọi nhanh | `post/contact-phone.test.js` | 09 (25 bước) | **Đạt** (tự động + kiểm tra tay K11) |
+| US-07 Lọc kèo | Bảng "Bộ lọc", ô tìm tên sân | `postFilter.test.ts` | 01, 10 (28 bước) | **Đạt** (tự động + kiểm tra tay K12) |
+| US-38 Hóa đơn | Sửa thiếu QR, tab cũ sau deploy | `pdf.test.ts` | 05, 08 | **Đạt** (tự động + kiểm tra tay K13) |
 
 Các story còn lại không đổi so với `v0.9.0` (mục 3.2); E2E chạy lại toàn bộ đều đạt.
 
 ### 5.3 Kiểm tra tay bổ sung (trên production, sau khi deploy v1.0.0)
 
-Kết quả chỉ ghi sau khi sinh viên tự làm trên thiết bị.
+Sinh viên tự kiểm tra trên production sau khi deploy `v1.0.0` (03/12/2026): 3 / 3 bước đạt trên điện thoại và máy tính.
 
 | Mã | Bước | Kết quả mong đợi | Điện thoại | Máy tính |
 |---|---|---|---|---|
-| K11 | A đăng kèo với số liên hệ khác số hồ sơ; B tham gia; A sửa số ở trang chi tiết; B mở Lịch sử và chat riêng với A | B thấy số mới ở chi tiết kèo, Lịch sử (gọi nhanh), chat riêng; khách không thấy số | | |
-| K12 | Trang Tìm kèo: gõ tên sân không dấu; mở "Bộ lọc", chọn ngày mai + khu vực, Áp dụng; bấm × một nhãn; tải lại trang | Danh sách đúng; nhãn bộ lọc đúng; tải lại vẫn giữ | | |
-| K13 | Tab hóa đơn mở từ trước lần deploy; bấm "Tải PDF"; mở file | Trang tự tải lại nếu cần; PDF có mã QR và đủ khoản | | |
+| K11 | A đăng kèo với số liên hệ khác số hồ sơ; B tham gia; A sửa số ở trang chi tiết; B mở Lịch sử và chat riêng với A | B thấy số mới ở chi tiết kèo, Lịch sử (gọi nhanh), chat riêng; khách không thấy số | Đạt | Đạt |
+| K12 | Trang Tìm kèo: gõ tên sân không dấu; mở "Bộ lọc", chọn ngày mai + khu vực, Áp dụng; bấm × một nhãn; tải lại trang | Danh sách đúng; nhãn bộ lọc đúng; tải lại vẫn giữ | Đạt | Đạt |
+| K13 | Tab hóa đơn mở từ trước lần deploy; bấm "Tải PDF"; mở file | Trang tự tải lại nếu cần; PDF có mã QR và đủ khoản | Đạt | Đạt |
 
 ### 5.4 Điều kiện phát hành
 
@@ -215,6 +215,6 @@ Kết quả chỉ ghi sau khi sinh viên tự làm trên thiết bị.
 | US-22 đạt | **Đạt** 29/11/2026 |
 | `docs/TEST-REPORT.md` có kết quả E2E và bug log; không còn lỗi mức cao chưa sửa | **Đạt** 03/12/2026 (16 lỗi đã ghi, 15 đã sửa, 1 không tái hiện được) |
 | Số liệu thử nghiệm đã xuất và phân tích (nếu có người dùng) | **Chưa có người dùng thật**: ghi ở mục 4.5 |
-| Ghi chú phát hành; tự nghiệm thu lại các story đổi từ sau `v0.9.0` | **Đạt** (mục 4, 5.2); kiểm tra tay K11 – K13 chờ sau khi deploy |
+| Ghi chú phát hành; tự nghiệm thu lại các story đổi từ sau `v0.9.0` | **Đạt** (mục 4, 5.2); kiểm tra tay K11 – K13 đạt 03/12/2026 |
 
-**Quyết định:** phát hành `v1.0.0` (mốc M5) với các giới hạn ở mục 4.5. Ghi kết quả K11 – K13 vào mục 5.3 sau khi kiểm tra trên production.
+**Quyết định:** phát hành `v1.0.0` (mốc M5) với các giới hạn ở mục 4.5. Đã gắn tag và triển khai 03/12/2026; kiểm tra tay K11 – K13 đạt.
