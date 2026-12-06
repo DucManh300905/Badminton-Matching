@@ -1,7 +1,8 @@
 # Thiết kế cơ sở dữ liệu — Badminton Matching
 
-> Cập nhật: 29/11/2026. MongoDB 8 + Mongoose 9. Database khi chạy trên máy: `badminton_matching`.
+> Cập nhật: 06/12/2026. MongoDB 8 + Mongoose 9. Database khi chạy trên máy: `badminton_matching`.
 > Tài liệu liên quan: [API.md](API.md) · [project.md](project.md) (quy tắc BR-xx)
+> Sơ đồ dữ liệu (2 trang: kèo, chi phí, kho cầu, nhật ký; nhắn tin): [diagrams/database.drawio](diagrams/database.drawio), mở bằng https://app.diagrams.net hoặc extension Draw.io Integration trong VS Code.
 
 ## 1. Nguyên tắc thiết kế
 
@@ -12,66 +13,21 @@
 | Hai lớp kiểm tra dữ liệu | express-validator ở route + schema Mongoose ở model | Route trả lỗi dễ hiểu; model chặn dữ liệu sai dù đi đường nào |
 | Thời gian lưu UTC | Kiểu `Date` | Đổi sang giờ Việt Nam khi lọc theo ngày (`utils/vnTime.js`) và khi hiển thị |
 | Không lộ dữ liệu nhạy cảm | Plugin `toJSON` toàn cục: `_id` → `id`, bỏ `__v`, **luôn xóa** `password` và `tokenVersion` | Lỡ trả nguyên document ra API cũng không lộ |
-| Lưu tối thiểu thông tin cá nhân | Chỉ email, tên hiển thị, giới tính, trình độ | Không thu thập số điện thoại, ảnh, ngày sinh |
+| Lưu tối thiểu thông tin cá nhân | Bắt buộc chỉ có email, tên hiển thị, giới tính, trình độ. Số điện thoại, tài khoản nhận tiền, ảnh đại diện là **tùy chọn**, người dùng tự nhập | Không thu thập ngày sinh, địa chỉ nhà. Số điện thoại, số tài khoản chỉ người cùng kèo thấy (BR-15); ảnh đã xóa EXIF / GPS |
 
 **Yêu cầu chạy:** MongoDB phải chạy dạng **replica set** thì mới dùng được transaction. MongoDB cài trên máy (và trên máy chủ chạy thật, [DEPLOY.md](DEPLOY.md)): thêm `replication: replSetName: rs0` vào `mongod.cfg`, khởi động lại, rồi chạy `npm run db:init-replset` một lần. Nếu chưa bật, server vẫn khởi động nhưng in cảnh báo, và chức năng tham gia kèo sẽ lỗi.
 
 ## 2. Sơ đồ quan hệ
 
-```mermaid
-erDiagram
-    USER ||--o{ POST : "đăng (author)"
-    POST ||--o{ PARTICIPANT : "nhúng (participants)"
-    USER ||--o{ PARTICIPANT : "tham gia (user)"
+Bản vẽ gốc: [diagrams/database.drawio](diagrams/database.drawio). Ký hiệu chân chim: đầu ba nhánh là phía **nhiều**, hai vạch là phía **một**; `PK` khóa chính, `FK` trường tham chiếu (`ObjectId` + `ref`), `UK` duy nhất. Mỗi bảng chỉ ghi các trường chính; đủ trường và ràng buộc ở mục 3.
 
-    USER {
-        ObjectId _id
-        string email UK
-        string password "bcrypt, select false"
-        string displayName
-        string gender
-        string level
-        number tokenVersion "select false"
-        date passwordChangedAt
-        object bankAccount "bankBin, accountNumber, accountName"
-        string avatar "tên file ảnh, null = chưa có"
-        array tabBar "3 tiện ích thanh dưới, không có = mặc định"
-    }
-    POST {
-        ObjectId _id
-        ObjectId author FK
-        string courtName
-        string district
-        date startsAt
-        date endsAt
-        string levelMin
-        string levelMax
-        number pricePerPerson
-        object slots "male, female, any"
-        string status "open, full, closed"
-        array guests "bạn không dùng app: name"
-        array expenses "kind, label, amount, everyone, sharedBy"
-        date costsUpdatedAt
-        string cover "tên file ảnh bìa, null = chưa có"
-        array bills "tên file ảnh bill, tối đa 7"
-    }
-    SHUTTLE {
-        ObjectId _id
-        ObjectId owner FK
-        string name
-        number quantity "số quả còn"
-        number unitPrice "giá mỗi quả, bình quân"
-        number fullLevel "số quả sau lần nhập gần nhất"
-    }
-    PARTICIPANT {
-        ObjectId user FK
-        string slot "male, female, any"
-        date joinedAt
-        date paidAt "null = chưa trả"
-        number paidAmount "số tiền lúc đánh dấu đã trả"
-        boolean attended "null = chưa điểm danh"
-    }
-```
+![Hình 1. Sơ đồ dữ liệu: users, posts (participants, expenses, guests nhúng trong kèo), shuttles, postevents](diagrams/database.drawio.png)
+
+*Hình 1. Người dùng, kèo, chi phí, kho cầu, nhật ký. Khung nét đứt là một document `posts`: người tham gia, khoản chi, khách nằm trong kèo nên đổi chỗ chỉ cần khóa một document. Số chỗ còn và phần tiền mỗi người không lưu mà tính khi đọc.*
+
+Sơ đồ phần nhắn tin (`conversations`, `messages`, `chatreads`, `blocks`): trang 2 của [diagrams/database.drawio](diagrams/database.drawio).
+
+*Nhắn tin: `messages` và `chatreads` nối với `conversations` qua `key` (chuỗi), không qua `_id`. Quyền nhắn tin không lưu mà tính từ `posts` ở mỗi lần đọc / gửi.*
 
 ## 3. Các collection
 
