@@ -1,12 +1,12 @@
 # Đặc tả API — Badminton Matching
 
-> Cập nhật: 03/12/2026. Địa chỉ gốc khi chạy trên máy: `http://localhost:8080/api`.
+> Cập nhật: 06/12/2026. Địa chỉ gốc khi chạy trên máy: `http://localhost:8080/api`.
 > Tài liệu liên quan: [project.md](project.md) (quy tắc BR-xx) · [database.md](database.md)
-> Sơ đồ API (3 trang: kiến trúc, danh sách endpoint, luồng chính): [diagrams/api.drawio](diagrams/api.drawio), mở bằng https://app.diagrams.net hoặc extension Draw.io Integration trong VS Code.
+> Sơ đồ API (4 trang: kiến trúc, danh sách endpoint, luồng ghép kèo, luồng chi phí và thu tiền): [diagrams/api.drawio](diagrams/api.drawio), mở bằng https://app.diagrams.net hoặc extension Draw.io Integration trong VS Code.
 
-![Hình 1. Kiến trúc phân lớp của API: Client, biên mạng (Cloudflare, Nginx), ứng dụng (middleware, 5 module, lớp xử lý), dữ liệu](diagrams/API.drawio.png)
+![Hình 1. Kiến trúc phân lớp của Badminton Matching: trình duyệt, Cloudflare, Nginx, Express, 5 module nghiệp vụ, MongoDB, thư mục ảnh, Gmail SMTP](diagrams/API.drawio.png)
 
-*Hình 1. Kiến trúc phân lớp của API. Request đi từ trái sang phải: Client → Cloudflare → Nginx → middleware → module → Controller / Service / Model → MongoDB, thư mục ảnh, Gmail SMTP. Danh sách endpoint và sơ đồ tuần tự nằm ở trang 2, 3 của file draw.io.*
+*Hình 1. Kiến trúc phân lớp. Request đi từ trái sang phải: trình duyệt / PWA → Cloudflare → Nginx → Express (chuỗi middleware) → 5 module nghiệp vụ → MongoDB; module ghi ảnh vào thư mục ảnh (Nginx đọc thẳng) và gửi thư qua Gmail SMTP. Danh sách 45 endpoint REST + 1 WebSocket ở trang 2, hai sơ đồ tuần tự ở trang 3 và 4 của file draw.io.*
 
 ## 1. Quy ước chung
 

@@ -41,7 +41,7 @@ Một ứng dụng backend duy nhất, chia **theo chức năng** thành 6 modul
 
 ![Kiến trúc phân lớp của API](diagrams/API.drawio.png)
 
-Bản vẽ gốc sửa được (3 trang: kiến trúc, danh sách endpoint, sơ đồ tuần tự): [diagrams/api.drawio](diagrams/api.drawio).
+Bản vẽ gốc sửa được (4 trang: kiến trúc, danh sách endpoint, luồng ghép kèo, luồng chi phí và thu tiền): [diagrams/api.drawio](diagrams/api.drawio). Sơ đồ dữ liệu: [diagrams/database.drawio](diagrams/database.drawio), giải thích trong [database.md](database.md).
 
 | Module | Đường dẫn | Việc chính |
 |---|---|---|
@@ -59,7 +59,7 @@ Luồng xử lý khi người dùng bấm **"Tham gia kèo"**:
 3. `post.service` mở **transaction**: đọc kèo → `post.toRules()` → `rules.joinPost()` áp BR-06…BR-11 → ghi lại danh sách người tham gia → ghi nhật ký `join` (và `full` nếu vừa đủ người) vào `postevents`.
 4. Nếu hai người bấm cùng lúc, MongoDB báo xung đột ghi cho transaction đến sau; transaction đó tự chạy lại, đọc thấy chỗ đã bị lấy và trả `409 NO_SLOT` / `POST_NOT_OPEN`.
 
-Sơ đồ tuần tự đầy đủ (ghép kèo → chia chi phí → thu tiền QR → nhắn tin): trang 3 của [diagrams/api.drawio](diagrams/api.drawio).
+Sơ đồ tuần tự: ghép kèo (đăng → tìm → tham gia, kể cả trường hợp hai người cùng lấy chỗ cuối) ở trang 3, chia chi phí → thu tiền QR → ảnh chuyển khoản → đánh dấu đã trả ở trang 4 của [diagrams/api.drawio](diagrams/api.drawio).
 
 ### 3.2 Cấu trúc thư mục
 
