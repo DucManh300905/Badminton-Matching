@@ -140,7 +140,7 @@ export function StockLevel({ quantity, full }: { quantity: number; full: number 
   const tone = pct < 10 ? 'low' : pct < 25 ? 'warn' : 'ok';
   return (
     <div
-      className={`stock-level stock-level--${tone}`}
+      data-testid="stock-level" className={`stock-level stock-level--${tone}`}
       role="progressbar"
       aria-label="Mức cầu còn lại"
       aria-valuemin={0}
@@ -195,7 +195,7 @@ function ShuttleCard({
   const low = s.fullLevel > 0 && s.quantity / s.fullLevel < 0.25;
 
   return (
-    <li className="card shuttle-card">
+    <li data-testid="shuttle-card" className="card shuttle-card">
       <div className="shuttle-card__head">
         <span className="icon-chip">
           <Icon name="shuttle" size={20} />

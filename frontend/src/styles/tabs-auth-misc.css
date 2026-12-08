@@ -1,0 +1,108 @@
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.tabs button {
+  margin-bottom: -1px;
+  padding: 10px 16px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.tabs button:hover {
+  color: var(--ink);
+}
+
+.tabs button[aria-selected='true'] {
+  border-bottom-color: var(--green-600);
+  color: var(--green-700);
+}
+
+/* Form không kéo quá rộng trên máy tính */
+.form-narrow {
+  max-width: 860px;
+}
+
+/* Form trong khu tài khoản không kéo quá rộng */
+.form-card {
+  max-width: 720px;
+}
+
+/* ================= Đăng nhập / đăng ký ================= */
+.auth-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
+  align-items: center;
+  gap: 48px;
+  max-width: 980px;
+  margin: 24px auto 0;
+}
+
+.auth-intro__title {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--green-700);
+}
+
+.auth-intro__text {
+  margin-top: 12px;
+  font-size: 16px;
+  color: var(--muted);
+}
+
+.auth-intro__list {
+  margin: 20px 0 0;
+  padding-left: 20px;
+}
+
+.auth-intro__list li + li {
+  margin-top: 8px;
+}
+
+.auth-card__title {
+  margin-bottom: 4px;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+@media (max-width: 860px) {
+  .auth-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    max-width: 480px;
+  }
+
+  .auth-intro {
+    display: none;
+  }
+}
+
+/* ================= Trang 404 ================= */
+.not-found {
+  padding: 48px 16px;
+  text-align: center;
+}
+
+.not-found__code {
+  font-size: 64px;
+  font-weight: 700;
+  color: var(--green-100);
+}
+
+/* ================= Tiện ích ================= */
+.text-center {
+  text-align: center;
+}
+
+.mt-0 {
+  margin-top: 0 !important;
+}

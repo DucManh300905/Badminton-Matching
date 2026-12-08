@@ -52,7 +52,7 @@ export default function FilterPanel({ value, today, tomorrow, loggedIn, onApply,
     <>
       <div className="filter-backdrop" onClick={onClose} aria-hidden="true" />
       <div
-        className="filter-panel"
+        data-testid="filter-panel" className="filter-panel"
         role="dialog"
         aria-modal="true"
         aria-labelledby="filter-title"
@@ -90,7 +90,7 @@ export default function FilterPanel({ value, today, tomorrow, loggedIn, onApply,
               >
                 Ngày mai
               </button>
-              <label className={`${chip(!!customDate)} chip--picker`}>
+              <label data-testid="date-picker" className={`${chip(!!customDate)} chip--picker`}>
                 <Icon name="calendar" size={14} />
                 <span>{customDate ? formatDateShort(draft.date) : 'Chọn ngày'}</span>
                 {/* Ô ngày trong suốt phủ lên chip; máy tính cần showPicker() mới mở lịch khi bấm vào chip */}

@@ -17,7 +17,7 @@ export default function Lightbox({
   const go = (d: number) => setI((x) => (x + d + urls.length) % urls.length);
   return (
     <div
-      className="lightbox"
+      data-testid="lightbox" className="lightbox"
       role="dialog"
       aria-modal="true"
       aria-label={`${label} ${i + 1} / ${urls.length}`}

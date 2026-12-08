@@ -47,7 +47,7 @@ export default function AvatarUploader() {
     <section className="card form-card stack" aria-label="Ảnh đại diện">
       <CardTitle icon="camera">Ảnh đại diện</CardTitle>
       {message && <Alert tone={message.tone}>{message.text}</Alert>}
-      <div className="avatar-uploader">
+      <div data-testid="avatar-uploader" className="avatar-uploader">
         <Avatar name={user.displayName} url={user.avatarUrl} size="lg" />
         <div className="stack stack--tight">
           <div className="avatar-uploader__actions">

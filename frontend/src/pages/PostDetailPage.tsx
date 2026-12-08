@@ -172,7 +172,7 @@ export default function PostDetailPage() {
               </div>
               <div>
                 <InfoLabel icon="user">Chủ kèo</InfoLabel>
-                <dd className="info-grid__person">
+                <dd data-testid="host-contact" className="info-grid__person">
                   <Avatar name={post.author.displayName} url={post.author.avatarUrl} size="xs" />
                   {post.author.displayName}
                   {hasJoined && <PhoneLinks phone={post.author.phone} name={post.author.displayName} />}
@@ -262,8 +262,8 @@ export default function PostDetailPage() {
                       </p>
                       {(isAuthor || hasJoined) && <PhoneLinks phone={p.phone} name={p.displayName} />}
                       {isAuthor && (p.proofs?.length ?? 0) > 0 && (
-                        <p className="people__proofs">
-                          {p.pendingProof && <span className="badge badge--warn">Chờ xác nhận</span>}
+                        <p data-testid="people-proofs" className="people__proofs">
+                          {p.pendingProof && <span data-testid="proof-pending" className="badge badge--warn">Chờ xác nhận</span>}
                           <button
                             type="button"
                             className="btn btn--link"
@@ -292,7 +292,7 @@ export default function PostDetailPage() {
                       (isAuthor && post.status !== 'closed' ? (
                         <button
                           type="button"
-                          className={`paid-toggle${p.paid ? ' paid-toggle--on' : ''}${p.paymentStatus === 'owe' ? ' paid-toggle--owe' : ''}`}
+                          data-testid="paid-toggle" className={`paid-toggle${p.paid ? ' paid-toggle--on' : ''}${p.paymentStatus === 'owe' ? ' paid-toggle--owe' : ''}`}
                           aria-pressed={p.paid}
                           disabled={busy}
                           onClick={() => togglePaid(p.id, !p.paid)}

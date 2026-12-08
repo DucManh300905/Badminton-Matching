@@ -4,7 +4,7 @@ import Icon, { type IconName } from './Icon';
 
 export function Spinner({ label = 'Đang tải…' }: { label?: string }) {
   return (
-    <div role="status" className="spinner">
+    <div role="status" data-testid="spinner" className="spinner">
       {label}
     </div>
   );
@@ -46,7 +46,7 @@ export function Avatar({
 export function CountBadge({ count, className = '' }: { count: number; className?: string }) {
   if (count <= 0) return null;
   return (
-    <span className={`count-dot ${className}`.trim()} aria-label={`${count} tin nhắn chưa xem`}>
+    <span data-testid="unread-count" className={`count-dot ${className}`.trim()} aria-label={`${count} tin nhắn chưa xem`}>
       {count > 99 ? '99+' : count}
     </span>
   );

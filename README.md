@@ -34,7 +34,7 @@ Nền tảng web ghép kèo cầu lông vãng lai, có cơ chế chia chi phí t
 | Phần | Công nghệ |
 |---|---|
 | Backend | Node.js 24 LTS · Express 5 (CommonJS) · MongoDB + Mongoose · JWT · express-validator · helmet · express-rate-limit |
-| Frontend | React 19 · Vite · TypeScript · React Router 7 · Axios (gọi API qua `VITE_API_URL`, JWT lưu `localStorage`) · CSS thuần (`src/styles.css`, giao diện **kiểu app trên điện thoại / máy tính bảng** (dưới 1024px: thanh tab đáy, thanh tiêu đề có nút quay lại, chip lọc, nút hành động dính ở đáy) và **kiểu web trên máy tính**; cài lên màn hình chính được (PWA), màu xanh lá) |
+| Frontend | React 19 · Vite · TypeScript · React Router 7 · Axios (gọi API qua `VITE_API_URL`, JWT lưu `localStorage`) · CSS thuần (`src/styles/`, giao diện **kiểu app trên điện thoại / máy tính bảng** (dưới 1024px: thanh tab đáy, thanh tiêu đề có nút quay lại, chip lọc, nút hành động dính ở đáy) và **kiểu web trên máy tính**; cài lên màn hình chính được (PWA), màu xanh lá) |
 | Kiểm thử | Jest + Supertest + MongoDB chạy trong RAM (backend) · Vitest + React Testing Library (frontend) |
 | CI | GitHub Actions: `backend-test`, `frontend-build` |
 
@@ -60,7 +60,7 @@ Badminton-Matching/
 │     ├─ context/  pages/
 │     ├─ utils/             Hằng số, định dạng, chuyển đổi form
 │     ├─ types.ts           Kiểu dữ liệu dùng chung
-│     └─ styles.css         Toàn bộ CSS (biến màu ở :root)
+│     └─ styles/            CSS chia theo khu vực, nạp qua index.css (biến màu ở tokens.css)
 ├─ e2e/                    Kiểm thử E2E trên Chrome: npm install && npm test; npm run chup chụp ảnh cho docs/UI.md
 ├─ deploy/                 Cấu hình máy chủ: Nginx, deploy.sh, backup.sh (xem docs/DEPLOY.md)
 └─ docs/

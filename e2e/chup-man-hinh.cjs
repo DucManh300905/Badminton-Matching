@@ -109,7 +109,7 @@ const buildDemo = async () => {
     };
     const go = async (page, p) => {
       await page.goto(URL + p, { waitUntil: 'networkidle0' });
-      await page.waitForFunction(() => !document.querySelector('.spinner'), { timeout: 8000 }).catch(() => undefined);
+      await page.waitForFunction(() => !document.querySelector('[data-testid=spinner]'), { timeout: 8000 }).catch(() => undefined);
       await new Promise((r) => setTimeout(r, 300));
     };
     const shot = async (page, name) => {
@@ -137,10 +137,10 @@ const buildDemo = async () => {
       // 01 Tìm kèo, 02 bảng Bộ lọc
       await go(lan, '/');
       await shot(lan, `01-tim-keo-${label}`);
-      await lan.click('.filter-bar__toggle');
-      await lan.waitForSelector('.filter-panel');
-      await clickText(lan, '.filter-panel', 'Ngày mai');
-      await clickText(lan, '.filter-panel', 'Cầu Giấy');
+      await lan.click('[data-testid=filter-toggle]');
+      await lan.waitForSelector('[data-testid=filter-panel]');
+      await clickText(lan, '[data-testid=filter-panel]', 'Ngày mai');
+      await clickText(lan, '[data-testid=filter-panel]', 'Cầu Giấy');
       await new Promise((r) => setTimeout(r, 400));
       await shot(lan, `02-bo-loc-${label}`);
 

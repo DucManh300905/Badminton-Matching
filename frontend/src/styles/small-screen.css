@@ -1,0 +1,29 @@
+@media (max-width: 600px) {
+  .container {
+    padding: 0 16px;
+  }
+
+  .main {
+    padding-top: 20px;
+  }
+
+  .hero {
+    padding: 24px 20px;
+  }
+
+  .hero__title {
+    font-size: 22px;
+  }
+
+  .page-header__title {
+    font-size: 22px;
+  }
+
+  .card {
+    padding: 16px;
+  }
+
+  .post-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

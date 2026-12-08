@@ -1,0 +1,34 @@
+@import './tokens.css';
+@import './base.css';
+@import './layout.css';
+@import './card.css';
+@import './account-nav.css';
+@import './button.css';
+@import './form.css';
+@import './filters.css';
+@import './alert.css';
+@import './post-list.css';
+@import './post-detail.css';
+@import './payment.css';
+@import './costs.css';
+@import './tabs-auth-misc.css';
+@import './small-screen.css';
+@import './app-shell-mobile.css';
+@import './media.css';
+@import './shuttle.css';
+@import './invoice.css';
+@import './theme-dark.css';
+@import './overview-settings.css';
+@import './chat.css';
+@import './contact-proofs.css';
+@import './search-filter.css';
+@import './spending.css';
+@import './otp.css';
+
+/*
+ * Thứ tự nạp giữ đúng thứ tự cũ của styles.css để quy tắc sau vẫn đè quy tắc trước.
+ * - tokens.css: biến màu, kích thước (chế độ sáng); tokens-v2 nằm cuối tokens.css.
+ * - app-shell-mobile.css: giao diện kiểu app dưới 1024px (thanh tab đáy, thanh tiêu đề, nút dính đáy).
+ * - theme-dark.css: <html data-theme="dark"> do utils/theme.ts đặt; chỉ đổi biến màu.
+ *   Khi in (hóa đơn) luôn dùng màu sáng.
+ */

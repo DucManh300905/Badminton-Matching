@@ -100,14 +100,14 @@ export default function HomePage() {
       </section>
 
       {/* Tìm tên sân + nút "Bộ lọc" (WBS 4.17): mọi bộ lọc gom vào một bảng, ngoài chỉ còn nhãn bộ lọc đang bật */}
-      <div className="filter-bar">
+      <div data-testid="filter-bar" className="filter-bar">
         <div className="filter-bar__row">
           <label className="search-box">
             <Icon name="search" size={18} />
             <span className="sr-only">Tìm theo tên sân</span>
             <input
               type="search"
-              className="search-box__input"
+              data-testid="search-input" className="search-box__input"
               placeholder="Tìm tên sân, địa chỉ…"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
@@ -115,14 +115,14 @@ export default function HomePage() {
           </label>
           <button
             type="button"
-            className={`btn btn--outline filter-bar__toggle${active.length ? ' filter-bar__toggle--on' : ''}`}
+            data-testid="filter-toggle" className={`btn btn--outline filter-bar__toggle${active.length ? ' filter-bar__toggle--on' : ''}`}
             aria-haspopup="dialog"
             aria-expanded={panelOpen}
             onClick={() => setPanelOpen((o) => !o)}
           >
             <Icon name="sliders" size={18} />
             Bộ lọc
-            {active.length > 0 && <span className="filter-bar__count">{active.length}</span>}
+            {active.length > 0 && <span data-testid="filter-count" className="filter-bar__count">{active.length}</span>}
           </button>
           {panelOpen && (
             <FilterPanel
@@ -137,12 +137,12 @@ export default function HomePage() {
         </div>
 
         {active.length > 0 && (
-          <div className="filter-tags" aria-label="Bộ lọc đang bật">
+          <div data-testid="filter-tags" className="filter-tags" aria-label="Bộ lọc đang bật">
             {active.map((a) => (
               <button
                 key={a.key}
                 type="button"
-                className="filter-tag"
+                data-testid="filter-tag" className="filter-tag"
                 aria-label={`Bỏ lọc ${a.label}`}
                 onClick={() => applyFilter({ ...current, [a.key]: a.key === 'myLevel' ? false : '' })}
               >
@@ -162,7 +162,7 @@ export default function HomePage() {
       <section aria-label="Danh sách kèo">
         <div className="results-header">
           <h2 className="section-title mt-0">{isToday ? 'Kèo hôm nay' : 'Kèo sắp diễn ra'}</h2>
-          {shown && <span className="results-header__count">{shown.length} kèo</span>}
+          {shown && <span data-testid="results-count" className="results-header__count">{shown.length} kèo</span>}
         </div>
 
         {error && <Alert>{error}</Alert>}

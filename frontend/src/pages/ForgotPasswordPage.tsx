@@ -157,8 +157,8 @@ export default function ForgotPasswordPage() {
           <button type="submit" className="btn btn--primary btn--block" disabled={busy || code.length !== 4}>
             {busy ? 'Đang lưu…' : 'Đặt mật khẩu mới'}
           </button>
-          <div className="otp-actions">
-            <button type="button" className="btn btn--link" disabled={busy || wait > 0} onClick={() => sendCode()}>
+          <div data-testid="otp-actions" className="otp-actions">
+            <button type="button" data-testid="otp-resend" className="btn btn--link" disabled={busy || wait > 0} onClick={() => sendCode()}>
               {wait > 0 ? `Gửi lại mã sau ${wait} giây` : 'Gửi lại mã'}
             </button>
             <button
