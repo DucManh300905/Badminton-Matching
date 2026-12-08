@@ -85,10 +85,15 @@ Lần gần nhất: 29/11/2026 cho `v0.9.0`, 10 / 10 bước K1 – K10 đạt t
 | US-15, US-16, US-17 Tham gia, rời, hủy | `post/post.rules.test.js`, `post/post.test.js` | 01 | K3 |
 | US-18 Lịch sử | `user/my-posts.test.js`, `myPosts.test.ts` | 01, 09 | K4 |
 | US-24 Chống đăng kèo hàng loạt (BR-19) | `post/post-limits.test.js` | 11 | — |
+| US-25 Báo cáo kèo giả, tự tạm ẩn (BR-20) | `post/post-report.test.js`, `post/post.model.test.js`, `research/compute.test.js`, `ReportPostCard.test.tsx` | 13 | — |
+| US-26 Quản trị viên xử lý (lệnh máy chủ) | `admin/admin.test.js`, `research/compute.test.js`, `AfterGameCard.test.tsx` | — | Chạy thử lệnh trên máy chủ |
 | US-31 Rời kèo sát giờ | `post/late-leave.test.js` | 11 | — |
 | US-36 Chi tiêu theo tháng | `user/spending.test.js` | 11 | — |
+| US-29 Độ tin cậy | `user/reliability.test.js`, `post/post.test.js`, `ReliabilityCard.test.tsx` | — | — |
+| US-30 Hạn chế người hay bùng kèo (BR-21) | `user/join-restriction.test.js`, `ReliabilityCard.test.tsx` | — | — |
+| US-21 Đánh giá trình độ sau buổi chơi | `post/level-rating.test.js`, `LevelRatingCard.test.tsx`, `ReliabilityCard.test.tsx` | 14 | — |
 | US-22 Xuất số liệu | `post/events.test.js`, `research/compute.test.js`, `research/export.test.js` | — | Chạy trên máy chủ 29/11 |
-| US-28 Điểm danh (một phần) | `post/payment.test.js`, `post/events.test.js` | — | K5 |
+| US-28 Điểm danh, phản hồi, báo kèo không diễn ra | `post/payment.test.js`, `post/events.test.js`, `post/attendance-report.test.js`, `research/compute.test.js`, `AfterGameCard.test.tsx` | 12 | K5 |
 | US-32, US-33 Thu tiền QR, chi phí theo khoản | `post/payment.test.js`, `post/costs.rules.test.js`, `utils/vietqr.test.js`, `costs.test.ts`, `PaymentCard.test.tsx` | 03 | K5 |
 | US-34 Cài lên màn hình chính | — | — | K9 |
 | US-37 Kho cầu | `shuttle/shuttle.test.js` | 05 | K6 |

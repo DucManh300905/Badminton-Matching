@@ -144,16 +144,20 @@ export function AttendanceCard({ post, onSaved }: { post: PostDetail; onSaved: (
 
   if (post.participants.length === 0) return null;
 
+  // Người vào kèo sau khi thẻ đã mở: lấy theo dữ liệu kèo (mặc định có mặt)
+  const marked = (p: PostDetail['participants'][number]) => marks[p.id] ?? p.attended ?? true;
+
   async function save() {
     setBusy(true);
     setMessage(null);
     try {
-      onSaved(
-        await postsApi.setAttendance(
-          post.id,
-          post.participants.map((p) => ({ userId: p.id, attended: marks[p.id] })),
-        ),
+      const saved = await postsApi.setAttendance(
+        post.id,
+        post.participants.map((p) => ({ userId: p.id, attended: marked(p) })),
       );
+      // Giữ thẻ (không dựng lại) để dòng "Đã lưu" còn hiện; dấu tích theo kết quả máy chủ
+      setMarks(Object.fromEntries(saved.participants.map((p) => [p.id, p.attended ?? true])));
+      onSaved(saved);
       setMessage({ tone: 'success', text: 'Đã lưu điểm danh.' });
     } catch (err) {
       setMessage({ tone: 'error', text: toApiError(err).message });
@@ -168,18 +172,24 @@ export function AttendanceCard({ post, onSaved }: { post: PostDetail; onSaved: (
         Điểm danh
       </CardTitle>
       <p className="hint">
-        Bỏ tích người không đến. Muốn họ vẫn chịu tiền sân thì giữ họ trong khoản đó ở phần chi phí.
+        Bỏ tích người không đến. Muốn họ vẫn chịu tiền sân thì giữ họ trong khoản đó ở phần chi phí. Người bị ghi vắng
+        có thể phản hồi nếu ghi sai; phản hồi được chuyển cho quản trị viên.
       </p>
       {message && <Alert tone={message.tone}>{message.text}</Alert>}
       {post.participants.map((p) => (
         <label key={p.id} className="checkbox">
           <input
             type="checkbox"
-            checked={marks[p.id]}
+            checked={marked(p)}
             onChange={(e) => setMarks((m) => ({ ...m, [p.id]: e.target.checked }))}
           />
           <span>
-            {p.displayName} {marks[p.id] ? '' : <span className="hint">(vắng)</span>}
+            {p.displayName} {marked(p) ? '' : <span className="hint">(vắng)</span>}
+            {p.disputed && (
+              <span data-testid="dispute-badge" className="badge badge--warn">
+                Có phản hồi
+              </span>
+            )}
           </span>
         </label>
       ))}

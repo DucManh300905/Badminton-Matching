@@ -38,6 +38,7 @@ const { compareLevel, isLevelInRange } = require('../../utils/skillLevel');
  * @property {SlotNeed} slots
  * @property {Participant[]} participants
  * @property {PostStatus} status
+ * @property {boolean} [hidden]  Đang tạm ẩn vì bị báo cáo (BR-20)
  *
  * @typedef {Omit<Post, 'id' | 'participants' | 'status'>} PostInput
  *
@@ -54,6 +55,7 @@ const MAX_TOTAL_SLOTS = 20;
 const JOIN_ERRORS = {
     POST_NOT_OPEN: 'Kèo đã đủ người hoặc đã đóng',
     POST_STARTED: 'Kèo đã bắt đầu',
+    POST_HIDDEN: 'Kèo đang tạm ẩn để quản trị viên kiểm tra',
     IS_AUTHOR: 'Bạn là chủ kèo này',
     ALREADY_JOINED: 'Bạn đã tham gia kèo này',
     NOT_JOINED: 'Bạn chưa tham gia kèo này',
@@ -177,6 +179,8 @@ const joinPost = (post, player, now) => {
     // BR-06
     if (post.status !== 'open') throw joinError('POST_NOT_OPEN');
     if (now.getTime() >= post.startsAt.getTime()) throw joinError('POST_STARTED');
+    // BR-20
+    if (post.hidden) throw joinError('POST_HIDDEN');
     // BR-07
     if (player.id === post.authorId) throw joinError('IS_AUTHOR');
     // BR-08

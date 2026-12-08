@@ -6,6 +6,7 @@ const costs = require('./post.costs');
 const { bankByBin } = require('../../utils/banks');
 const { buildVietQr, transferContent } = require('../../utils/vietqr');
 const { publicUrl } = require('../../utils/images');
+const { raterSet, ratingOpen, summarizeRatings } = require('../rating/rating.service');
 
 /** @param {any} user  User đã populate (hoặc ObjectId nếu tài khoản đã bị xóa) */
 const toPublicUser = (user) => ({
@@ -15,6 +16,9 @@ const toPublicUser = (user) => ({
 });
 
 const userIdOf = (participant) => String(participant.user?._id ?? participant.user);
+
+/** Độ tin cậy cho người cùng kèo xem (US-29): không có số vắng chi tiết, chưa đủ kèo thì null */
+const reliabilityView = (r) => (r && r.rate !== null ? { played: r.played, rate: r.rate } : null);
 
 /**
  * Số liên hệ của kèo (WBS 4.16): số riêng của kèo nếu chủ kèo đã đặt (null = không để số),
@@ -38,6 +42,9 @@ const toPostSummary = (post) => ({
     remaining: remainingSlots(post.toRules()),
     participantCount: post.participants.length,
     status: post.status,
+    // Ẩn khỏi danh sách: tự tạm ẩn vì bị báo cáo (BR-20) hoặc quản trị viên ẩn (US-26)
+    hidden: !!post.hiddenAt,
+    hiddenBy: post.hiddenAt ? post.hiddenBy ?? 'reports' : null,
     note: post.note ?? null,
     coverUrl: publicUrl('covers', post.cover),
     author: toPublicUser(post.author)
@@ -148,6 +155,12 @@ const toPayment = (post, viewerId, isAuthor, money, now) => {
         };
     }
 
+    // Phản hồi điểm danh và báo "Kèo không diễn ra" của chính người xem (US-28)
+    const reports = post.$locals?.reports ?? [];
+    const mineOf = (type) => reports.find((r) => r.type === type && r.reporter === viewerId) ?? null;
+    const dispute = mineOf('attendance_dispute');
+    const notHappened = mineOf('not_happened');
+
     const me = post.participants.find((p) => userIdOf(p) === viewerId);
     const mine = money.byUser.get(viewerId);
     const toPay = hasCosts ? mine.toPay : 0;
@@ -163,9 +176,38 @@ const toPayment = (post, viewerId, isAuthor, money, now) => {
         paid: !!me.paidAt,
         paidAmount: me.paidAmount ?? null,
         attended: me.attended ?? null,
+        dispute: dispute && { note: dispute.note, at: dispute.at, resolution: dispute.resolution },
+        notHappenedAt: notHappened?.at ?? null,
+        canReportNotHappened: !notHappened && post.status !== 'closed' && now.getTime() >= post.startsAt.getTime(),
         available,
         content,
         qr: available ? buildVietQr({ bin: bank.bin, accountNumber: account.accountNumber, amount: toPay, content }) : null
+    };
+};
+
+/**
+ * Đánh giá trình độ sau buổi chơi (US-21), cho người trong kèo: mở sau giờ kết thúc với người không bị ghi vắng;
+ * `mine` là các lượt chính người xem đã chấm.
+ */
+const toRating = (post, viewerId, now) => {
+    const members = raterSet(post);
+    const canRate = ratingOpen(post, now) && members.has(viewerId);
+    const mine = Object.fromEntries(
+        (post.$locals?.ratings ?? []).filter((r) => r.rater === viewerId).map((r) => [r.ratee, r.verdict])
+    );
+    const author = post.author;
+    const people = [
+        { user: author, isHost: true },
+        ...post.participants.filter((p) => p.attended !== false).map((p) => ({ user: p.user, isHost: false }))
+    ];
+    return {
+        canRate,
+        targets: canRate
+            ? people
+                  .filter((x) => String(x.user?._id ?? x.user) !== viewerId)
+                  .map((x) => ({ ...toPublicUser(x.user), level: x.user?.level ?? null, isHost: x.isHost }))
+            : [],
+        mine
     };
 };
 
@@ -182,10 +224,18 @@ const toPostDetail = (post, viewerId, now = new Date()) => {
     const isParticipant = !!viewerId && post.participants.some((p) => userIdOf(p) === viewerId);
     const insider = isAuthor || isParticipant;
     const money = insider ? moneyOf(post) : null;
+    // Chủ kèo chỉ thấy người bị ghi vắng đã phản hồi, không thấy nội dung và không thấy ai báo kèo không diễn ra
+    const disputed = new Set(
+        isAuthor ? (post.$locals?.reports ?? []).filter((r) => r.type === 'attendance_dispute').map((r) => r.reporter) : []
+    );
+
+    // Báo cáo kèo của chính người xem (US-25); chủ kèo không báo cáo kèo của mình
+    const mine = viewerId && !isAuthor ? (post.$locals?.reports ?? []).find((r) => r.type === 'post_report' && r.reporter === viewerId) : null;
 
     const summary = toPostSummary(post);
     return {
         ...summary,
+        ...(viewerId && !isAuthor && { myReport: mine ? { reason: mine.reason, note: mine.note, at: mine.at } : null }),
         // Số điện thoại chỉ cho người trong kèo (WBS 4.15)
         ...(insider && { author: { ...summary.author, phone: contactPhoneOf(post) } }),
         participants: post.participants.map((p) => ({
@@ -198,6 +248,11 @@ const toPostDetail = (post, viewerId, now = new Date()) => {
             ...(insider && {
                 paid: !!p.paidAt,
                 attended: p.attended ?? null,
+                ...(isAuthor && { disputed: p.attended === false && disputed.has(userIdOf(p)) }),
+                // US-29: "đã chơi N kèo · có mặt X%", null khi chưa đủ 3 kèo được điểm danh
+                reliability: reliabilityView(post.$locals?.reliability?.get(userIdOf(p))),
+                // US-21: người cùng chơi đánh giá trình độ (gộp, không lộ ai chấm), null khi chưa đủ 3 lượt
+                levelRating: summarizeRatings(post.$locals?.ratingRows?.get(userIdOf(p)), p.user?.level),
                 amountDue: money.dues ? money.byUser.get(userIdOf(p)).due : null,
                 paymentStatus: money.dues ? money.byUser.get(userIdOf(p)).status : 'none'
             }),
@@ -208,6 +263,7 @@ const toPostDetail = (post, viewerId, now = new Date()) => {
             })
         })),
         ...(insider && {
+            rating: toRating(post, viewerId, now),
             bills: (post.bills ?? []).map((f) => ({ file: f, url: publicUrl('bills', f) })),
             costs: toCosts(post, money),
             payment: toPayment(post, viewerId, isAuthor, money, now)

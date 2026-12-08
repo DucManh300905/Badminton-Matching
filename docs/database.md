@@ -44,6 +44,7 @@ Model: `backend/src/modules/user/user.model.js`
 | `level` | String | 7 mức `YEU` … `GIOI` | Kiểm tra khoảng trình độ (BR-09) |
 | `tokenVersion` | Number | mặc định 0, `select: false` | Tăng 1 mỗi lần đổi mật khẩu; JWT mang số cũ bị từ chối |
 | `passwordChangedAt` | Date | | Lần đổi mật khẩu gần nhất (tham khảo) |
+| `lockedAt` | Date | mặc định `null`, `select: false` | Quản trị viên khóa tài khoản (US-26): không đăng nhập được, khi khóa tăng `tokenVersion` để mọi phiên cũ hết hiệu lực |
 | `bankAccount.bankBin` | String | thuộc danh sách ngân hàng (`utils/banks.js`) | Tài khoản nhận tiền (WBS 4.8.1), **không bắt buộc**; cả object không có khi chưa nhập |
 | `bankAccount.accountNumber` | String | 6 – 19 chữ số | Chỉ người đã tham gia kèo của chủ tài khoản mới thấy (BR-15) |
 | `bankAccount.accountName` | String | 2 – 50 chữ cái **in hoa không dấu** | Server tự chuẩn hóa khi lưu |
@@ -78,6 +79,8 @@ Model: `backend/src/modules/post/post.model.js`
 | `costsUpdatedAt` | Date | | Lần sửa chi phí gần nhất (số liệu RQ1, RQ2) |
 | `cover` | String | mặc định `null`; dạng `<32 hex>.webp` | Ảnh bìa (WBS 4.9); API trả `coverUrl = /uploads/covers/<tên>` |
 | `bills[]` | [String] | tối đa 7, dạng `<32 hex>.webp` | Ảnh bill (WBS 4.11); chỉ người trong kèo thấy, file ở `UPLOAD_DIR/bills/` |
+| `hiddenAt` | Date | mặc định `null` | Lúc kèo bị ẩn; `null` = đang hiện |
+| `hiddenBy` | String | `reports` · `admin` · `null` | `reports`: tự tạm ẩn vì đủ 3 người báo cáo (BR-20); `admin`: quản trị viên ẩn hẳn hoặc chủ kèo bị khóa (US-26). Quản trị viên khôi phục bằng `npm run admin -- restore` |
 | `createdAt`, `updatedAt` | Date | tự động | |
 
 **Ảnh không nằm trong CSDL.** File WebP nằm ở thư mục `UPLOAD_DIR` (`avatars/`, `covers/`), CSDL chỉ giữ tên file. Đổi hoặc xóa ảnh thì server xóa luôn file cũ; sao lưu phải gồm cả thư mục này ([DEPLOY.md](DEPLOY.md) mục 6).
@@ -148,11 +151,57 @@ Model: `backend/src/modules/post/postEvent.model.js`. Mỗi dòng là **một s�
 |---|---|---|
 | `post` | ObjectId → `posts` | |
 | `user` | ObjectId → `users` \| null | Người liên quan; `null` với `full`, `reopen` |
-| `type` | String | `created`, `join`, `leave`, `full`, `reopen`, `cancel`, `costs_saved`, `paid`, `unpaid`, `proof`, `attendance` |
+| `type` | String | `created`, `join`, `leave`, `full`, `reopen`, `cancel`, `costs_saved`, `paid`, `unpaid`, `proof`, `attendance`, `attendance_dispute`, `not_happened` (US-28), `post_report`, `hidden` (US-25), `unhidden` (US-26) |
 | `at` | Date | Thời điểm |
-| `meta` | Object | Theo loại: `slots` (created), `slot` (join / leave; leave có thêm `late: true` khi rời trong vòng 2 giờ trước giờ chơi), `amount` (paid), `total` / `expenses` / `notAll` / `guests` (costs_saved), `attended` (attendance) |
+| `meta` | Object | Theo loại: `slots` (created), `slot` (join / leave; leave có thêm `late: true` khi rời trong vòng 2 giờ trước giờ chơi), `amount` (paid), `total` / `expenses` / `notAll` / `guests` (costs_saved), `attended` (attendance), `reason` (post_report), `reporters` (hidden: số người đã báo) hoặc `admin: true` (hidden do quản trị viên; attendance khi quản trị viên chấp nhận phản hồi) |
 
 **Chỉ có mã và số**: không tên, email, số điện thoại, tên sân, nội dung tin nhắn. Dùng cho lệnh xuất số liệu ẩn danh (mã giả thay cho id). `npm run seed:demo` xóa luôn nhật ký của kèo mẫu cũ.
+
+### 3.8 `reports` — báo cáo về một kèo (US-28, US-25; quản trị viên xử lý ở US-26)
+
+Model: `backend/src/modules/report/report.model.js`. Lưu cùng transaction với sự kiện tương ứng trong `postevents`.
+
+| Trường | Kiểu | Ghi chú |
+|---|---|---|
+| `post` | ObjectId → `posts` | |
+| `reporter` | ObjectId → `users` | Người gửi |
+| `type` | String | `attendance_dispute` (bị ghi vắng, phản hồi là ghi sai) · `not_happened` (báo kèo không diễn ra) · `post_report` (báo cáo kèo có dấu hiệu giả) |
+| `reason` | String | Chỉ với `post_report`: `fake` · `wrong_info` · `spam` · `scam` |
+| `note` | String | Tối đa 300 ký tự; bắt buộc với `attendance_dispute` |
+| `status` | String | `open` (chờ quản trị viên) · `resolved` (đã xử lý, US-26) |
+| `resolution` | String | `restored` (khôi phục kèo) · `removed` (ẩn hẳn kèo) · `accepted` / `rejected` (phản hồi điểm danh) |
+| `resolvedAt`, `resolvedBy` | Date, String | Lúc xử lý và tên người vận hành |
+| `createdAt`, `updatedAt` | Date | |
+
+Mỗi người chỉ một báo cáo mỗi loại cho một kèo (index unique). Chủ kèo chỉ thấy người nào đã phản hồi, không thấy nội dung và không thấy ai báo kèo không diễn ra hay báo cáo kèo. Số người khác nhau có `post_report` / `not_happened` đang `open` đạt 3 thì kèo tạm ẩn (BR-20). Nội dung ghi chú **không** đưa vào số liệu xuất.
+
+### 3.9 `adminactions` — nhật ký thao tác quản trị (US-26)
+
+Model: `backend/src/modules/admin/adminAction.model.js`. Ghi trong cùng transaction với thao tác; không sửa, không xóa. Chỉ tạo từ lệnh máy chủ `npm run admin` ([DEPLOY.md](DEPLOY.md) mục 10).
+
+| Trường | Kiểu | Ghi chú |
+|---|---|---|
+| `action` | String | `restore_post` · `hide_post` · `lock_user` · `unlock_user` · `accept_dispute` · `reject_dispute` |
+| `by` | String | Tên người vận hành (`--by`, `ADMIN_NAME` hoặc tên tài khoản máy chủ) |
+| `reason` | String | Bắt buộc, tối đa 300 ký tự |
+| `post`, `user`, `report` | ObjectId | Đối tượng của thao tác (có trường nào thì ghi trường đó) |
+| `meta` | Object | `resolved` (số báo cáo đã đóng), `hiddenPosts` (số kèo bị ẩn khi khóa tài khoản) |
+| `at` | Date | Thời điểm |
+
+### 3.10 `levelratings` — đánh giá trình độ sau buổi chơi (US-21)
+
+Model: `backend/src/modules/rating/levelRating.model.js`.
+
+| Trường | Kiểu | Ghi chú |
+|---|---|---|
+| `post` | ObjectId → `posts` | |
+| `rater` | ObjectId → `users` | Người chấm (chủ kèo hoặc người tham gia không bị ghi vắng) |
+| `ratee` | ObjectId → `users` | Người được chấm |
+| `verdict` | String | `right` · `higher` · `lower` (so với trình độ người đó đăng ký) |
+| `ratedLevel` | String | Trình độ của người được chấm lúc chấm; kết quả chỉ tính lượt có `ratedLevel` bằng trình độ hiện tại |
+| `createdAt`, `updatedAt` | Date | |
+
+Không ai thấy ai đã chấm mình; người trong kèo chỉ thấy kết quả gộp khi có từ 3 lượt.
 
 ## 4. Index
 
@@ -160,7 +209,7 @@ Model: `backend/src/modules/post/postEvent.model.js`. Mỗi dòng là **một s�
 |---|---|---|
 | `users` | `{ email: 1 }` unique | Đăng nhập; chặn email trùng ở mức CSDL (an toàn cả khi 2 request đăng ký đến cùng lúc) |
 | `posts` | `{ author: 1 }` | "Kèo tôi đã đăng" |
-| `posts` | `{ status: 1, startsAt: 1 }` | Danh sách kèo sắp diễn ra, chưa hủy |
+| `posts` | `{ status: 1, startsAt: 1 }` | Danh sách kèo sắp diễn ra, chưa hủy (lọc thêm `hiddenAt: null`) |
 | `posts` | `{ district: 1, startsAt: 1 }` | Lọc theo khu vực |
 | `posts` | `{ 'participants.user': 1 }` | "Kèo tôi đã tham gia" |
 | `shuttles` | `{ owner: 1 }` | Kho cầu của một người |
@@ -169,6 +218,9 @@ Model: `backend/src/modules/post/postEvent.model.js`. Mỗi dòng là **một s�
 | `chatreads` | `{ user: 1, key: 1 }` unique | Tin chưa đọc |
 | `postevents` | `{ post: 1, at: 1 }` · `{ at: 1 }` | Nhật ký của một kèo theo thời gian; lọc theo khoảng thời gian khi xuất số liệu |
 | `blocks` | `{ blocker: 1, blocked: 1 }` unique | Kiểm tra chặn |
+| `reports` | `{ post: 1, reporter: 1, type: 1 }` unique · `{ status: 1, createdAt: -1 }` | Mỗi người một báo cáo mỗi loại; danh sách chờ xử lý mới nhất trước (US-26) |
+| `adminactions` | `{ at: -1 }` | Nhật ký thao tác quản trị mới nhất trước |
+| `levelratings` | `{ post: 1, rater: 1, ratee: 1 }` unique · `{ ratee: 1 }` | Mỗi người chấm mỗi người một lần trong một kèo; gộp kết quả của một người |
 
 Index được tạo bằng `mongoose.syncIndexes()` mỗi lần server khởi động (`config/database.js`).
 

@@ -6,7 +6,7 @@ const { validate } = require('../../middlewares/validate.middleware');
 const { HANOI_AREAS } = require('../../utils/constants');
 const { SKILL_LEVELS } = require('../../utils/skillLevel');
 const { MAX_PRICE_PER_PERSON, MAX_TOTAL_SLOTS } = require('./post.rules');
-const { listPosts, getPost, createPost, setContactPhone, joinPost, leavePost, cancelPost, setPaid, updateCosts, setAttendance, setCover, deleteCover, addBill, removeBill, addProof, removeProof } = require('./post.controller');
+const { listPosts, getPost, createPost, setContactPhone, joinPost, leavePost, cancelPost, setPaid, updateCosts, setAttendance, disputeAttendance, reportNotHappened, reportPost, rateLevels, setCover, deleteCover, addBill, removeBill, addProof, removeProof } = require('./post.controller');
 const { receiveImage } = require('../../utils/images');
 const { phoneRule } = require('../user/user.rules');
 
@@ -116,6 +116,24 @@ router.put(
     validate,
     setAttendance
 );
+// US-28: ghi chú kiểm tra độ dài trong report.service.js
+const noteRule = body('note').optional({ values: 'null' }).isString().withMessage('Ghi chú không hợp lệ');
+router.post('/:id/attendance/dispute', authenticate, [noteRule], validate, disputeAttendance);
+router.post('/:id/not-happened', authenticate, [noteRule], validate, reportNotHappened);
+// US-21: kiểm tra người được chấm trong rating.service.js
+router.put(
+    '/:id/ratings',
+    authenticate,
+    [
+        body('ratings').isArray({ min: 1, max: 30 }).withMessage('Danh sách đánh giá không hợp lệ'),
+        body('ratings.*.userId').isString().withMessage('Danh sách đánh giá không hợp lệ'),
+        body('ratings.*.verdict').isIn(['right', 'higher', 'lower']).withMessage('Đánh giá không hợp lệ')
+    ],
+    validate,
+    rateLevels
+);
+// US-25: lý do kiểm tra trong report.service.js
+router.post('/:id/report', authenticate, [body('reason').isString().withMessage('Hãy chọn lý do'), noteRule], validate, reportPost);
 
 // Ảnh bìa (WBS 4.9): kiểm tra quyền trong service; nhận file trước để trả lỗi kích thước rõ ràng
 router.put('/:id/cover', authenticate, receiveImage, setCover);

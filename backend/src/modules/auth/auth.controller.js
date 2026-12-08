@@ -38,12 +38,16 @@ const register = asyncHandler(async (req, res) => {
 // POST /api/auth/login
 const login = asyncHandler(async (req, res) => {
     const { email, password } = req.body;
-    const user = await User.findOne({ email }).select('+password +tokenVersion');
+    const user = await User.findOne({ email }).select('+password +tokenVersion +lockedAt');
 
     // Sai email và sai mật khẩu trả CÙNG một lỗi → không lộ email nào đã đăng ký
     const ok = await bcrypt.compare(password, user?.password ?? DUMMY_HASH);
     if (!user || !ok) {
         throw invalidCredentials();
+    }
+    // US-26: chỉ báo bị khóa khi đã đúng mật khẩu
+    if (user.lockedAt) {
+        throw new AppError(403, 'ACCOUNT_LOCKED', 'Tài khoản đã bị khóa do vi phạm quy định');
     }
 
     res.json({

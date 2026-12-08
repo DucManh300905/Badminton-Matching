@@ -4,6 +4,7 @@ import { usersApi, type ProfileInput } from '../api/users';
 import AvatarUploader from '../components/AvatarUploader';
 import BankAccountForm from '../components/BankAccountForm';
 import PageHeader from '../components/PageHeader';
+import ReliabilityCard from '../components/ReliabilityCard';
 import { Alert, CardTitle, FieldError } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 import { GENDER_LABELS, LEVEL_LABELS, SKILL_LEVELS, type Gender, type SkillLevel } from '../utils/constants';
@@ -131,6 +132,7 @@ export default function ProfilePage() {
             </button>
           </div>
         </form>
+        <ReliabilityCard />
         <BankAccountForm />
       </div>
     </>

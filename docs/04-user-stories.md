@@ -1,7 +1,7 @@
 # User stories và use case — Badminton Matching
 
 **Sinh viên thực hiện:** An Đức Mạnh – MSSV 23110310 · Đồ án cá nhân
-Phiên bản 2.8 – 08/12/2026 (theo Charter 2.0) · Mã WBS: **2.4.1** (product backlog). Phạm vi và mức ưu tiên lấy từ [Charter](01-project-charter.md) mục 5; quy tắc nghiệp vụ BR-xx và chức năng F-xx ở [project.md](project.md).
+Phiên bản 2.14 – 08/12/2026 (theo Charter 2.0) · Mã WBS: **2.4.1** (product backlog). Phạm vi và mức ưu tiên lấy từ [Charter](01-project-charter.md) mục 5; quy tắc nghiệp vụ BR-xx và chức năng F-xx ở [project.md](project.md).
 
 ## 1. Cách đọc
 
@@ -70,7 +70,7 @@ Ngày 28/11/2026 bỏ thông báo email ([PLAN.md](PLAN.md) mục 4): dự án s
 
 | Mã | User story | AC | Mức | Liên kết | Trạng thái |
 |---|---|---|:-:|---|---|
-| US-21 | Là **người chơi**, tôi muốn đánh giá những người cùng kèo sau buổi chơi (có đến không, trình độ có đúng không) để lần sau chọn kèo tin cậy hơn. | Chỉ người cùng kèo, chỉ sau giờ kết thúc, mỗi người một lần. | C | F9, WBS 4.7 | Chưa |
+| US-21 | Là **người chơi**, tôi muốn đánh giá những người cùng kèo sau buổi chơi (có đến không, trình độ có đúng không) để lần sau chọn kèo tin cậy hơn. | Chỉ người cùng kèo, chỉ sau giờ kết thúc, mỗi người một lần. | C | F9, WBS 4.7 | Xong (08/12/2026; chỉ đánh giá **trình độ** (Đúng / Cao hơn / Thấp hơn), phần "có đến không" đã có ở điểm danh US-28; sửa lại được; kết quả gộp hiện cho người trong kèo và ở Hồ sơ khi có từ 3 lượt, không lộ ai chấm) |
 
 ### E7 — Số liệu cho nghiên cứu
 
@@ -85,8 +85,8 @@ Nền tảng mở cho mọi người đăng kèo nên có thể bị: đăng hà
 | Mã | User story | AC | Mức | Liên kết | Trạng thái |
 |---|---|---|:-:|---|---|
 | US-24 | Là **người chơi**, tôi muốn hệ thống chặn việc đăng kèo hàng loạt để danh sách không bị ngập kèo rác. | Mỗi tài khoản tối đa **3 kèo đang mở** và **5 kèo / ngày**; không cho đăng kèo **trùng** (cùng người, cùng sân, giờ bắt đầu cách nhau dưới 1 giờ); vượt giới hạn báo rõ lý do bằng tiếng Việt; giới hạn tạo tài khoản 10 / giờ / IP (đã có). | S | Quy tắc mới (BR-19) | Xong (03/12/2026, BR-19) |
-| US-25 | Là **người chơi**, tôi muốn báo cáo một kèo có dấu hiệu giả để quản trị viên kiểm tra. | Nút "Báo cáo" ở trang chi tiết, chọn lý do (kèo giả / sai thông tin / quảng cáo / lừa đảo, thu tiền trước) và ghi chú ngắn; mỗi người báo một kèo một lần; kèo bị **3 người khác nhau** báo cáo thì **tạm ẩn** khỏi danh sách cho tới khi quản trị viên xem; chủ kèo không thấy ai đã báo cáo. | S | Quy tắc mới (BR-20) | Chưa |
-| US-26 | Là **quản trị viên**, tôi muốn xem danh sách kèo bị báo cáo, ẩn kèo vi phạm và khóa tài khoản đăng kèo giả. | Danh sách báo cáo mới nhất trước, kèm lý do và lịch sử của chủ kèo; ẩn hoặc khôi phục kèo; khóa tài khoản thì mọi phiên đăng nhập cũ hết hiệu lực ngay (dùng `tokenVersion` sẵn có) và không đăng nhập lại được; mọi thao tác được ghi lại (ai, lúc nào, lý do). Bản tối thiểu: lệnh quản trị chạy trên máy chủ. | S | Vai trò mới | Chưa |
+| US-25 | Là **người chơi**, tôi muốn báo cáo một kèo có dấu hiệu giả để quản trị viên kiểm tra. | Nút "Báo cáo" ở trang chi tiết, chọn lý do (kèo giả / sai thông tin / quảng cáo / lừa đảo, thu tiền trước) và ghi chú ngắn; mỗi người báo một kèo một lần; kèo bị **3 người khác nhau** báo cáo thì **tạm ẩn** khỏi danh sách cho tới khi quản trị viên xem; chủ kèo không thấy ai đã báo cáo. | S | Quy tắc mới (BR-20) | Xong (08/12/2026; báo "Kèo không diễn ra" của US-28 cũng tính vào ngưỡng 3 người; kèo tạm ẩn vẫn mở được bằng đường dẫn nhưng không tham gia được; quản trị viên khôi phục ở US-26) |
+| US-26 | Là **quản trị viên**, tôi muốn xem danh sách kèo bị báo cáo, ẩn kèo vi phạm và khóa tài khoản đăng kèo giả. | Danh sách báo cáo mới nhất trước, kèm lý do và lịch sử của chủ kèo; ẩn hoặc khôi phục kèo; khóa tài khoản thì mọi phiên đăng nhập cũ hết hiệu lực ngay (dùng `tokenVersion` sẵn có) và không đăng nhập lại được; mọi thao tác được ghi lại (ai, lúc nào, lý do). Bản tối thiểu: lệnh quản trị chạy trên máy chủ. | S | Vai trò mới | Xong (08/12/2026; lệnh `npm run admin` trên máy chủ, [DEPLOY.md](DEPLOY.md) mục 10; xử lý cả phản hồi điểm danh của US-28; khóa tài khoản thì ẩn luôn kèo sắp tới của người đó) |
 | US-27 | Là **người chơi**, tôi muốn chỉ tài khoản đã xác minh email mới được đăng kèo để giảm tài khoản ảo. | Đăng ký xong nhận email chứa link xác minh (hết hạn sau 24 giờ); chưa xác minh vẫn xem và tham gia được nhưng không đăng kèo được. | C | Cần F8 (email) | Chưa |
 
 ### E9 — Người chơi nhận chỗ nhưng không đến (bùng kèo)
@@ -95,14 +95,14 @@ Nền tảng mở cho mọi người đăng kèo nên có thể bị: đăng hà
 
 | Mã | User story | AC | Mức | Liên kết | Trạng thái |
 |---|---|---|:-:|---|---|
-| US-28 | Là **chủ kèo**, tôi muốn điểm danh người tham gia sau buổi chơi để ghi nhận ai đã không đến. | Từ giờ bắt đầu, chủ kèo đánh dấu từng người "Có đến / Không đến" (mặc định "Có đến"); người bị đánh dấu "Không đến" được báo và có thể **phản hồi** nếu đánh dấu sai (chuyển cho quản trị viên); người tham gia cũng có thể báo "**Kèo không diễn ra**", tính như một báo cáo kèo giả (US-25). Phần đánh dấu có mặt làm chung màn hình với chốt chi phí (US-33). | S | WBS 4.8.2 (đánh dấu có mặt), 4.7 (phản hồi), RQ3 | Một phần (điểm danh làm cùng chốt chi phí; chưa có phản hồi khi bị đánh dấu sai) |
-| US-29 | Là **chủ kèo**, tôi muốn thấy độ tin cậy của người tham gia để biết ai thường đến đúng hẹn. | Hồ sơ và danh sách người tham gia hiện "đã chơi N kèo · có mặt X%"; chỉ hiện khi đã có ít nhất **3 kèo được điểm danh**, tránh đánh giá oan người mới; không hiện ai đã đánh dấu. | C | WBS 4.7, cùng nhóm US-21 | Chưa |
-| US-30 | Là **chủ kèo**, tôi muốn người hay bùng kèo bị hạn chế để kèo của tôi ít bị thiếu người phút chót. | **2 lần "Không đến" trong 30 ngày** thì tạm không tham gia kèo mới trong **7 ngày**; khi bấm tham gia thấy rõ lý do và ngày được mở lại; lần đánh dấu đã được quản trị viên gỡ (US-28 phản hồi) thì không tính. | C | Quy tắc mới (BR-21) | Chưa |
+| US-28 | Là **chủ kèo**, tôi muốn điểm danh người tham gia sau buổi chơi để ghi nhận ai đã không đến. | Từ giờ bắt đầu, chủ kèo đánh dấu từng người "Có đến / Không đến" (mặc định "Có đến"); người bị đánh dấu "Không đến" được báo và có thể **phản hồi** nếu đánh dấu sai (chuyển cho quản trị viên); người tham gia cũng có thể báo "**Kèo không diễn ra**", tính như một báo cáo kèo giả (US-25). Phần đánh dấu có mặt làm chung màn hình với chốt chi phí (US-33). | S | WBS 4.8.2 (đánh dấu có mặt), 4.7 (phản hồi), RQ3 | Xong (08/12/2026; email đã bỏ nên người bị ghi vắng được báo ngay ở trang chi tiết kèo; phản hồi và báo "Kèo không diễn ra" lưu chờ quản trị viên xử lý ở US-26) |
+| US-29 | Là **chủ kèo**, tôi muốn thấy độ tin cậy của người tham gia để biết ai thường đến đúng hẹn. | Hồ sơ và danh sách người tham gia hiện "đã chơi N kèo · có mặt X%"; chỉ hiện khi đã có ít nhất **3 kèo được điểm danh**, tránh đánh giá oan người mới; không hiện ai đã đánh dấu. | C | WBS 4.7, cùng nhóm US-21 | Xong (08/12/2026; chỉ người trong kèo thấy; rời sát giờ tính nửa lần vắng; lần vắng có phản hồi đang chờ quản trị viên chưa tính; Hồ sơ là của chính mình vì chưa có trang hồ sơ công khai) |
+| US-30 | Là **chủ kèo**, tôi muốn người hay bùng kèo bị hạn chế để kèo của tôi ít bị thiếu người phút chót. | **2 lần "Không đến" trong 30 ngày** thì tạm không tham gia kèo mới trong **7 ngày**; khi bấm tham gia thấy rõ lý do và ngày được mở lại; lần đánh dấu đã được quản trị viên gỡ (US-28 phản hồi) thì không tính. | C | Quy tắc mới (BR-21) | Xong (08/12/2026; 7 ngày tính từ giờ chơi của buổi vắng sau; lần vắng có phản hồi đang chờ chưa tính, bị bác bỏ mới tính; Hồ sơ cũng báo đang bị hạn chế tới lúc nào) |
 | US-31 | Là **chủ kèo**, tôi muốn biết khi có người rời kèo sát giờ để kịp tìm người thay. | Rời trong vòng **2 giờ trước giờ bắt đầu** được ghi là "rời sát giờ" (tính vào độ tin cậy như nửa lần không đến); chủ kèo nhận email ngay (cùng cơ chế US-19); kèo mở lại chỗ như bình thường (BR-12). | C | F8, BR-12 | Xong (03/12/2026; thay email bằng tin tự động trong nhóm chat của kèo vì thông báo email đã bỏ; phần độ tin cậy chờ US-29) |
 
 Biện pháp **đã có hoặc đã lên kế hoạch** cũng giúp giảm bùng kèo: tin tự động khi rời kèo sát giờ (US-31), rời kèo dễ dàng để trả chỗ sớm thay vì im lặng không đến (US-16).
 
-**Quy tắc nghiệp vụ mới đề xuất** (thêm vào [project.md](project.md) mục 6 khi làm): **BR-19** giới hạn và chống trùng khi đăng kèo (US-24) · **BR-20** kèo bị 3 người báo cáo thì tạm ẩn (US-25) · **BR-21** tạm hạn chế tham gia sau 2 lần không đến trong 30 ngày (US-30). BR-14 → BR-18 đã dùng cho thu tiền và chi phí theo từng khoản ([project.md](project.md)).
+**Quy tắc nghiệp vụ mới đề xuất** (thêm vào [project.md](project.md) mục 6 khi làm): **BR-19** giới hạn và chống trùng khi đăng kèo (US-24) · **BR-20** kèo bị 3 người báo cáo thì tạm ẩn (US-25) · **BR-21** tạm hạn chế tham gia sau 2 lần không đến trong 30 ngày (US-30). Cả ba đã làm. BR-14 → BR-18 đã dùng cho thu tiền và chi phí theo từng khoản ([project.md](project.md)).
 
 ### E10 — Thu tiền và chi phí kèo
 
@@ -128,19 +128,19 @@ Theo [Charter](01-project-charter.md) mục 5.2: tự động thu thập bài t�
 | Mức | Số story | Xong | Đang làm | Chưa |
 |---|:-:|:-:|:-:|:-:|
 | Must | 12 | 12 | 0 | 0 |
-| Should | 14 | 11 | 1 (US-28) | 2 (US-25, US-26) |
-| Could | 7 | 2 (US-31, US-36) | 0 | 5 (US-10, US-21, US-27, US-29, US-30) |
+| Should | 14 | 14 | 0 | 0 |
+| Could | 7 | 5 (US-21, US-29, US-30, US-31, US-36) | 0 | 2 (US-10, US-27) |
 | Won't (đã bỏ) | 2 | — | — | — (US-19, US-20) |
-| **Tổng** | **35** | **25** | **1** | **7** |
+| **Tổng** | **35** | **31** | **0** | **2** |
 
-Mọi story **Must** đã xong (US-22 xong 29/11/2026). US-19, US-20 chuyển sang Won't ngày 28/11/2026 (bỏ thông báo email).
+Mọi story **Must** đã xong (US-22 xong 29/11/2026); mọi story **Should** đã xong (US-26 xong 08/12/2026). US-19, US-20 chuyển sang Won't ngày 28/11/2026 (bỏ thông báo email).
 
 Nhóm **E10 (thu tiền và chi phí kèo)** là **trọng tâm nghiên cứu** từ Charter 2.0 (24/11/2026), thay cho bộ trích xuất bài đăng đã bỏ.
 
 Nhóm E8, E9 (chống spam, bùng kèo) **chưa có trong phạm vi Charter** ngoài mục "Đánh giá uy tín" (Could). Để không phình phạm vi ([RISKS.md](RISKS.md) R3), thứ tự làm đề xuất:
 1. **Trước khi mở thử nghiệm rộng:** US-24 (giới hạn đăng kèo, chống trùng): ít công, chặn được phần lớn kèo rác. **Đã xong** 03/12/2026.
-2. **Tiếp theo:** hoàn thành US-28 (phản hồi khi bị đánh dấu "Không đến", báo "Kèo không diễn ra"), rồi bản tối thiểu của US-25, US-26 (báo cáo + lệnh quản trị): vừa xử lý vi phạm, vừa cho biết kèo có thật sự diễn ra, làm số liệu RQ3 chính xác hơn.
-3. **Chỉ khi dư thời gian:** US-27, US-29, US-30 (cùng gói WBS 4.7, cắt đầu tiên khi trễ). US-31 đã xong 03/12/2026.
+2. **Tiếp theo:** US-28 (phản hồi khi bị đánh dấu "Không đến", báo "Kèo không diễn ra") và US-25 (báo cáo kèo giả, tự tạm ẩn) **đã xong** 08/12/2026; US-26 (lệnh quản trị trên máy chủ) **xong** cùng ngày: vừa xử lý vi phạm, vừa cho biết kèo có thật sự diễn ra, làm số liệu RQ3 chính xác hơn.
+3. **Chỉ khi dư thời gian:** US-27, US-29, US-30 (cùng gói WBS 4.7, cắt đầu tiên khi trễ). US-31 đã xong 03/12/2026; US-21 (chỉ đánh giá trình độ), US-29, US-30 xong 08/12/2026. Còn US-10, US-27.
 
 ## 5. Use case
 
@@ -242,3 +242,9 @@ flowchart LR
 | 29/11/2026 | 2.6: US-22 xong (lệnh xuất số liệu ẩn danh); US-07 gom bộ lọc vào nút "Bộ lọc" (WBS 4.17); US-43 thêm số liên hệ riêng của kèo (WBS 4.16) |
 | 03/12/2026 | 2.7: US-24 (BR-19), US-31 (tin tự động thay cho email), US-36 (thẻ chi tiêu ở Lịch sử) xong |
 | 08/12/2026 | 2.8: US-19, US-20 chuyển sang Won't (bỏ thông báo email từ 28/11/2026), thêm trạng thái "Bỏ"; AC của US-36, US-38, US-39 ghi theo giao diện hiện tại; cập nhật bảng tổng hợp và thứ tự làm |
+| 08/12/2026 | 2.9: US-28 xong (phản hồi khi bị ghi vắng, báo "Kèo không diễn ra", lưu ở `reports` chờ US-26) |
+| 08/12/2026 | 2.10: US-25 xong (báo cáo kèo giả, BR-20 tự tạm ẩn khi đủ 3 người báo); US-26 làm bằng lệnh trên máy chủ |
+| 08/12/2026 | 2.11: US-26 xong (lệnh `npm run admin`: báo cáo, khôi phục / ẩn kèo, khóa tài khoản, xử lý phản hồi điểm danh, nhật ký thao tác); mọi story Must và Should đã xong |
+| 08/12/2026 | 2.12: US-29 xong (độ tin cậy cho người trong kèo và ở Hồ sơ) |
+| 08/12/2026 | 2.13: US-30 xong (BR-21: vắng 2 lần trong 30 ngày thì tạm không tham gia kèo mới 7 ngày) |
+| 08/12/2026 | 2.14: US-21 xong, thu hẹp còn đánh giá trình độ (phần "có đến không" trùng điểm danh US-28) |

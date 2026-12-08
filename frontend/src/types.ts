@@ -70,6 +70,10 @@ export interface PostSummary {
   remaining: SlotNeed;
   participantCount: number;
   status: PostStatus;
+  /** Tạm ẩn khỏi danh sách vì đủ 3 người báo cáo (BR-20), chờ quản trị viên kiểm tra */
+  hidden?: boolean;
+  /** reports = tự tạm ẩn vì bị báo cáo; admin = quản trị viên ẩn vì vi phạm (US-26) */
+  hiddenBy?: 'reports' | 'admin' | null;
   note: string | null;
   /** Ảnh bìa (null = dải màu mặc định) */
   coverUrl?: string | null;
@@ -87,6 +91,12 @@ export interface Participant extends PublicUser {
   paid?: boolean;
   /** Điểm danh sau giờ bắt đầu: true có mặt, false vắng, null chưa điểm danh */
   attended?: boolean | null;
+  /** Chỉ chủ kèo thấy: người bị ghi vắng đã phản hồi là ghi sai (US-28) */
+  disputed?: boolean;
+  /** Người trong kèo thấy (US-29): null = chưa đủ 3 kèo được điểm danh */
+  reliability?: { played: number; rate: number } | null;
+  /** Người trong kèo thấy (US-21): người cùng chơi đánh giá trình độ, null = chưa đủ 3 lượt */
+  levelRating?: LevelRatingSummary | null;
   /** Số tiền người này phải trả; null = chủ kèo chưa nhập khoản chi nào */
   amountDue?: number | null;
   paymentStatus?: PaymentStatus;
@@ -207,6 +217,12 @@ export interface PostPayment {
   paid?: boolean;
   paidAmount?: number | null;
   attended?: boolean | null;
+  /** Phản hồi của mình khi bị ghi vắng (US-28) */
+  /** resolution: kết quả quản trị viên xử lý (US-26), null = đang chờ */
+  dispute?: { note: string; at: string; resolution?: 'accepted' | 'rejected' | null } | null;
+  /** Lúc mình báo kèo không diễn ra (US-28) */
+  notHappenedAt?: string | null;
+  canReportNotHappened?: boolean;
   available?: boolean;
   content?: string;
   qr?: string | null;
@@ -215,6 +231,28 @@ export interface PostPayment {
   /** Ảnh chuyển khoản mình đã gửi (người chơi) */
   myProofs?: UploadedImage[];
 }
+
+/** Đánh giá trình độ (US-21): đúng / chơi tốt hơn / chưa tới mức đã đăng ký */
+export type LevelVerdict = 'right' | 'higher' | 'lower';
+
+export interface LevelRatingSummary {
+  verdict: LevelVerdict;
+  count: number;
+  total: number;
+}
+
+/** Phần đánh giá trình độ của người trong kèo (US-21) */
+export interface PostRating {
+  /** Kèo đã kết thúc, chưa hủy, người xem không bị ghi vắng */
+  canRate: boolean;
+  /** Những người mình chấm được (chủ kèo + người có mặt, trừ mình) */
+  targets: (PublicUser & { level: SkillLevel | null; isHost: boolean })[];
+  /** Lượt mình đã chấm: mã người → kết quả */
+  mine: Record<string, LevelVerdict>;
+}
+
+/** Lý do báo cáo kèo (US-25) */
+export type ReportReason = 'fake' | 'wrong_info' | 'spam' | 'scam';
 
 /** Kèo ở trang chi tiết */
 export interface PostDetail extends PostSummary {
@@ -226,6 +264,10 @@ export interface PostDetail extends PostSummary {
   payment?: PostPayment;
   /** Chỉ chủ kèo: người đã rời trong vòng 2 giờ trước giờ chơi (US-31) */
   lateLeaves?: { userId: string; displayName: string; slot: SlotKind | null; at: string }[];
+  /** Chỉ người trong kèo (US-21) */
+  rating?: PostRating;
+  /** Người đã đăng nhập, không phải chủ kèo: báo cáo kèo của chính mình (null = chưa báo cáo) (US-25) */
+  myReport?: { reason: ReportReason; note: string; at: string } | null;
 }
 
 export interface PostFilter {

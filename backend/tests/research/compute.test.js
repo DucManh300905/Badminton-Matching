@@ -60,14 +60,21 @@ const eventsA = [
     { post: 'a', user: 'u1', type: 'paid', at: at(endA, 60), meta: { amount: 150_000 } },
     { post: 'a', user: 'u1', type: 'unpaid', at: at(endA, 90) },
     { post: 'a', user: 'u1', type: 'paid', at: at(endA, 120), meta: { amount: 150_000 } },
-    { post: 'a', user: 'u2', type: 'paid', at: at(endA, 1800), meta: { amount: 100_000 } }
+    { post: 'a', user: 'u2', type: 'paid', at: at(endA, 1800), meta: { amount: 100_000 } },
+    // US-28: u2 bị ghi vắng và phản hồi; u1 báo kèo không diễn ra
+    { post: 'a', user: 'u2', type: 'attendance_dispute', at: at(endA, 1900) },
+    { post: 'a', user: 'u1', type: 'not_happened', at: at(endA, 1950) },
+    // US-25: u2 báo cáo kèo giả, đủ người báo nên kèo tạm ẩn
+    { post: 'a', user: 'u2', type: 'post_report', at: at(endA, 2000), meta: { reason: 'fake' } },
+    { post: 'a', user: null, type: 'hidden', at: at(endA, 2000), meta: { reporters: 3 } }
 ];
 
 // Kèo B: thiếu người; kèo C: bị hủy; kèo D: chưa tới giờ chơi; kèo E: kèo cũ không có nhật ký, chia đều
 const startB = new Date('2026-12-11T12:00:00Z');
 const B = post('b', { startsAt: startB, participants: [{ user: 'u3', slot: 'any', joinedAt: at(startB, -600) }] });
 const eventsB = [{ post: 'b', user: 'host', type: 'created', at: at(startB, -24 * 60) }];
-const C = post('c', { startsAt: new Date('2026-12-12T12:00:00Z'), slots: 1, status: 'closed' });
+// Kèo C còn bị quản trị viên ẩn vì vi phạm (US-26)
+const C = { ...post('c', { startsAt: new Date('2026-12-12T12:00:00Z'), slots: 1, status: 'closed' }), hiddenAt: new Date('2026-12-12T13:00:00Z'), hiddenBy: 'admin' };
 const D = post('d', { startsAt: at(NOW, 24 * 60), slots: 1 });
 const startE = new Date('2026-11-25T12:00:00Z');
 const E = post('e', {
@@ -138,19 +145,23 @@ describe('Các file CSV', () => {
             has_costs: '1',
             expenses: '2',
             costs_total: '400000',
-            costs_saves: '1'
+            costs_saves: '1',
+            not_happened_reports: '1',
+            post_reports: '1',
+            hidden_by_reports: '1',
+            admin_hidden: '0'
         });
-        expect(b).toMatchObject({ full_before_start: '0', min_to_first_full: '', leaves: '0', has_costs: '0', costs_total: '' });
-        expect(c).toMatchObject({ status: 'closed', full_before_start: '0', has_log: '0' });
+        expect(b).toMatchObject({ full_before_start: '0', min_to_first_full: '', leaves: '0', has_costs: '0', costs_total: '', not_happened_reports: '0', post_reports: '0', hidden_by_reports: '0' });
+        expect(c).toMatchObject({ status: 'closed', full_before_start: '0', has_log: '0', admin_hidden: '1' });
         expect(d).toMatchObject({ started: '0' });
-        expect(e).toMatchObject({ has_log: '0', full_before_start: '1', min_to_first_full: '', leaves: '', costs_saves: '' });
+        expect(e).toMatchObject({ has_log: '0', full_before_start: '1', min_to_first_full: '', leaves: '', costs_saves: '', not_happened_reports: '', post_reports: '', hidden_by_reports: '' });
     });
 
-    test('participants.csv: thời điểm tham gia, giới tính, trình độ, điểm danh', () => {
+    test('participants.csv: thời điểm tham gia, giới tính, trình độ, điểm danh, phản hồi khi bị ghi vắng', () => {
         const rows = parse(files['participants.csv']).filter((r) => r.post === ps.post('a'));
         expect(rows).toEqual([
-            { post: ps.post('a'), user: ps.user('u1'), slot: 'any', gender: 'male', level: 'TB', joined_min_after_post: '60', joined_min_before_start: '1380', attended: '1' },
-            { post: ps.post('a'), user: ps.user('u2'), slot: 'any', gender: 'female', level: 'KHA', joined_min_after_post: '1410', joined_min_before_start: '30', attended: '0' }
+            { post: ps.post('a'), user: ps.user('u1'), slot: 'any', gender: 'male', level: 'TB', joined_min_after_post: '60', joined_min_before_start: '1380', attended: '1', attendance_disputed: '' },
+            { post: ps.post('a'), user: ps.user('u2'), slot: 'any', gender: 'female', level: 'KHA', joined_min_after_post: '1410', joined_min_before_start: '30', attended: '0', attendance_disputed: '1' }
         ]);
         expect(parse(files['participants.csv']).find((r) => r.user === ps.user('u3')).attended).toBe('');
     });
