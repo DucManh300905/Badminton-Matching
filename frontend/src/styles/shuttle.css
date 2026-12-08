@@ -44,8 +44,22 @@
 
 .shuttle-card__actions {
   display: flex;
-  flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
+}
+
+.shuttle-card__actions .btn {
+  flex: 1;
+}
+
+.shuttle-card__remove {
+  width: 44px;
+  height: 44px;
+  color: var(--color-danger);
+}
+
+.shuttle-card__remove:hover {
+  background: var(--color-danger-soft);
 }
 
 /* Thanh mức cầu: đầy khi vừa nhập, ngắn dần khi dùng */
@@ -182,6 +196,15 @@
   gap: 4px;
   height: 170px;
   padding-top: 22px;
+}
+
+/* Chưa có số liệu: biểu đồ thấp lại, dòng nhắc nằm trên trục */
+.usage-chart--empty .usage-chart__plot {
+  height: 96px;
+}
+
+.usage-chart--empty .usage-chart__empty {
+  top: 18px;
 }
 
 .usage-chart__col {

@@ -228,9 +228,14 @@ function ShuttleCard({
             <Icon name="edit" size={18} />
             Kiểm kê
           </button>
-          <button type="button" className="btn btn--ghost btn--danger-text" onClick={remove}>
-            <Icon name="trash" size={18} />
-            Xóa
+          <button
+            type="button"
+            className="icon-btn shuttle-card__remove"
+            aria-label={`Xóa ${s.name}`}
+            title="Xóa loại cầu"
+            onClick={remove}
+          >
+            <Icon name="trash" size={20} />
           </button>
         </div>
       )}
@@ -321,7 +326,7 @@ function UsageChart({ stats, period }: { stats: ShuttleStats; period: 'week' | '
   const maxIndex = rows.findIndex((r) => r.value === max);
 
   return (
-    <figure className="usage-chart">
+    <figure className={`usage-chart${max === 0 ? ' usage-chart--empty' : ''}`}>
       {max === 0 && (
         <p className="usage-chart__empty">Chưa có số liệu. Nhập khoản Cầu theo số quả trong kèo của bạn.</p>
       )}
@@ -386,7 +391,6 @@ export default function ShuttleStockPage() {
   return (
     <>
       <PageHeader
-        breadcrumbs={[{ to: '/tong-quan', label: 'Tổng quan' }]}
         title="Kho cầu"
         subtitle="Cầu bạn đang có. Tự trừ khi bạn nhập khoản Cầu trong kèo của mình."
       />

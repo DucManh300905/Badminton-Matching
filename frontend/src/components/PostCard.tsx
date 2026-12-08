@@ -57,9 +57,8 @@ export default function PostCard({ post, now }: Props) {
         {showDate ? (
           <>
             <strong>{formatDayMonth(post.startsAt).split(' ')[1]}</strong>
-            <span>
-              {formatDayMonth(post.startsAt).split(' ')[0]} · {formatClock(post.startsAt)}
-            </span>
+            <span>{formatDayMonth(post.startsAt).split(' ')[0]}</span>
+            <span>{formatClock(post.startsAt)}</span>
           </>
         ) : (
           <>

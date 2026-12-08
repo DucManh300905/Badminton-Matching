@@ -98,8 +98,8 @@ Thông tin kèo, từng khoản chi, mỗi người phải trả và trạng th�
 
 ### 3.7 Kho cầu, Lịch sử, Tin nhắn
 
-- **Kho cầu:** số quả đã dùng theo tuần / tháng, các loại cầu với giá mỗi quả và thanh mức cầu, nhập thêm (12 / 24 / 36 quả), kiểm kê. User story: US-37.
-- **Lịch sử:** thẻ "Chi tiêu theo tháng" (6 tháng, phần của mình theo từng khoản), kèo đã tham gia / đã đăng (kèo đã qua ghi "Đã diễn ra"), nút gọi nhanh chủ kèo với kèo sắp diễn ra, tab Tin nhắn có số tin chưa đọc. User story: US-18, US-36, US-43.
+- **Kho cầu:** số quả đã dùng theo tuần / tháng (biểu đồ thu gọn khi chưa có số liệu), các loại cầu với giá mỗi quả và thanh mức cầu, nhập thêm (12 / 24 / 36 quả), kiểm kê, nút thùng rác để xóa loại cầu. Là một mục chính nên không có nút quay lại. User story: US-37.
+- **Lịch sử:** thẻ "Chi tiêu theo tháng" nền tối (số tiền tháng này, cột 6 tháng, tháng này màu chanh; phần của mình theo từng khoản), kèo đã tham gia / đã đăng chia hai nhóm "Sắp diễn ra" (gần nhất trước) và "Đã diễn ra" (mới nhất trước), nút gọi nhanh chủ kèo với kèo sắp diễn ra, tab Tin nhắn có số tin chưa đọc. User story: US-18, US-36, US-43.
 - **Tin nhắn:** nhóm của kèo và nhắn riêng, tin đến ngay không cần tải lại, gửi được tới 2 giờ sau giờ kết thúc; có tin tự động khi ai đó rời kèo sát giờ. User story: US-31, US-40.
 
 <table>
@@ -109,7 +109,7 @@ Thông tin kèo, từng khoản chi, mỗi người phải trả và trạng th�
 
 ### 3.8 Tổng quan, Cài đặt, Hồ sơ
 
-- **Tổng quan:** mọi tiện ích theo nhóm (Kèo, Chi phí và cầu, Tài khoản), ô tìm tiện ích không dấu, số liệu nhỏ của tài khoản. User story: US-39.
+- **Tổng quan:** số liệu nhỏ của tài khoản (2 × 2 trên điện thoại), ô tìm tiện ích không dấu, mọi tiện ích theo nhóm (Kèo, Chi phí và cầu, Tài khoản) dạng lưới hai cột. User story: US-39.
 - **Cài đặt:** Hồ sơ cá nhân, Đổi mật khẩu, giao diện Sáng / Tối / Theo máy, chọn 3 tiện ích cho thanh dưới.
 - **Hồ sơ:** ảnh đại diện, tên, giới tính, trình độ, số điện thoại, tài khoản nhận tiền. User story: US-32, US-43.
 
