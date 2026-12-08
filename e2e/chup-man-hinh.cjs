@@ -147,14 +147,17 @@ const buildDemo = async () => {
       // 03 Chi tiết kèo (người tham gia), 04 thẻ Thanh toán có QR
       await go(lan, `/keo/${postId}`);
       await shot(lan, `03-chi-tiet-keo-${label}`);
-      if (label === 'dt') await shotAt(lan, 'section[aria-label="Thanh toán"]', '04-thanh-toan-qr-dt');
+      if (label === 'dt') {
+        await go(lan, `/keo/${postId}?muc=thanh-toan`);
+        await shotAt(lan, 'section[aria-label="Thanh toán"]', '04-thanh-toan-qr-dt');
+      }
 
       // 05 Đăng kèo
       await go(minh, '/keo/moi');
       await shot(minh, `05-dang-keo-${label}`);
 
       // 06 Chi phí theo khoản (chủ kèo bấm "Sửa chi phí")
-      await go(minh, `/keo/${postId}`);
+      await go(minh, `/keo/${postId}?muc=chi-phi`);
       await minh.$eval('section[aria-label="Chi phí kèo"]', (el) => el.scrollIntoView({ block: 'start' }));
       const costCard = await minh.$('section[aria-label="Chi phí kèo"]');
       const [edit] = await costCard.$$('xpath/.//button[contains(., "Sửa chi phí")]');

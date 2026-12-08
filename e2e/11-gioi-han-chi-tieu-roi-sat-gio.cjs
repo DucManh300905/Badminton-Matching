@@ -99,7 +99,7 @@ const postBody = (court, startsAt, slots = { any: 2 }) => ({
     ok(true, 'Lan rời kèo trước giờ chơi 90 phút');
 
     const minh = await open('minh', DESK);
-    await minh.goto(`${URL}/keo/${postId}`, { waitUntil: 'networkidle0' });
+    await minh.goto(`${URL}/keo/${postId}?muc=nhom`, { waitUntil: 'networkidle0' });
     await waitText(minh, 'Đã rời sát giờ');
     ok(/Đã rời sát giờ: Lan \(\d\d:\d\d\)/.test(await text(minh)), 'Chủ kèo thấy "Đã rời sát giờ: Lan (giờ:phút)" ở chi tiết kèo');
     const unread = (await call('GET', '/chats/unread', null, minhTok)).data.count;

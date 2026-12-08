@@ -128,6 +128,7 @@ const today = () => {
 
   // 3. Ảnh chuyển khoản → chủ kèo nhận email, thấy "Chờ xác nhận"
   const before = logText().length;
+  await B.goto(postUrl + '?muc=thanh-toan', { waitUntil: 'networkidle0' });
   const input = await B.$('input[aria-label="Chọn ảnh chuyển khoản"]');
   await input.uploadFile(path.join(FIX, 'avatar.jpg'));
   await waitText(B, 'Chờ chủ kèo xác nhận');
@@ -137,6 +138,9 @@ const today = () => {
   const mailLog = logText().slice(before);
   ok(mailLog.includes('Lan đã gửi ảnh chuyển khoản') && mailLog.includes('m***@example.com') && !mailLog.includes('minh@example.com'), 'Chủ kèo được gửi email "Lan đã gửi ảnh chuyển khoản"; log che email (m***@example.com)');
   await A.goto(postUrl, { waitUntil: 'networkidle0' });
+  const badge = await A.$eval('[data-testid=detail-tabs] [data-testid=unread-count]', (e) => e.textContent).catch(() => null);
+  ok(badge === '1', `Mục "Thanh toán" của chủ kèo có số ảnh chờ xác nhận: ${badge}`);
+  await A.goto(postUrl + '?muc=thanh-toan', { waitUntil: 'networkidle0' });
   ok(!!(await A.$('[data-testid=people-proofs] [data-testid=proof-pending]')), 'Chủ kèo thấy nhãn "Chờ xác nhận" cạnh Lan');
   await clickText(A, 'button', 'Xem ảnh chuyển khoản (1)');
   await A.waitForSelector('[data-testid=lightbox] img');

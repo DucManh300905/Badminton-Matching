@@ -102,7 +102,7 @@ const tokenOf = async (name) =>
   ok(JSON.stringify((await level()).slice(0, 2)) === '[36,36]', 'Nhập thêm 12 (tự nhập): 36 quả, giá bình quân 23.889đ, thanh về 100%');
 
   // 2. Khoản cầu theo số quả: chọn trong kho, 30 quả
-  await page.goto(postUrl, { waitUntil: 'networkidle0' });
+  await page.goto(postUrl + '?muc=chi-phi', { waitUntil: 'networkidle0' });
   await clickText('button', 'Thêm chi phí');
   await page.waitForSelector('form[aria-label="Sửa chi phí"]');
   await page.click('button[aria-label="Thêm tiền cầu"]');
@@ -136,7 +136,7 @@ const tokenOf = async (name) =>
   await shot('3-kho-het');
 
   // 3. Ảnh bill: chủ kèo tải 2 ảnh một lần
-  await page.goto(postUrl, { waitUntil: 'networkidle0' });
+  await page.goto(postUrl + '?muc=chi-phi', { waitUntil: 'networkidle0' });
   const billInput = await page.$('input[aria-label="Chọn ảnh bill"]');
   await billInput.uploadFile(path.join(FIX, 'cover.png'), path.join(FIX, 'avatar.jpg'));
   await page.waitForFunction(() => document.querySelectorAll('[data-testid=bill-thumb] img').length === 2, { timeout: 15000 });
@@ -149,7 +149,7 @@ const tokenOf = async (name) =>
 
   // 4. Người chơi: xem bill, không có nút thêm; xuất hóa đơn
   await login('lan');
-  await page.goto(postUrl, { waitUntil: 'networkidle0' });
+  await page.goto(postUrl + '?muc=chi-phi', { waitUntil: 'networkidle0' });
   const thumbs = await page.$$eval('[data-testid=bill-thumb] img', (x) => x.length);
   ok(thumbs === 2 && !(await page.$('input[aria-label="Chọn ảnh bill"]')), 'Người chơi thấy 2 ảnh bill, không có nút thêm ảnh');
   await clickText('a', 'Xuất hóa đơn');
@@ -180,7 +180,7 @@ const tokenOf = async (name) =>
   await page.goto(URL + '/kho-cau', { waitUntil: 'networkidle0' });
   await shot('m-kho');
   let overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
-  await page.goto(postUrl, { waitUntil: 'networkidle0' });
+  await page.goto(postUrl + '?muc=chi-phi', { waitUntil: 'networkidle0' });
   await clickText('button', 'Sửa chi phí');
   await page.waitForSelector('#qty-0');
   await shot('m-sua');

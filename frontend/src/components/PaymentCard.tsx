@@ -125,10 +125,13 @@ export default function PaymentCard({
         </CardTitle>
         {badge && <span className={`badge badge--${badge.tone}`}>{badge.text}</span>}
       </div>
-      <p className="pay-card__line">
-        Phần của bạn: <strong>{formatMoney(amount)}</strong>
-        {payment.paidAmount != null && <span className="hint"> · đã trả {formatMoney(payment.paidAmount)}</span>}
-      </p>
+      {/* Số cần chuyển đã hiện to ở khối QR; dòng này chỉ cần khi khác phần của mình (đã trả một phần, trả dư, đã trả đủ) */}
+      {(toPay !== amount || !payment.available) && (
+        <p className="pay-card__line">
+          Phần của bạn: <strong>{formatMoney(amount)}</strong>
+          {payment.paidAmount != null && <span className="hint"> · đã trả {formatMoney(payment.paidAmount)}</span>}
+        </p>
+      )}
       {absentNote}
 
       {payment.status === 'overpaid' && (
@@ -146,6 +149,12 @@ export default function PaymentCard({
           </p>
         ) : (
           <>
+            <div className="pay-card__due">
+              <span>Cần chuyển</span>
+              <p data-testid="pay-amount" className="pay-card__amount">
+                {formatMoney(toPay)}
+              </p>
+            </div>
             <div data-testid="pay-qr" className="pay-card__qr">
               {qrUrl ? (
                 <img src={qrUrl} alt={`Mã QR chuyển ${formatMoney(toPay)} cho ${payment.accountName}`} />
@@ -153,7 +162,6 @@ export default function PaymentCard({
                 <div className="pay-card__qr-loading">Đang tạo mã QR…</div>
               )}
             </div>
-            <p data-testid="pay-amount" className="pay-card__amount">{formatMoney(toPay)}</p>
             <p className="hint text-center">Quét bằng ứng dụng ngân hàng, mọi thông tin đã được điền sẵn.</p>
 
             <dl className="pay-list">

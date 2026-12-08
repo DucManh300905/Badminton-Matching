@@ -52,8 +52,16 @@ export default function CostsCard({
         <CardTitle icon="receipt" className="mt-0">
           Chi phí kèo
         </CardTitle>
-        {costs.expenses.length > 0 && <strong className="costs-total">{formatMoney(costs.total)}</strong>}
       </div>
+      {!editing && costs.expenses.length > 0 && (
+        <div className="costs-sum">
+          <span>Tổng chi</span>
+          <strong className="costs-total">{formatMoney(costs.total)}</strong>
+          <span>
+            {costs.expenses.length} khoản · {costs.members.length} người
+          </span>
+        </div>
+      )}
 
       {editing ? (
         <CostsEditor
@@ -99,7 +107,7 @@ export default function CostsCard({
                   </li>
                 ))}
               </ul>
-              <h3 className="label">Mỗi người phải trả</h3>
+              <h3 className="section-title">Mỗi người phải trả</h3>
               <ul className="due-list">
                 {costs.members.map((m) => (
                   <li key={m.ref}>
