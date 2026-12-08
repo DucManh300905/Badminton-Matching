@@ -6,7 +6,7 @@ Nền tảng web ghép kèo cầu lông vãng lai, có cơ chế chia chi phí t
 
 **Đồ án cá nhân** – Sinh viên thực hiện: An Đức Mạnh (MSSV 23110310)
 
-**Bản chạy thật:** https://sv22.bcse-vju.com
+**Bản chạy thật:** https://sv26.bcse-vju.com
 
 ## Tài liệu dự án
 

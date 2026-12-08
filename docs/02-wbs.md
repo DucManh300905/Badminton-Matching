@@ -74,7 +74,7 @@ Bản vẽ gốc chỉnh sửa được: [diagrams/wbs-tong-quan.drawio](diagram
 | 5.3 | E2E test cho 3 luồng chính (đăng, tìm, tham gia); thực tế làm 10 luồng | Thư mục `e2e/` (Puppeteer + Chrome), [TEST-REPORT.md](TEST-REPORT.md) | S | 5 | 4.5.2 | Xong (03/12) |
 | 5.5 | Usability test luồng đăng kèo, chia tiền theo khoản, thu tiền (≥ 8 người) | Tỉ lệ hoàn thành nhiệm vụ, thời gian, điểm SUS | M | 5 | 4.8.2 | Chưa |
 | **6** | **TRIỂN KHAI & PILOT** | | | **22** | | |
-| 6.1 | Deploy production | URL production (D6): https://sv22.bcse-vju.com | M | 3 | 4.1.3 | Xong |
+| 6.1 | Deploy production | URL production (D6): https://sv26.bcse-vju.com (từ 08/12/2026; trước đó sv22) | M | 3 | 4.1.3 | Xong |
 | 6.2 | Pilot 2 tuần tại Hà Nội | Log hệ thống, phản hồi | M | 12 | 6.1 | Chưa |
 | 6.3 | Xuất số liệu thử nghiệm đã ẩn danh (US-22) và phân tích RQ1–RQ3: **nhật ký sự kiện của kèo (xong 28/11)**, **lệnh xuất CSV + `summary.txt` H1–H3 (xong 29/11)**, phân tích | CSV (D3), thống kê, điểm SUS | M | 7 | 6.2 | Đang làm |
 | **7** | **KẾT THÚC** | | | **29** | | |

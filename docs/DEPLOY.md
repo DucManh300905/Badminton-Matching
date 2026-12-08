@@ -1,6 +1,7 @@
 # Triển khai máy chủ chạy thật — Badminton Matching
 
-> Cập nhật: 24/11/2026. Địa chỉ chạy thật: **https://sv22.bcse-vju.com** (web) · **https://sv22.bcse-vju.com/api** (API).
+> Cập nhật: 08/12/2026. Địa chỉ chạy thật: **https://sv26.bcse-vju.com** (web) · **https://sv26.bcse-vju.com/api** (API).
+> Từ 08/12/2026 chạy trên máy chủ mới (sv26), thay cho máy cũ sv22 bị sập ngày 08/12/2026; database bắt đầu lại từ trống (chưa có người dùng thật).
 > Tài liệu liên quan: [GIT.md](GIT.md) (nhánh, tag phát hành) · [RISKS.md](RISKS.md) (R15) · [database.md](database.md)
 
 ## 1. Kiến trúc
@@ -31,7 +32,45 @@ Cloudflare ──(đường hầm)──► Nginx :80 trên máy chủ
 
 ## 2. Yêu cầu máy chủ
 
-Ubuntu 24.04, có quyền `sudo`, đã cài: Nginx, MongoDB 8 (đã bật `replication: replSetName: rs0`), PM2, nvm, git. Khoảng 1 GB RAM và 1 GB ổ đĩa trống cho ứng dụng.
+Ubuntu 24.04, có quyền `sudo`, đã cài: Nginx, MongoDB 8 (đã bật `replication: replSetName: rs0`), PM2, nvm, git. Khoảng 1 GB RAM và 1 GB ổ đĩa trống cho ứng dụng. Máy hiện tại có 2 GB RAM, 2 GB swap, ổ 19 GB.
+
+Cài trên máy trống (Ubuntu 24.04, đã làm 08/12/2026):
+
+```bash
+# MongoDB 8 từ kho của MongoDB
+curl -fsSL https://www.mongodb.org/static/pgp/server-8.0.asc | sudo gpg --yes -o /usr/share/keyrings/mongodb-server-8.0.gpg --dearmor
+echo "deb [ arch=amd64,arm64 signed-by=/usr/share/keyrings/mongodb-server-8.0.gpg ] https://repo.mongodb.org/apt/ubuntu noble/mongodb-org/8.0 multiverse" | sudo tee /etc/apt/sources.list.d/mongodb-org-8.0.list
+sudo apt-get update && sudo apt-get install -y mongodb-org nginx git
+```
+
+`/etc/mongod.conf` (bộ nhớ đệm 0,25 GB vì máy chỉ có 2 GB RAM; mặc định MongoDB lấy khoảng một nửa RAM):
+
+```yaml
+storage:
+  dbPath: /var/lib/mongodb
+  wiredTiger:
+    engineConfig:
+      cacheSizeGB: 0.25
+systemLog:
+  destination: file
+  logAppend: true
+  path: /var/log/mongodb/mongod.log
+net:
+  port: 27017
+  bindIp: 127.0.0.1
+processManagement:
+  timeZoneInfo: /usr/share/zoneinfo
+replication:
+  replSetName: rs0
+```
+
+```bash
+sudo systemctl enable --now mongod
+mongosh --quiet --eval 'rs.initiate().ok'          # một lần; sau đó rs.status().members[0].stateStr = PRIMARY
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.41.0/install.sh | bash
+. ~/.nvm/nvm.sh && nvm install 24 && npm i -g pm2
+sudo rm -f /etc/nginx/sites-enabled/default        # site mặc định tranh cổng 80 với site của ứng dụng
+```
 
 Kiểm tra nhanh:
 
@@ -67,13 +106,15 @@ cp backend/.env.example backend/.env
 chmod 600 backend/.env
 openssl rand -hex 48          # chép kết quả làm JWT_SECRET
 nano backend/.env
+# Hoặc tạo file không cần mở nano, khóa sinh thẳng vào file, không hiện ra màn hình:
+# umask 077; printf 'JWT_SECRET=%s\nRESEARCH_SALT=%s\n' "$(openssl rand -hex 48)" "$(openssl rand -hex 32)" >> backend/.env; umask 022
 ```
 
 Giá trị cho máy chủ chạy thật:
 
 ```dotenv
 PORT=8080
-CLIENT_URL=https://sv22.bcse-vju.com
+CLIENT_URL=https://sv26.bcse-vju.com
 MONGODB_URI=mongodb://127.0.0.1:27017/badminton_matching?replicaSet=rs0
 JWT_SECRET=<chuỗi 96 ký tự vừa tạo>
 TRUST_PROXY=1
@@ -122,7 +163,7 @@ Script in từng bước và kết thúc bằng `[ĐẠT] Triển khai xong: <co
 ### 3.6 Tự chạy lại khi máy khởi động lại, xoay vòng log
 
 ```bash
-pm2 startup          # in ra một lệnh "sudo env PATH=... pm2 startup ..." → chép và chạy lệnh đó
+sudo env PATH="$PATH" "$(command -v pm2)" startup systemd -u "$USER" --hp "$HOME"
 pm2 save
 pm2 install pm2-logrotate
 pm2 set pm2-logrotate:max_size 10M
@@ -133,14 +174,11 @@ pm2 set pm2-logrotate:retain 5
 
 ```bash
 mkdir -p ~/backups
-crontab -e
+(crontab -l 2>/dev/null | grep -v badminton-matching/deploy/backup.sh; echo "0 3 * * * bash $HOME/apps/badminton-matching/deploy/backup.sh >> $HOME/backups/backup.log 2>&1") | crontab -
+crontab -l | tail -1
 ```
 
-Thêm dòng (3 giờ sáng mỗi ngày):
-
-```cron
-0 3 * * * bash $HOME/apps/badminton-matching/deploy/backup.sh >> $HOME/backups/backup.log 2>&1
-```
+Dòng cron chạy sao lưu lúc 3 giờ sáng mỗi ngày.
 
 Chạy thử ngay: `bash deploy/backup.sh` → in `sao lưu xong: ...`.
 
@@ -148,13 +186,13 @@ Chạy thử ngay: `bash deploy/backup.sh` → in `sao lưu xong: ...`.
 
 ```bash
 curl -s http://127.0.0.1:8080/api/health                 # trên máy chủ
-curl -s https://sv22.bcse-vju.com/api/health             # từ bất kỳ máy nào
+curl -s https://sv26.bcse-vju.com/api/health             # từ bất kỳ máy nào
 cd ~/apps/badminton-matching/backend
-SMOKE_API_URL=https://sv22.bcse-vju.com/api npm run smoke # 16 bước, tự dọn tài khoản thử
+SMOKE_API_URL=https://sv26.bcse-vju.com/api npm run smoke # 16 bước, tự dọn tài khoản thử
 ```
 
 - `npm run smoke` tự tạo 4 tài khoản tạm và xóa ở cuối, nên chạy được trên CSDL trống. Giới hạn 10 tài khoản / giờ / IP → **tối đa 2 lần mỗi giờ**.
-- Mở https://sv22.bcse-vju.com trên điện thoại: đăng ký, đăng kèo, tham gia bằng tài khoản thứ hai.
+- Mở https://sv26.bcse-vju.com trên điện thoại: đăng ký, đăng kèo, tham gia bằng tài khoản thứ hai.
 
 ## 5. Cập nhật phiên bản mới
 
@@ -189,6 +227,8 @@ tar -xzf $HOME/backups/badminton/uploads-<ngày-giờ>.tar.gz -C /var/lib/badmin
 pm2 start badminton-backend
 ```
 
+Bản sao lưu nằm **trên cùng máy chủ**: máy hỏng thì mất cả bản sao lưu (đã xảy ra với máy sv22 ngày 08/12/2026). Khi đã có người dùng thật, chép bản mới nhất (`~/backups/badminton/`) về máy cá nhân mỗi tuần.
+
 Trước khi phân tích số liệu thử nghiệm (RQ3), chép một bản sao lưu về máy cá nhân.
 
 ## 7. Xử lý sự cố
@@ -201,7 +241,7 @@ Trước khi phân tích số liệu thử nghiệm (RQ3), chép một bản sao
 | Tải ảnh báo "Nội dung gửi lên quá lớn" (413) | Nginx còn cấu hình cũ (`client_max_body_size 1m`): chép lại `deploy/nginx-badminton.conf`, mục 3.4 |
 | Ảnh đại diện / ảnh bìa không hiện (404 / 403) | `UPLOAD_DIR` trong `backend/.env` phải là `/var/lib/badminton/uploads`; thư mục có quyền 755 (mục 3.4); `pm2 restart badminton-backend --update-env` |
 | Không nhận được thư quên mật khẩu / thư báo ảnh chuyển khoản | `pm2 logs badminton-backend --lines 50 | grep mail`: "chưa cấu hình SMTP" → điền `SMTP_USER`, `SMTP_PASS` (mục 3.3) rồi `pm2 restart badminton-backend --update-env`; "Invalid login" → mật khẩu ứng dụng sai hoặc chưa bật xác minh 2 bước; thư vào mục Spam → đánh dấu "Không phải spam" một lần |
-| Tin nhắn không đến ngay (phải đợi khoảng 10 giây) | Kênh WebSocket không kết nối được, app tự chuyển sang tải lại định kỳ: kiểm tra đã chép `deploy/nginx-badminton.conf` mới (có `location = /api/ws`) và reload Nginx; `CLIENT_URL` trong `backend/.env` phải đúng `https://sv22.bcse-vju.com`; xem `pm2 logs badminton-backend` |
+| Tin nhắn không đến ngay (phải đợi khoảng 10 giây) | Kênh WebSocket không kết nối được, app tự chuyển sang tải lại định kỳ: kiểm tra đã chép `deploy/nginx-badminton.conf` mới (có `location = /api/ws`) và reload Nginx; `CLIENT_URL` trong `backend/.env` phải đúng `https://sv26.bcse-vju.com`; xem `pm2 logs badminton-backend` |
 | Web báo lỗi 502 | Backend không chạy: `pm2 ls`, `pm2 logs badminton-backend --lines 50` |
 | Lỗi 52x trang Cloudflare | Nginx không chạy hoặc máy chủ tắt: `systemctl status nginx` |
 | Ngay sau khi cập nhật, tab mở từ trước báo "Không tạo được file PDF" | Tab đó còn chạy bản cũ, thư viện PDF của bản cũ đã bị thay. Từ 29/11/2026: `deploy.sh` giữ file của bản trước 7 ngày, trang tự tải lại khi thiếu file; nếu vẫn gặp, tải lại trang (Ctrl + F5) |
