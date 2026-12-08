@@ -273,6 +273,11 @@ export default function PostDetailPage() {
                           {SLOT_LABELS[p.slot]}
                           {p.attended === false && (p.disputed ? ' · vắng (có phản hồi)' : ' · vắng')}
                         </p>
+                        {p.reliability && (
+                          <p data-testid="reliability" className="people__info">
+                            Đã chơi {p.reliability.played} kèo · có mặt {p.reliability.rate}%
+                          </p>
+                        )}
                         {member && <PhoneLinks phone={p.phone} name={p.displayName} />}
                       </>
                     )}

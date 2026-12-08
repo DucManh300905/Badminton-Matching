@@ -1,6 +1,7 @@
 const asyncHandler = require('../../utils/asyncHandler');
 const postService = require('./post.service');
 const reportService = require('../report/report.service');
+const { reliabilityOf, MIN_MARKED } = require('../reliability/reliability.service');
 const { toPostSummary, toPostDetail, contactPhoneOf } = require('./post.serializer');
 
 // GET /api/posts?district=&date=YYYY-MM-DD&level= — kèo sắp diễn ra, không cần đăng nhập
@@ -42,6 +43,12 @@ const getPost = asyncHandler(async (req, res) => {
 // GET /api/users/me/spending — chi tiêu theo tháng (US-36)
 const mySpending = asyncHandler(async (req, res) => {
     res.json({ success: true, data: await postService.spendingByMonth(req.user.userId, new Date()) });
+});
+
+// GET /api/users/me/reliability — độ tin cậy của chính mình (US-29)
+const myReliability = asyncHandler(async (req, res) => {
+    const mine = (await reliabilityOf([req.user.userId])).get(req.user.userId);
+    res.json({ success: true, data: { ...mine, minMarked: MIN_MARKED } });
 });
 
 // POST /api/posts
@@ -188,6 +195,7 @@ module.exports = {
     listPosts,
     listMyPosts,
     mySpending,
+    myReliability,
     getPost,
     createPost,
     setContactPhone,

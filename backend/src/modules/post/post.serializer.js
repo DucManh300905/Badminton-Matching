@@ -16,6 +16,9 @@ const toPublicUser = (user) => ({
 
 const userIdOf = (participant) => String(participant.user?._id ?? participant.user);
 
+/** Độ tin cậy cho người cùng kèo xem (US-29): không có số vắng chi tiết, chưa đủ kèo thì null */
+const reliabilityView = (r) => (r && r.rate !== null ? { played: r.played, rate: r.rate } : null);
+
 /**
  * Số liên hệ của kèo (WBS 4.16): số riêng của kèo nếu chủ kèo đã đặt (null = không để số),
  * kèo cũ chưa có trường này thì dùng số trong hồ sơ chủ kèo. Chỉ đưa cho người trong kèo.
@@ -219,6 +222,8 @@ const toPostDetail = (post, viewerId, now = new Date()) => {
                 paid: !!p.paidAt,
                 attended: p.attended ?? null,
                 ...(isAuthor && { disputed: p.attended === false && disputed.has(userIdOf(p)) }),
+                // US-29: "đã chơi N kèo · có mặt X%", null khi chưa đủ 3 kèo được điểm danh
+                reliability: reliabilityView(post.$locals?.reliability?.get(userIdOf(p))),
                 amountDue: money.dues ? money.byUser.get(userIdOf(p)).due : null,
                 paymentStatus: money.dues ? money.byUser.get(userIdOf(p)).status : 'none'
             }),

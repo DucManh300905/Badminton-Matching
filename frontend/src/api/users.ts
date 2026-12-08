@@ -20,7 +20,22 @@ export interface Spending {
   total: number;
 }
 
+/** Độ tin cậy của chính mình (US-29); rate = null khi chưa đủ minMarked kèo được điểm danh */
+export interface Reliability {
+  marked: number;
+  played: number;
+  absent: number;
+  lateLeaves: number;
+  rate: number | null;
+  minMarked: number;
+}
+
 export const usersApi = {
+  async reliability() {
+    const res = await client.get<ApiResponse<Reliability>>('/users/me/reliability');
+    return res.data.data;
+  },
+
   async spending() {
     const res = await client.get<ApiResponse<Spending>>('/users/me/spending');
     return res.data.data;

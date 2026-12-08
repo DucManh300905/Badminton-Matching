@@ -195,6 +195,7 @@ Phản hồi của các endpoint có giới hạn kèm header chuẩn `RateLimit
 | PUT | `/users/me` | Có | Sửa tên, giới tính, trình độ, số điện thoại |
 | GET | `/users/me/posts` | Có | Kèo mình đã đăng và đã tham gia |
 | GET | `/users/me/spending` | Có | Chi tiêu theo tháng (6 tháng gần nhất) |
+| GET | `/users/me/reliability` | Có | Độ tin cậy của mình (US-29) |
 | PUT | `/users/me/bank-account` | Có | Lưu / sửa tài khoản nhận tiền |
 | DELETE | `/users/me/bank-account` | Có | Xóa tài khoản nhận tiền |
 | PUT | `/users/me/avatar` | Có | Tải ảnh đại diện (multipart) |
@@ -291,6 +292,12 @@ Body (đều không bắt buộc): `{ displayName?, gender?, level? }`. Các tr�
 `200` → `data: { months: [{ month: "2026-12", total, posts, estimated }], total }` (6 tháng, cũ → mới, theo giờ VN; US-36)
 - Tính kèo **đã diễn ra, chưa hủy** mà mình đăng hoặc tham gia. Kèo có khoản chi: phần của mình theo từng khoản (chủ kèo: phần của chính mình). Kèo chưa có khoản chi: giá dự kiến mỗi người, đếm vào `estimated`.
 
+#### `GET /users/me/reliability`
+`200` → `data: { marked, played, absent, lateLeaves, rate, minMarked }` (US-29)
+- `marked` = số kèo được điểm danh (có mặt + vắng), `played` = số kèo có mặt, `lateLeaves` = số lần rời trong vòng 2 giờ trước giờ chơi (US-31).
+- `rate` = (có mặt + 0,5 × rời sát giờ) / (có mặt + vắng + rời sát giờ), làm tròn %; `null` khi `marked` < `minMarked` (3).
+- Không tính kèo đã hủy; lần vắng đang có phản hồi chờ quản trị viên xử lý chưa tính (bị bác bỏ mới tính).
+
 #### `PUT /users/me/bank-account`
 | Trường | Bắt buộc | Ràng buộc |
 |---|:-:|---|
@@ -333,6 +340,7 @@ Body: `{ "items": ["search", "shuttles", "mine"] }` hoặc `{ "items": null }` (
 - Không bắt buộc đăng nhập. Gửi kèm token thì: chủ kèo và người đã tham gia nhận thêm `participants[].paid` và `payment`; token hỏng hoặc hết hạn thì coi như khách (không báo 401).
 - `200` → `data: PostDetail` · `404 NOT_FOUND`
 
+- Người trong kèo thấy thêm `participants[].reliability`: `{ played, rate }` (US-29, cách tính như `GET /users/me/reliability`) hoặc `null` khi người đó chưa đủ 3 kèo được điểm danh; khách và người ngoài kèo không có trường này.
 - Chủ kèo có thêm `lateLeaves: [{ userId, displayName, slot, at }]`: người đã rời trong vòng 2 giờ trước giờ chơi (US-31).
 - Người đã đăng nhập, **không phải chủ kèo**, có thêm `myReport`: báo cáo kèo của chính mình `{ reason, note, at }` hoặc `null` (US-25). Chủ kèo và khách không có trường này; không ai thấy báo cáo của người khác.
 #### `POST /posts`

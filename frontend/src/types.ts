@@ -93,6 +93,8 @@ export interface Participant extends PublicUser {
   attended?: boolean | null;
   /** Chỉ chủ kèo thấy: người bị ghi vắng đã phản hồi là ghi sai (US-28) */
   disputed?: boolean;
+  /** Người trong kèo thấy (US-29): null = chưa đủ 3 kèo được điểm danh */
+  reliability?: { played: number; rate: number } | null;
   /** Số tiền người này phải trả; null = chủ kèo chưa nhập khoản chi nào */
   amountDue?: number | null;
   paymentStatus?: PaymentStatus;

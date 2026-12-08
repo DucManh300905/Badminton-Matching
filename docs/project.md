@@ -132,7 +132,7 @@ Chưa có trang quản trị (US-26): xử lý vi phạm, nếu có, làm trực
 | F19 | Báo rời kèo sát giờ: tin tự động trong nhóm chat, danh sách cho chủ kèo | Chi tiết kèo, Tin nhắn | `DELETE /posts/:id/join` | 4.18 · US-31 | Xong |
 | F15 | Báo cáo kèo giả (tự tạm ẩn khi đủ 3 người báo, BR-20); quản trị bằng lệnh máy chủ: xem báo cáo, khôi phục / ẩn kèo, khóa tài khoản, xử lý phản hồi điểm danh | Chi tiết kèo; lệnh `npm run admin` | `POST /posts/:id/report` | US-25, US-26 | Xong |
 | F16 | Thông báo email khi có người tham gia, nhắc trước giờ chơi | — | — | 4.6 · US-19, US-20 | **Bỏ** 28/11/2026, chuyển sang thông báo đẩy của app (giai đoạn 2) |
-| F17 | Đánh giá uy tín sau kèo | — | — | 4.7 · US-21, US-29 | Chưa làm (Could) |
+| F17 | Độ tin cậy (đã chơi N kèo · có mặt X%) cho người trong kèo và ở Hồ sơ; đánh giá trình độ sau kèo (US-21, chưa làm) | Chi tiết kèo, Hồ sơ | `GET /users/me/reliability` | 4.7 · US-21, US-29 | Đang làm (US-29 xong) |
 | F18 | App di động Android / iOS (React Native + Expo) | App | Dùng lại API hiện có | 8.x | Giai đoạn 2, sau đồ án |
 
 ## 6. Quy tắc nghiệp vụ
@@ -177,6 +177,7 @@ Các tính năng 4.8.5 – 4.18 có quy tắc riêng, chưa đặt mã BR; mỗi
 | Số điện thoại (4.15, 4.16) | Không bắt buộc; số di động Việt Nam 10 chữ số (`+84` tự đổi thành `0`); chỉ người cùng kèo thấy. Số liên hệ của kèo: không có trường (kèo cũ) = số trong hồ sơ, `null` = không để số; "Lưu vào hồ sơ" chỉ ghi khi hồ sơ chưa có số; chat riêng chỉ hiện số khi hai người còn chung một kèo chưa hủy, chưa quá 2 giờ sau giờ kết thúc, không ai chặn ai | 400 `VALIDATION_ERROR` (`phone`, `contactPhone`), 403 `NOT_AUTHOR`, 409 `POST_NOT_OPEN` | `user/phone.test.js`, `post/contact-phone.test.js` |
 | Giới hạn số lần (4.4.1) | Đăng nhập sai ≤ 10 lần / 15 phút; đăng ký ≤ 10 tài khoản / giờ; đổi mật khẩu sai ≤ 5 lần / 15 phút; xin mã quên mật khẩu ≤ 5 lần / giờ (theo IP) | 429 `RATE_LIMITED` | `auth/rate-limit.test.js` |
 | Rời kèo sát giờ (4.18) | Rời trong vòng 2 giờ trước giờ bắt đầu (kèo chưa hủy) ghi nhật ký `late`, gửi tin tự động vào nhóm chat của kèo (tính là tin chưa đọc của chủ kèo và người còn lại), chủ kèo thấy danh sách ở trang chi tiết; chủ kèo hủy kèo không tính | — | `post/late-leave.test.js` |
+| Độ tin cậy (US-29) | Tỉ lệ có mặt = (có mặt + 0,5 × rời sát giờ) / (có mặt + vắng + rời sát giờ); chỉ hiện khi có ít nhất 3 kèo được điểm danh; không tính kèo đã hủy và lần vắng có phản hồi đang chờ; chỉ người trong kèo thấy, không lộ ai đã ghi vắng | — | `user/reliability.test.js` |
 | Chi tiêu theo tháng (4.8.5) | 6 tháng gần nhất theo giờ VN; chỉ kèo đã diễn ra, chưa hủy; có khoản chi thì lấy phần của mình theo từng khoản, chưa có thì lấy giá dự kiến (đánh dấu ước tính) | — | `user/spending.test.js` |
 | Thanh dưới (4.12) | Đúng 3 tiện ích khác nhau trong danh mục; dữ liệu hỏng thì dùng mặc định | 400 | `user/tab-bar.test.js`, `features.test.ts` |
 | Quản trị (US-26) | Chỉ bằng lệnh máy chủ; mọi lệnh ghi bắt buộc lý do, ghi nhật ký `adminactions` cùng transaction; khóa tài khoản: không đăng nhập được, phiên cũ hết hiệu lực ngay, kèo sắp tới bị ẩn; khôi phục kèo đóng báo cáo đang chờ | 403 `ACCOUNT_LOCKED` | `admin/admin.test.js` |

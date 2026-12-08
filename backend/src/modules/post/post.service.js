@@ -16,6 +16,7 @@ const shuttleService = require('../shuttle/shuttle.service');
 const { logEvents, PostEvent } = require('./postEvent.model');
 const chatService = require('../chat/chat.service');
 const { reportsOfPost } = require('../report/report.service');
+const { reliabilityOf } = require('../reliability/reliability.service');
 
 const LIST_LIMIT = 100;
 
@@ -141,6 +142,8 @@ const getPost = async (id) => {
     }
     // Báo cáo của kèo (US-28, US-25): serializer chỉ đưa cho đúng người xem
     post.$locals.reports = await reportsOfPost(post._id);
+    // Độ tin cậy của người tham gia (US-29): chỉ người trong kèo thấy
+    post.$locals.reliability = await reliabilityOf(post.participants.map((p) => p.user?._id ?? p.user));
     return post;
 };
 
