@@ -24,7 +24,9 @@ export default function AfterGameCard({ post, onSaved }: { post: PostDetail; onS
   const absent = payment.attended === false;
   const dispute = payment.dispute ?? null;
   const notHappenedAt = payment.notHappenedAt ?? null;
-  if (!absent && !notHappenedAt && !payment.canReportNotHappened) return null;
+  // Quản trị viên chấp nhận phản hồi (US-26): người này được ghi lại là có đến
+  const accepted = !absent && dispute?.resolution === 'accepted';
+  if (!absent && !accepted && !notHappenedAt && !payment.canReportNotHappened) return null;
 
   function open(next: Form) {
     setForm(next);
@@ -66,7 +68,10 @@ export default function AfterGameCard({ post, onSaved }: { post: PostDetail; onS
           <p>Chủ kèo ghi bạn không đến buổi này.</p>
           {dispute ? (
             <p data-testid="dispute-sent" className="hint">
-              Bạn đã phản hồi lúc {when(dispute.at)}: “{dispute.note}”. Quản trị viên sẽ xem lại.
+              Bạn đã phản hồi lúc {when(dispute.at)}: “{dispute.note}”.{' '}
+              {dispute.resolution === 'rejected'
+                ? 'Quản trị viên đã xem và giữ nguyên ghi nhận vắng.'
+                : 'Quản trị viên sẽ xem lại.'}
             </p>
           ) : (
             form === null && (
@@ -78,6 +83,12 @@ export default function AfterGameCard({ post, onSaved }: { post: PostDetail; onS
             )
           )}
         </div>
+      )}
+
+      {accepted && (
+        <p data-testid="dispute-accepted" className="hint">
+          Quản trị viên đã chấp nhận phản hồi của bạn: bạn được ghi lại là có đến buổi này.
+        </p>
       )}
 
       {notHappenedAt ? (

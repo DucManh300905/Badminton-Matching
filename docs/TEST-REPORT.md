@@ -86,6 +86,7 @@ Lần gần nhất: 29/11/2026 cho `v0.9.0`, 10 / 10 bước K1 – K10 đạt t
 | US-18 Lịch sử | `user/my-posts.test.js`, `myPosts.test.ts` | 01, 09 | K4 |
 | US-24 Chống đăng kèo hàng loạt (BR-19) | `post/post-limits.test.js` | 11 | — |
 | US-25 Báo cáo kèo giả, tự tạm ẩn (BR-20) | `post/post-report.test.js`, `post/post.model.test.js`, `research/compute.test.js`, `ReportPostCard.test.tsx` | 13 | — |
+| US-26 Quản trị viên xử lý (lệnh máy chủ) | `admin/admin.test.js`, `research/compute.test.js`, `AfterGameCard.test.tsx` | — | Chạy thử lệnh trên máy chủ |
 | US-31 Rời kèo sát giờ | `post/late-leave.test.js` | 11 | — |
 | US-36 Chi tiêu theo tháng | `user/spending.test.js` | 11 | — |
 | US-22 Xuất số liệu | `post/events.test.js`, `research/compute.test.js`, `research/export.test.js` | — | Chạy trên máy chủ 29/11 |

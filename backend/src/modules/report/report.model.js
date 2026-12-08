@@ -14,6 +14,8 @@ const REPORT_REASONS = /** @type {const} */ (['fake', 'wrong_info', 'spam', 'sca
 const FAKE_REPORT_TYPES = /** @type {const} */ (['post_report', 'not_happened']);
 const HIDE_THRESHOLD = 3;
 const REPORT_STATUSES = /** @type {const} */ (['open', 'resolved']);
+// Kết quả quản trị viên xử lý (US-26): khôi phục kèo / ẩn hẳn kèo (báo cáo kèo) · chấp nhận / bác bỏ (phản hồi điểm danh)
+const REPORT_RESOLUTIONS = /** @type {const} */ (['restored', 'removed', 'accepted', 'rejected']);
 const MAX_REPORT_NOTE = 300;
 
 const reportSchema = new mongoose.Schema(
@@ -25,7 +27,11 @@ const reportSchema = new mongoose.Schema(
         reason: { type: String, enum: REPORT_REASONS, default: undefined },
         note: { type: String, trim: true, maxlength: MAX_REPORT_NOTE, default: '' },
         // open: chờ quản trị viên xem; resolved: đã xử lý (US-26)
-        status: { type: String, enum: REPORT_STATUSES, default: 'open' }
+        status: { type: String, enum: REPORT_STATUSES, default: 'open' },
+        resolution: { type: String, enum: REPORT_RESOLUTIONS, default: undefined },
+        resolvedAt: { type: Date, default: undefined },
+        // Tên người vận hành đã xử lý (lệnh quản trị, US-26)
+        resolvedBy: { type: String, default: undefined }
     },
     { timestamps: true }
 );
@@ -35,4 +41,4 @@ reportSchema.index({ status: 1, createdAt: -1 });
 
 const Report = mongoose.model('Report', reportSchema);
 
-module.exports = { Report, REPORT_TYPES, REPORT_REASONS, REPORT_STATUSES, FAKE_REPORT_TYPES, HIDE_THRESHOLD, MAX_REPORT_NOTE };
+module.exports = { Report, REPORT_TYPES, REPORT_REASONS, REPORT_STATUSES, REPORT_RESOLUTIONS, FAKE_REPORT_TYPES, HIDE_THRESHOLD, MAX_REPORT_NOTE };

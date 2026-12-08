@@ -74,7 +74,7 @@ describe('POST /api/posts/:id/attendance/dispute', () => {
         expect((await dispute(post.id, an.token, { note: 'a'.repeat(301) })).status).toBe(400);
 
         const res = await dispute(post.id, an.token, { note: '  Tôi đến   muộn 15 phút  ' }).expect(201);
-        expect(res.body.data.payment.dispute).toEqual({ note: 'Tôi đến muộn 15 phút', at: expect.any(String) });
+        expect(res.body.data.payment.dispute).toEqual({ note: 'Tôi đến muộn 15 phút', at: expect.any(String), resolution: null });
 
         // Lần hai → 409
         const again = await dispute(post.id, an.token, { note: 'Lần nữa' });

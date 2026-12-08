@@ -14,7 +14,8 @@
     "seed:demo": "node src/utils/seedDemo.js",
     "db:init-replset": "node src/utils/initReplicaSet.js",
     "smoke": "node src/utils/smokeApi.js",
-    "export:research": "node src/utils/exportResearch.js"
+    "export:research": "node src/utils/exportResearch.js",
+    "admin": "node src/utils/admin.js"
   },
   "jest": {
     "testEnvironment": "node",

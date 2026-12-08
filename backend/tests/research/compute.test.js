@@ -73,7 +73,8 @@ const eventsA = [
 const startB = new Date('2026-12-11T12:00:00Z');
 const B = post('b', { startsAt: startB, participants: [{ user: 'u3', slot: 'any', joinedAt: at(startB, -600) }] });
 const eventsB = [{ post: 'b', user: 'host', type: 'created', at: at(startB, -24 * 60) }];
-const C = post('c', { startsAt: new Date('2026-12-12T12:00:00Z'), slots: 1, status: 'closed' });
+// Kèo C còn bị quản trị viên ẩn vì vi phạm (US-26)
+const C = { ...post('c', { startsAt: new Date('2026-12-12T12:00:00Z'), slots: 1, status: 'closed' }), hiddenAt: new Date('2026-12-12T13:00:00Z'), hiddenBy: 'admin' };
 const D = post('d', { startsAt: at(NOW, 24 * 60), slots: 1 });
 const startE = new Date('2026-11-25T12:00:00Z');
 const E = post('e', {
@@ -147,10 +148,11 @@ describe('Các file CSV', () => {
             costs_saves: '1',
             not_happened_reports: '1',
             post_reports: '1',
-            hidden_by_reports: '1'
+            hidden_by_reports: '1',
+            admin_hidden: '0'
         });
         expect(b).toMatchObject({ full_before_start: '0', min_to_first_full: '', leaves: '0', has_costs: '0', costs_total: '', not_happened_reports: '0', post_reports: '0', hidden_by_reports: '0' });
-        expect(c).toMatchObject({ status: 'closed', full_before_start: '0', has_log: '0' });
+        expect(c).toMatchObject({ status: 'closed', full_before_start: '0', has_log: '0', admin_hidden: '1' });
         expect(d).toMatchObject({ started: '0' });
         expect(e).toMatchObject({ has_log: '0', full_before_start: '1', min_to_first_full: '', leaves: '', costs_saves: '', not_happened_reports: '', post_reports: '', hidden_by_reports: '' });
     });

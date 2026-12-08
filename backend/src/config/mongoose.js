@@ -17,6 +17,7 @@ mongoose.plugin((schema) => {
             delete ret.resetCodeExpires;
             delete ret.resetAttempts;
             delete ret.resetRequestedAt;
+            delete ret.lockedAt;
             return ret;
         }
     });

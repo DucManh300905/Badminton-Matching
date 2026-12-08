@@ -179,8 +179,10 @@ const postSchema = new mongoose.Schema(
             default: [],
             validate: { validator: (v) => v.length <= MAX_BILLS, message: `Tối đa ${MAX_BILLS} ảnh bill` }
         },
-        // Lúc kèo bị tạm ẩn vì đủ người báo cáo (BR-20); null = đang hiện. Quản trị viên khôi phục (US-26)
-        hiddenAt: { type: Date, default: null }
+        // Lúc kèo bị ẩn; null = đang hiện. hiddenBy: "reports" = tự tạm ẩn vì đủ người báo cáo (BR-20),
+        // "admin" = quản trị viên ẩn hẳn (US-26). Quản trị viên khôi phục bằng lệnh máy chủ
+        hiddenAt: { type: Date, default: null },
+        hiddenBy: { type: String, enum: ['reports', 'admin', null], default: null }
     },
     { timestamps: true }
 );

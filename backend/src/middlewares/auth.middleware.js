@@ -6,7 +6,7 @@ const tokenExpired = () => new AppError(401, 'TOKEN_EXPIRED', 'Phiên đăng nh�
 
 /**
  * Giải mã JWT và đọc lại user trong DB (không tin dữ liệu trong token).
- * Tài khoản đã bị xóa / đã đổi mật khẩu sau khi cấp token → mất hiệu lực ngay.
+ * Tài khoản đã bị xóa / bị khóa / đã đổi mật khẩu sau khi cấp token → mất hiệu lực ngay.
  * @param {string} token
  * @returns {Promise<{ userId: string, gender: string, level: string }>}
  * @throws AppError 401 TOKEN_EXPIRED
@@ -21,9 +21,9 @@ const verifyToken = async (token) => {
         throw tokenExpired();
     }
 
-    const user = await User.findById(decoded.userId).select('gender level +tokenVersion').lean();
+    const user = await User.findById(decoded.userId).select('gender level +tokenVersion +lockedAt').lean();
 
-    if (!user || (user.tokenVersion ?? 0) !== decoded.v) {
+    if (!user || (user.tokenVersion ?? 0) !== decoded.v || user.lockedAt) {
         throw tokenExpired();
     }
 

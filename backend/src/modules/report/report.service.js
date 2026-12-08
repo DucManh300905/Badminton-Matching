@@ -39,7 +39,7 @@ const hideIfReported = async (postId, now, session) => {
         session
     );
     if (reporters.length < HIDE_THRESHOLD) return;
-    const res = await Post.updateOne({ _id: postId, hiddenAt: null }, { $set: { hiddenAt: now } }, { session });
+    const res = await Post.updateOne({ _id: postId, hiddenAt: null }, { $set: { hiddenAt: now, hiddenBy: 'reports' } }, { session });
     if (res.modifiedCount > 0) {
         await logEvents([{ post: postId, user: null, type: 'hidden', at: now, meta: { reporters: reporters.length } }], session);
     }
@@ -137,15 +137,16 @@ const reportPost = async (postId, userId, { reason, note }, now) => {
 /**
  * Báo cáo của một kèo, để trang chi tiết hiện đúng phần của từng người xem.
  * @param {unknown} postId
- * @returns {Promise<{ type: string, reporter: string, reason: string | null, note: string, at: Date }[]>}
+ * @returns {Promise<{ type: string, reporter: string, reason: string | null, note: string, resolution: string | null, at: Date }[]>}
  */
 const reportsOfPost = async (postId) => {
-    const rows = await Report.find({ post: postId }).select('type reporter reason note createdAt').lean();
+    const rows = await Report.find({ post: postId }).select('type reporter reason note resolution createdAt').lean();
     return rows.map((r) => ({
         type: r.type,
         reporter: String(r.reporter),
         reason: r.reason ?? null,
         note: r.note ?? '',
+        resolution: r.resolution ?? null,
         at: r.createdAt
     }));
 };

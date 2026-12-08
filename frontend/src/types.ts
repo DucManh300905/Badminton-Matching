@@ -72,6 +72,8 @@ export interface PostSummary {
   status: PostStatus;
   /** Tạm ẩn khỏi danh sách vì đủ 3 người báo cáo (BR-20), chờ quản trị viên kiểm tra */
   hidden?: boolean;
+  /** reports = tự tạm ẩn vì bị báo cáo; admin = quản trị viên ẩn vì vi phạm (US-26) */
+  hiddenBy?: 'reports' | 'admin' | null;
   note: string | null;
   /** Ảnh bìa (null = dải màu mặc định) */
   coverUrl?: string | null;
@@ -212,7 +214,8 @@ export interface PostPayment {
   paidAmount?: number | null;
   attended?: boolean | null;
   /** Phản hồi của mình khi bị ghi vắng (US-28) */
-  dispute?: { note: string; at: string } | null;
+  /** resolution: kết quả quản trị viên xử lý (US-26), null = đang chờ */
+  dispute?: { note: string; at: string; resolution?: 'accepted' | 'rejected' | null } | null;
   /** Lúc mình báo kèo không diễn ra (US-28) */
   notHappenedAt?: string | null;
   canReportNotHappened?: boolean;

@@ -51,6 +51,7 @@ Bản vẽ gốc sửa được (4 trang: kiến trúc, danh sách endpoint, lu�
 | `shuttle` | `/api/shuttles` | Kho cầu, nhập thêm, thống kê |
 | `chat` | `/api/chats`, `/api/ws` | Nhóm theo kèo, nhắn riêng, tin chưa đọc, chặn; WebSocket đẩy tin mới |
 | `research` | lệnh `npm run export:research` | Xuất số liệu nghiên cứu ẩn danh (không có API) |
+| `report`, `admin` | `/api/posts/:id/report`…; lệnh `npm run admin` | Báo cáo kèo, phản hồi điểm danh; quản trị viên xử lý trên máy chủ (không có API quản trị) |
 
 Luồng xử lý khi người dùng bấm **"Tham gia kèo"**:
 
@@ -129,7 +130,7 @@ Chưa có trang quản trị (US-26): xử lý vi phạm, nếu có, làm trực
 | F13 | Nhật ký sự kiện của kèo, xuất số liệu nghiên cứu ẩn danh (CSV + `summary.txt` H1 – H3) | — (lệnh máy chủ) | — | 6.3 · US-22 | Xong |
 | F14 | Chống spam: giới hạn đăng ký, đăng nhập sai; giới hạn số kèo, chặn kèo trùng (BR-19) | Đăng kèo | `POST /posts` | 4.18 · US-24 | Xong |
 | F19 | Báo rời kèo sát giờ: tin tự động trong nhóm chat, danh sách cho chủ kèo | Chi tiết kèo, Tin nhắn | `DELETE /posts/:id/join` | 4.18 · US-31 | Xong |
-| F15 | Báo cáo kèo giả (tự tạm ẩn khi đủ 3 người báo, BR-20); quản trị bằng lệnh máy chủ (US-26, chưa làm) | Chi tiết kèo | `POST /posts/:id/report` | US-25, US-26 | Đang làm (US-25 xong) |
+| F15 | Báo cáo kèo giả (tự tạm ẩn khi đủ 3 người báo, BR-20); quản trị bằng lệnh máy chủ: xem báo cáo, khôi phục / ẩn kèo, khóa tài khoản, xử lý phản hồi điểm danh | Chi tiết kèo; lệnh `npm run admin` | `POST /posts/:id/report` | US-25, US-26 | Xong |
 | F16 | Thông báo email khi có người tham gia, nhắc trước giờ chơi | — | — | 4.6 · US-19, US-20 | **Bỏ** 28/11/2026, chuyển sang thông báo đẩy của app (giai đoạn 2) |
 | F17 | Đánh giá uy tín sau kèo | — | — | 4.7 · US-21, US-29 | Chưa làm (Could) |
 | F18 | App di động Android / iOS (React Native + Expo) | App | Dùng lại API hiện có | 8.x | Giai đoạn 2, sau đồ án |
@@ -178,6 +179,7 @@ Các tính năng 4.8.5 – 4.18 có quy tắc riêng, chưa đặt mã BR; mỗi
 | Rời kèo sát giờ (4.18) | Rời trong vòng 2 giờ trước giờ bắt đầu (kèo chưa hủy) ghi nhật ký `late`, gửi tin tự động vào nhóm chat của kèo (tính là tin chưa đọc của chủ kèo và người còn lại), chủ kèo thấy danh sách ở trang chi tiết; chủ kèo hủy kèo không tính | — | `post/late-leave.test.js` |
 | Chi tiêu theo tháng (4.8.5) | 6 tháng gần nhất theo giờ VN; chỉ kèo đã diễn ra, chưa hủy; có khoản chi thì lấy phần của mình theo từng khoản, chưa có thì lấy giá dự kiến (đánh dấu ước tính) | — | `user/spending.test.js` |
 | Thanh dưới (4.12) | Đúng 3 tiện ích khác nhau trong danh mục; dữ liệu hỏng thì dùng mặc định | 400 | `user/tab-bar.test.js`, `features.test.ts` |
+| Quản trị (US-26) | Chỉ bằng lệnh máy chủ; mọi lệnh ghi bắt buộc lý do, ghi nhật ký `adminactions` cùng transaction; khóa tài khoản: không đăng nhập được, phiên cũ hết hiệu lực ngay, kèo sắp tới bị ẩn; khôi phục kèo đóng báo cáo đang chờ | 403 `ACCOUNT_LOCKED` | `admin/admin.test.js` |
 | Nhật ký và số liệu (6.3) | Mỗi thao tác ghi của kèo ghi sự kiện trong cùng transaction, chỉ mã và số (không tên, email, số điện thoại, tên sân); thao tác bị từ chối không ghi; xuất số liệu loại tài khoản demo / thử, mã kèo / người là mã giả HMAC | — | `post/events.test.js`, `research/*.test.js` |
 
 ### 6.3 Quy tắc đề xuất, chưa làm
@@ -222,3 +224,4 @@ Xem [README](../README.md) mục "Chạy dự án". Tài khoản mẫu sau `npm 
 | Test E2E trên Chrome | `cd e2e && npm install && npm test` ([TEST-REPORT.md](TEST-REPORT.md)) |
 | Smoke test máy chủ | `SMOKE_API_URL=https://…/api npm run smoke` (thư mục `backend`) |
 | Xuất số liệu nghiên cứu | `npm run export:research -- --from YYYY-MM-DD` trên máy chủ ([DEPLOY.md](DEPLOY.md) mục 9) |
+| Quản trị (báo cáo, khóa tài khoản) | `npm run admin -- help` trên máy chủ ([DEPLOY.md](DEPLOY.md) mục 10) |

@@ -96,6 +96,7 @@ Phản hồi của các endpoint có giới hạn kèm header chuẩn `RateLimit
   "participantCount": 1,
   "status": "open",
   "hidden": false,
+  "hiddenBy": null,
   "note": null,
   "coverUrl": "/uploads/covers/8a1d…07.webp",
   "author": { "id": "665f…", "displayName": "Minh", "avatarUrl": null }
@@ -104,7 +105,7 @@ Phản hồi của các endpoint có giới hạn kèm header chuẩn `RateLimit
 - Thời gian là chuỗi ISO 8601, giờ UTC.
 - `slots`: số chỗ **cần thêm** theo loại; `remaining`: số chỗ còn trống.
 - `status`: `open` (còn chỗ) · `full` (đủ người) · `closed` (chủ kèo đã hủy).
-- `hidden`: `true` khi kèo đang **tạm ẩn** vì có từ 3 người khác nhau báo cáo (BR-20, US-25); kèo tạm ẩn không có trong `GET /posts`, vẫn mở được bằng đường dẫn nhưng không tham gia được.
+- `hidden`: `true` khi kèo đang **ẩn**; kèo ẩn không có trong `GET /posts`, vẫn mở được bằng đường dẫn nhưng không tham gia được. `hiddenBy`: `reports` (tự tạm ẩn vì có từ 3 người khác nhau báo cáo, BR-20, US-25) · `admin` (quản trị viên ẩn vì vi phạm, US-26) · `null` (đang hiện).
 - `coverUrl`: ảnh bìa của kèo (`null` = chưa có, giao diện dùng dải màu xanh mặc định).
 
 **PostDetail** = PostSummary + danh sách người tham gia:
@@ -166,7 +167,7 @@ Phản hồi của các endpoint có giới hạn kèm header chuẩn `RateLimit
 - `summary` chỉ tính **người tham gia qua app** phải trả > 0; `collected` = tổng `paidAmount` của người đã được đánh dấu.
 - Chỉ có với **chủ kèo**: `canEditCosts` (kèo chưa hủy), `canMarkAttendance` (kèo chưa hủy và đã tới giờ bắt đầu).
 - Chỉ có với **người tham gia**: `amount` (phần của mình), `status`, `toPay` (số còn phải chuyển), `diff`, `paid`, `paidAmount` (số tiền lúc được đánh dấu đã trả), `attended`, `available`, `content`, `qr`.
-- Sau buổi chơi (US-28), chỉ có với **người tham gia**: `dispute` (phản hồi của mình khi bị ghi vắng: `{ note, at }` hoặc `null`), `notHappenedAt` (lúc mình báo kèo không diễn ra hoặc `null`), `canReportNotHappened` (kèo chưa hủy, đã tới giờ bắt đầu, mình chưa báo). Với **chủ kèo**, mỗi người trong `participants` có thêm `disputed` (`true` khi người đó đang bị ghi vắng và đã phản hồi); chủ kèo không thấy nội dung phản hồi và không thấy ai báo kèo không diễn ra.
+- Sau buổi chơi (US-28), chỉ có với **người tham gia**: `dispute` (phản hồi của mình khi bị ghi vắng: `{ note, at, resolution }` hoặc `null`; `resolution` = `accepted` / `rejected` khi quản trị viên đã xử lý, `null` khi đang chờ), `notHappenedAt` (lúc mình báo kèo không diễn ra hoặc `null`), `canReportNotHappened` (kèo chưa hủy, đã tới giờ bắt đầu, mình chưa báo). Với **chủ kèo**, mỗi người trong `participants` có thêm `disputed` (`true` khi người đó đang bị ghi vắng và đã phản hồi); chủ kèo không thấy nội dung phản hồi và không thấy ai báo kèo không diễn ra.
 - `available`: còn tiền phải chuyển, kèo chưa hủy, chủ kèo đã nhập tài khoản. `qr` là chuỗi theo chuẩn **VietQR** (NAPAS / EMVCo) cho đúng số `toPay`; ứng dụng ngân hàng quét sẽ điền sẵn ngân hàng, số tài khoản, số tiền, nội dung.
 - `content`: `BM <6 ký tự cuối mã kèo> <tên người chơi không dấu>`, tối đa 25 ký tự.
 - Hệ thống **không giữ tiền và không tự biết ai đã chuyển**: chủ kèo đối chiếu tài khoản rồi đánh dấu bằng `PATCH …/payment`.
@@ -255,6 +256,7 @@ Phản hồi của các endpoint có giới hạn kèm header chuẩn `RateLimit
 Body: `{ email, password }`
 - `200` → `data: { token, user }`
 - `401 INVALID_CREDENTIALS`: dùng **chung** cho sai email và sai mật khẩu, thời gian phản hồi như nhau, nên không dò được email nào đã đăng ký.
+- `403 ACCOUNT_LOCKED`: tài khoản bị quản trị viên khóa (US-26); chỉ báo khi đã đúng mật khẩu. Token cấp trước lúc khóa trả `401 TOKEN_EXPIRED` ở mọi API.
 - `400 VALIDATION_ERROR` · `429 RATE_LIMITED`
 
 #### `PUT /auth/change-password`
@@ -429,7 +431,8 @@ Body: `{ "reason": "scam", "note": "Nhắn riêng đòi chuyển cọc trước"
 - Ai đã đăng nhập cũng báo được (cả khi đã tham gia hay kèo đã hủy), trừ chủ kèo; mỗi kèo **một lần**. Báo cáo lưu ở `reports` chờ quản trị viên (US-26); nhật ký ghi sự kiện `post_report` với mã lý do (không có ghi chú).
 - **BR-20:** khi số người **khác nhau** có báo cáo `post_report` hoặc `not_happened` đang chờ xử lý đạt **3**, kèo tạm ẩn (`hidden: true`, nhật ký `hidden`); một người báo cả hai loại chỉ tính một.
 - `201` → `data: PostDetail` (có `myReport`) · `403 IS_AUTHOR` · `409 ALREADY_REPORTED` · `400 VALIDATION_ERROR` (thiếu / sai `reason`, ghi chú quá dài) · `401` · `404 NOT_FOUND`
-- `POST /posts/:id/join` vào kèo đang tạm ẩn → `409 POST_HIDDEN`.
+- `POST /posts/:id/join` vào kèo đang ẩn → `409 POST_HIDDEN`.
+- Quản trị viên xử lý báo cáo bằng lệnh máy chủ `npm run admin` (US-26, [DEPLOY.md](DEPLOY.md) mục 10), không có API.
 
 #### `PUT /posts/:id/cover`
 Gửi `multipart/form-data`, một file ở trường **`image`**; ràng buộc và cách xử lý giống ảnh đại diện, nhưng cắt theo khung **1200×630**.

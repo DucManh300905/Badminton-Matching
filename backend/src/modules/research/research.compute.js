@@ -123,7 +123,9 @@ const analyzePost = (post, events, users, ps, now) => {
         not_happened_reports: hasLog ? events.filter((e) => e.type === 'not_happened').length : '',
         // US-25: số người báo cáo kèo giả; kèo từng bị tạm ẩn vì đủ người báo cáo (BR-20)
         post_reports: hasLog ? events.filter((e) => e.type === 'post_report').length : '',
-        hidden_by_reports: hasLog ? flag(events.some((e) => e.type === 'hidden')) : ''
+        hidden_by_reports: hasLog ? flag(events.some((e) => e.type === 'hidden' && !e.meta?.admin)) : '',
+        // US-26: kèo đang bị quản trị viên ẩn hẳn (vi phạm)
+        admin_hidden: flag(!!post.hiddenAt && post.hiddenBy === 'admin')
     };
 
     const participantRows = post.participants.map((p) => {
@@ -343,7 +345,7 @@ const COLUMNS = {
         'post', 'host', 'district', 'date', 'start_hour_vn', 'duration_min', 'posted_min_before_start', 'status',
         'started', 'has_log', 'slots_total', 'participants_final', 'full_before_start', 'min_to_first_full',
         'leaves', 'late_leaves', 'has_costs', 'expenses', 'guests', 'costs_total', 'costs_saves', 'not_happened_reports',
-        'post_reports', 'hidden_by_reports'
+        'post_reports', 'hidden_by_reports', 'admin_hidden'
     ],
     participants: [
         'post', 'user', 'slot', 'gender', 'level', 'joined_min_after_post', 'joined_min_before_start', 'attended',
