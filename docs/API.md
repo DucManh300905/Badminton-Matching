@@ -195,6 +195,7 @@ Phản hồi của các endpoint có giới hạn kèm header chuẩn `RateLimit
 | PUT | `/users/me` | Có | Sửa tên, giới tính, trình độ, số điện thoại |
 | GET | `/users/me/posts` | Có | Kèo mình đã đăng và đã tham gia |
 | GET | `/users/me/spending` | Có | Chi tiêu theo tháng (6 tháng gần nhất) |
+| GET | `/users/me/reliability` | Có | Độ tin cậy của mình (US-29) |
 | PUT | `/users/me/bank-account` | Có | Lưu / sửa tài khoản nhận tiền |
 | DELETE | `/users/me/bank-account` | Có | Xóa tài khoản nhận tiền |
 | PUT | `/users/me/avatar` | Có | Tải ảnh đại diện (multipart) |
@@ -213,6 +214,7 @@ Phản hồi của các endpoint có giới hạn kèm header chuẩn `RateLimit
 | POST | `/posts/:id/attendance/dispute` | Có | Người bị ghi vắng phản hồi là ghi sai (US-28) |
 | POST | `/posts/:id/not-happened` | Có | Người tham gia báo kèo không diễn ra (US-28) |
 | POST | `/posts/:id/report` | Có | Báo cáo kèo có dấu hiệu giả (US-25) |
+| PUT | `/posts/:id/ratings` | Có | Đánh giá trình độ người cùng kèo sau buổi chơi (US-21) |
 | PUT | `/posts/:id/cover` | Có | Tải ảnh bìa (multipart, chỉ chủ kèo) |
 | DELETE | `/posts/:id/cover` | Có | Xóa ảnh bìa (chỉ chủ kèo) |
 | POST | `/posts/:id/bills` | Có | Thêm ảnh bill (multipart, chỉ chủ kèo, tối đa 7) |
@@ -291,6 +293,12 @@ Body (đều không bắt buộc): `{ displayName?, gender?, level? }`. Các tr�
 `200` → `data: { months: [{ month: "2026-12", total, posts, estimated }], total }` (6 tháng, cũ → mới, theo giờ VN; US-36)
 - Tính kèo **đã diễn ra, chưa hủy** mà mình đăng hoặc tham gia. Kèo có khoản chi: phần của mình theo từng khoản (chủ kèo: phần của chính mình). Kèo chưa có khoản chi: giá dự kiến mỗi người, đếm vào `estimated`.
 
+#### `GET /users/me/reliability`
+`200` → `data: { marked, played, absent, lateLeaves, rate, minMarked, restrictedUntil }` (US-29; `restrictedUntil`: đang bị hạn chế tham gia kèo mới tới lúc này, `null` = không, US-30), cùng `levelRating` (`{ verdict, count, total }` hoặc `null`), `levelRatingCount`, `minRatings` (US-21)
+- `marked` = số kèo được điểm danh (có mặt + vắng), `played` = số kèo có mặt, `lateLeaves` = số lần rời trong vòng 2 giờ trước giờ chơi (US-31).
+- `rate` = (có mặt + 0,5 × rời sát giờ) / (có mặt + vắng + rời sát giờ), làm tròn %; `null` khi `marked` < `minMarked` (3).
+- Không tính kèo đã hủy; lần vắng đang có phản hồi chờ quản trị viên xử lý chưa tính (bị bác bỏ mới tính).
+
 #### `PUT /users/me/bank-account`
 | Trường | Bắt buộc | Ràng buộc |
 |---|:-:|---|
@@ -333,6 +341,8 @@ Body: `{ "items": ["search", "shuttles", "mine"] }` hoặc `{ "items": null }` (
 - Không bắt buộc đăng nhập. Gửi kèm token thì: chủ kèo và người đã tham gia nhận thêm `participants[].paid` và `payment`; token hỏng hoặc hết hạn thì coi như khách (không báo 401).
 - `200` → `data: PostDetail` · `404 NOT_FOUND`
 
+- Người trong kèo thấy thêm `participants[].levelRating`: `{ verdict, count, total }` (ý kiến nhiều nhất của người cùng chơi về trình độ, US-21) hoặc `null` khi chưa đủ 3 lượt ở trình độ hiện tại; và `rating: { canRate, targets: [{ id, displayName, avatarUrl, level, isHost }], mine: { <userId>: verdict } }` (`mine` chỉ là lượt chính mình đã chấm).
+- Người trong kèo thấy thêm `participants[].reliability`: `{ played, rate }` (US-29, cách tính như `GET /users/me/reliability`) hoặc `null` khi người đó chưa đủ 3 kèo được điểm danh; khách và người ngoài kèo không có trường này.
 - Chủ kèo có thêm `lateLeaves: [{ userId, displayName, slot, at }]`: người đã rời trong vòng 2 giờ trước giờ chơi (US-31).
 - Người đã đăng nhập, **không phải chủ kèo**, có thêm `myReport`: báo cáo kèo của chính mình `{ reason, note, at }` hoặc `null` (US-25). Chủ kèo và khách không có trường này; không ai thấy báo cáo của người khác.
 #### `POST /posts`
@@ -361,7 +371,8 @@ Body: `{ "contactPhone": "0912345678" }` hoặc `{ "contactPhone": "" }` (xóa s
 
 #### `POST /posts/:id/join`
 - `200` → `data: PostDetail` (đã thêm mình)
-- `409`: `POST_NOT_OPEN` · `POST_STARTED` · `IS_AUTHOR` · `ALREADY_JOINED` · `LEVEL_MISMATCH` · `NO_SLOT` (BR-06…BR-10)
+- `409`: `POST_NOT_OPEN` · `POST_STARTED` · `IS_AUTHOR` · `ALREADY_JOINED` · `LEVEL_MISMATCH` · `NO_SLOT` (BR-06…BR-10) · `POST_HIDDEN` (BR-20)
+- `409 JOIN_RESTRICTED` (BR-21, US-30): đã vắng 2 lần trong 30 ngày; `message` ghi giờ mở lại, ví dụ "… Mở lại lúc 19:00 ngày 15/12/2026."
 - `409 SYSTEM_BUSY`: xung đột ghi kéo dài bất thường; thử lại được
 - `401` · `404 NOT_FOUND`
 
@@ -425,6 +436,12 @@ Body: `{ "note": "Tôi có đến, chỉ muộn 15 phút" }` (bắt buộc, tố
 Body: `{ "note": "Sân đóng cửa" }` (không bắt buộc, tối đa 300 ký tự).
 - Chỉ người tham gia (không phải chủ kèo), kèo chưa hủy, từ **giờ bắt đầu** trở đi; mỗi kèo **một lần**. Tính như một báo cáo kèo giả (US-25); chủ kèo không biết ai đã báo.
 - `201` → `data: PostDetail` (có `payment.notHappenedAt`) · `403 NOT_PARTICIPANT` · `409 NOT_STARTED` · `409 POST_NOT_OPEN` · `409 ALREADY_REPORTED` · `400 VALIDATION_ERROR` · `401` · `404 NOT_FOUND`
+
+#### `PUT /posts/:id/ratings`
+Body: `{ "ratings": [{ "userId": "665f…", "verdict": "higher" }] }`. `verdict`: `right` (đúng trình độ) · `higher` (chơi tốt hơn mức đăng ký) · `lower` (chưa tới mức đăng ký); tối đa 30 người mỗi lần.
+- Người chấm: chủ kèo hoặc người tham gia **không bị ghi vắng**, sau **giờ kết thúc**, kèo chưa hủy. Người được chấm: chủ kèo và người tham gia không bị ghi vắng, trừ chính mình. Gửi lại thì sửa lượt cũ (mỗi người chấm mỗi người một lần trong một kèo).
+- Lượt chấm lưu kèm trình độ người được chấm lúc đó; người đó đổi trình độ thì các lượt cũ không tính vào kết quả.
+- `200` → `data: PostDetail` (có `rating.mine`) · `403 NOT_PARTICIPANT` · `403 ABSENT` (mình bị ghi vắng) · `409 NOT_ENDED` · `409 POST_NOT_OPEN` · `400 VALIDATION_ERROR` (tự chấm, người ngoài / vắng, trùng người, `verdict` sai) · `401` · `404 NOT_FOUND`
 
 #### `POST /posts/:id/report`
 Body: `{ "reason": "scam", "note": "Nhắn riêng đòi chuyển cọc trước" }`. `reason`: `fake` (kèo giả) · `wrong_info` (sai thông tin) · `spam` (quảng cáo) · `scam` (lừa đảo, thu tiền trước); `note` không bắt buộc, tối đa 300 ký tự.

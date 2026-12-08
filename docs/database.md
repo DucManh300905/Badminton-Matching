@@ -188,6 +188,21 @@ Model: `backend/src/modules/admin/adminAction.model.js`. Ghi trong cùng transac
 | `meta` | Object | `resolved` (số báo cáo đã đóng), `hiddenPosts` (số kèo bị ẩn khi khóa tài khoản) |
 | `at` | Date | Thời điểm |
 
+### 3.10 `levelratings` — đánh giá trình độ sau buổi chơi (US-21)
+
+Model: `backend/src/modules/rating/levelRating.model.js`.
+
+| Trường | Kiểu | Ghi chú |
+|---|---|---|
+| `post` | ObjectId → `posts` | |
+| `rater` | ObjectId → `users` | Người chấm (chủ kèo hoặc người tham gia không bị ghi vắng) |
+| `ratee` | ObjectId → `users` | Người được chấm |
+| `verdict` | String | `right` · `higher` · `lower` (so với trình độ người đó đăng ký) |
+| `ratedLevel` | String | Trình độ của người được chấm lúc chấm; kết quả chỉ tính lượt có `ratedLevel` bằng trình độ hiện tại |
+| `createdAt`, `updatedAt` | Date | |
+
+Không ai thấy ai đã chấm mình; người trong kèo chỉ thấy kết quả gộp khi có từ 3 lượt.
+
 ## 4. Index
 
 | Collection | Index | Phục vụ |
@@ -205,6 +220,7 @@ Model: `backend/src/modules/admin/adminAction.model.js`. Ghi trong cùng transac
 | `blocks` | `{ blocker: 1, blocked: 1 }` unique | Kiểm tra chặn |
 | `reports` | `{ post: 1, reporter: 1, type: 1 }` unique · `{ status: 1, createdAt: -1 }` | Mỗi người một báo cáo mỗi loại; danh sách chờ xử lý mới nhất trước (US-26) |
 | `adminactions` | `{ at: -1 }` | Nhật ký thao tác quản trị mới nhất trước |
+| `levelratings` | `{ post: 1, rater: 1, ratee: 1 }` unique · `{ ratee: 1 }` | Mỗi người chấm mỗi người một lần trong một kèo; gộp kết quả của một người |
 
 Index được tạo bằng `mongoose.syncIndexes()` mỗi lần server khởi động (`config/database.js`).
 

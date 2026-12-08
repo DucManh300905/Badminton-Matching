@@ -132,7 +132,7 @@ Chưa có trang quản trị (US-26): xử lý vi phạm, nếu có, làm trực
 | F19 | Báo rời kèo sát giờ: tin tự động trong nhóm chat, danh sách cho chủ kèo | Chi tiết kèo, Tin nhắn | `DELETE /posts/:id/join` | 4.18 · US-31 | Xong |
 | F15 | Báo cáo kèo giả (tự tạm ẩn khi đủ 3 người báo, BR-20); quản trị bằng lệnh máy chủ: xem báo cáo, khôi phục / ẩn kèo, khóa tài khoản, xử lý phản hồi điểm danh | Chi tiết kèo; lệnh `npm run admin` | `POST /posts/:id/report` | US-25, US-26 | Xong |
 | F16 | Thông báo email khi có người tham gia, nhắc trước giờ chơi | — | — | 4.6 · US-19, US-20 | **Bỏ** 28/11/2026, chuyển sang thông báo đẩy của app (giai đoạn 2) |
-| F17 | Đánh giá uy tín sau kèo | — | — | 4.7 · US-21, US-29 | Chưa làm (Could) |
+| F17 | Độ tin cậy (đã chơi N kèo · có mặt X%), hạn chế người hay bùng kèo (BR-21), đánh giá trình độ sau buổi chơi; hiện cho người trong kèo và ở Hồ sơ | Chi tiết kèo, Hồ sơ | `GET /users/me/reliability`, `PUT /posts/:id/ratings` | 4.7 · US-21, US-29, US-30 | Xong |
 | F18 | App di động Android / iOS (React Native + Expo) | App | Dùng lại API hiện có | 8.x | Giai đoạn 2, sau đồ án |
 
 ## 6. Quy tắc nghiệp vụ
@@ -163,6 +163,7 @@ Mỗi quy tắc có mã **BR-xx**. Mã này xuất hiện trong code (`post.rule
 | BR-18 | Đánh dấu đã trả lưu số tiền lúc đó; nếu sau đó phải trả nhiều hơn → "còn thiếu" (có mã QR cho phần thiếu), ít hơn → "trả dư" (chủ kèo tự hoàn lại ngoài app) | — | `costs.rules.test.js`, `payment.test.js` |
 | BR-19 | Mỗi tài khoản tối đa 3 kèo chưa diễn ra, chưa hủy (tính cả kèo đủ người) và 5 kèo đăng trong một ngày theo giờ VN (tính cả kèo đã hủy); không đăng kèo trùng: cùng người, cùng sân (không phân biệt hoa thường, dấu cách), giờ bắt đầu cách nhau dưới 1 giờ, kèo cũ chưa hủy | 409 `POST_LIMIT` / `DAILY_POST_LIMIT` / `DUPLICATE_POST` | `tests/post/post-limits.test.js` |
 | BR-20 | Kèo có từ 3 người khác nhau báo cáo kèo giả hoặc báo "Kèo không diễn ra" (chưa được quản trị viên xử lý) thì tạm ẩn khỏi danh sách và không tham gia được cho tới khi quản trị viên khôi phục; chủ kèo không biết ai đã báo | 409 `POST_HIDDEN` (tham gia), 409 `ALREADY_REPORTED` | `tests/post/post-report.test.js` |
+| BR-21 | 2 lần "Không đến" trong 30 ngày (tính theo giờ bắt đầu của buổi vắng) thì không tham gia kèo mới được trong 7 ngày kể từ buổi vắng sau; kèo đang tham gia và việc đăng kèo không bị ảnh hưởng; lần vắng có phản hồi đang chờ hoặc đã được quản trị viên chấp nhận không tính; rời sát giờ không tính | 409 `JOIN_RESTRICTED` | `tests/user/join-restriction.test.js` |
 
 ### 6.2 Quy tắc của các tính năng bổ sung
 
@@ -177,6 +178,8 @@ Các tính năng 4.8.5 – 4.18 có quy tắc riêng, chưa đặt mã BR; mỗi
 | Số điện thoại (4.15, 4.16) | Không bắt buộc; số di động Việt Nam 10 chữ số (`+84` tự đổi thành `0`); chỉ người cùng kèo thấy. Số liên hệ của kèo: không có trường (kèo cũ) = số trong hồ sơ, `null` = không để số; "Lưu vào hồ sơ" chỉ ghi khi hồ sơ chưa có số; chat riêng chỉ hiện số khi hai người còn chung một kèo chưa hủy, chưa quá 2 giờ sau giờ kết thúc, không ai chặn ai | 400 `VALIDATION_ERROR` (`phone`, `contactPhone`), 403 `NOT_AUTHOR`, 409 `POST_NOT_OPEN` | `user/phone.test.js`, `post/contact-phone.test.js` |
 | Giới hạn số lần (4.4.1) | Đăng nhập sai ≤ 10 lần / 15 phút; đăng ký ≤ 10 tài khoản / giờ; đổi mật khẩu sai ≤ 5 lần / 15 phút; xin mã quên mật khẩu ≤ 5 lần / giờ (theo IP) | 429 `RATE_LIMITED` | `auth/rate-limit.test.js` |
 | Rời kèo sát giờ (4.18) | Rời trong vòng 2 giờ trước giờ bắt đầu (kèo chưa hủy) ghi nhật ký `late`, gửi tin tự động vào nhóm chat của kèo (tính là tin chưa đọc của chủ kèo và người còn lại), chủ kèo thấy danh sách ở trang chi tiết; chủ kèo hủy kèo không tính | — | `post/late-leave.test.js` |
+| Đánh giá trình độ (US-21) | Sau giờ kết thúc, kèo chưa hủy; người chấm và người được chấm là chủ kèo hoặc người tham gia không bị ghi vắng; mỗi người chấm mỗi người một lần, sửa được; kết quả = ý kiến nhiều nhất, chỉ hiện khi có từ 3 lượt ở trình độ hiện tại; không lộ ai chấm | 409 `NOT_ENDED`, 403 `ABSENT` | `post/level-rating.test.js` |
+| Độ tin cậy (US-29) | Tỉ lệ có mặt = (có mặt + 0,5 × rời sát giờ) / (có mặt + vắng + rời sát giờ); chỉ hiện khi có ít nhất 3 kèo được điểm danh; không tính kèo đã hủy và lần vắng có phản hồi đang chờ; chỉ người trong kèo thấy, không lộ ai đã ghi vắng | — | `user/reliability.test.js` |
 | Chi tiêu theo tháng (4.8.5) | 6 tháng gần nhất theo giờ VN; chỉ kèo đã diễn ra, chưa hủy; có khoản chi thì lấy phần của mình theo từng khoản, chưa có thì lấy giá dự kiến (đánh dấu ước tính) | — | `user/spending.test.js` |
 | Thanh dưới (4.12) | Đúng 3 tiện ích khác nhau trong danh mục; dữ liệu hỏng thì dùng mặc định | 400 | `user/tab-bar.test.js`, `features.test.ts` |
 | Quản trị (US-26) | Chỉ bằng lệnh máy chủ; mọi lệnh ghi bắt buộc lý do, ghi nhật ký `adminactions` cùng transaction; khóa tài khoản: không đăng nhập được, phiên cũ hết hiệu lực ngay, kèo sắp tới bị ẩn; khôi phục kèo đóng báo cáo đang chờ | 403 `ACCOUNT_LOCKED` | `admin/admin.test.js` |
@@ -184,9 +187,7 @@ Các tính năng 4.8.5 – 4.18 có quy tắc riêng, chưa đặt mã BR; mỗi
 
 ### 6.3 Quy tắc đề xuất, chưa làm
 
-| Mã | Quy tắc | Story |
-|---|---|---|
-| BR-21 | 2 lần "Không đến" trong 30 ngày thì tạm không tham gia kèo được | US-30 |
+Không còn quy tắc đề xuất nào chưa làm (BR-21 làm ngày 08/12/2026, xem 6.1).
 
 ### 6.4 Vòng đời một kèo
 

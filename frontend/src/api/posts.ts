@@ -1,5 +1,5 @@
 import client, { imageForm, type ApiResponse } from './client';
-import type { CreatePostInput, PostDetail, PostFilter, PostSummary, CostsInput, ReportReason } from '../types';
+import type { CreatePostInput, PostDetail, PostFilter, PostSummary, CostsInput, LevelVerdict, ReportReason } from '../types';
 
 export const postsApi = {
   /** Kèo sắp diễn ra (không cần đăng nhập) */
@@ -89,6 +89,12 @@ export const postsApi = {
   /** US-25: báo cáo kèo có dấu hiệu giả (mỗi kèo một lần, không phải chủ kèo) */
   async reportPost(id: string, reason: ReportReason, note: string) {
     const res = await client.post<ApiResponse<PostDetail>>(`/posts/${id}/report`, { reason, note });
+    return res.data.data;
+  },
+
+  /** US-21: đánh giá trình độ người cùng kèo sau giờ kết thúc (thêm mới hoặc sửa) */
+  async rateLevels(id: string, ratings: { userId: string; verdict: LevelVerdict }[]) {
+    const res = await client.put<ApiResponse<PostDetail>>(`/posts/${id}/ratings`, { ratings });
     return res.data.data;
   },
 
