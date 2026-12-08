@@ -58,6 +58,11 @@ const postBody = (court, startsAt, slots = { any: 2 }) => ({
     ok(bars === 6, `Lịch sử: thẻ chi tiêu 6 tháng (${bars} cột)`);
     ok((await lan.$eval('[data-testid=spending]', (e) => e.innerText)).includes('6 tháng: 90.000đ'), 'Chi tiêu 6 tháng của Lan = 90.000đ (phần theo từng khoản của kèo đã diễn ra)');
     await shot(lan, 'chi-tieu');
+    const groups = await lan.$$eval('[data-testid=history-group]', (g) => g.map((e) => e.getAttribute('aria-label')));
+    ok(
+      groups.includes('Đã diễn ra') && groups.every((g, i) => ['Sắp diễn ra', 'Đã diễn ra'][i] === g || (i === 0 && g === 'Đã diễn ra')),
+      `Lịch sử chia nhóm "Sắp diễn ra" trước, "Đã diễn ra" sau: ${groups.join(', ')}`,
+    );
 
     // 2. BR-19: Thu đăng tới khi chạm giới hạn 3 kèo chưa diễn ra, rồi thử đăng thêm trên giao diện
     const thu = await tokenOf('thu');
