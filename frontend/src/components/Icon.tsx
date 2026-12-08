@@ -16,6 +16,7 @@ const PATHS = {
       <path d="M12 7v5l3 2" />
     </>
   ),
+  minus: <path d="M5 12h14" />,
   plus: <path d="M12 5v14M5 12h14" />,
   calendar: (
     <>

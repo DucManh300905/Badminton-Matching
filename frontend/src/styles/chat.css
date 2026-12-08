@@ -11,7 +11,7 @@
   font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
-  color: #fff;
+  color: var(--color-on-danger);
   background: var(--danger);
 }
 
@@ -231,7 +231,7 @@
 .bubble-row--mine .bubble {
   border-color: transparent;
   border-radius: 16px 16px 6px 16px;
-  color: #fff;
+  color: var(--color-on-primary);
   background: var(--green-600);
 }
 
@@ -326,7 +326,7 @@
   font-weight: 700;
   line-height: 1;
   vertical-align: middle;
-  color: #fff;
+  color: var(--color-on-danger);
   background: var(--danger);
 }
 

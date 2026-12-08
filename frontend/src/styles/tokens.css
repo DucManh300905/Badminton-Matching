@@ -1,48 +1,49 @@
 :root {
-  --green-800: #06622f;
-  --green-700: #0a7a3c;
-  --green-600: #11924c;
-  --green-500: #1caa5b;
-  --green-400: #2fc06f;
-  --green-100: #d7f2e2;
-  --green-50: #ecf8f1;
+  --green-800: var(--color-primary-ink);
+  --green-700: var(--color-primary);
+  --green-600: var(--color-primary);
+  --green-500: var(--color-primary-mid);
+  --green-400: var(--color-primary-mid);
+  --green-100: var(--color-primary-line);
+  --green-50: var(--color-primary-soft);
 
-  --ink: #1b2a22;
-  --muted: #6c7d74;
-  --line: #e3ece6;
-  --bg: #f4f8f6;
-  --card: #ffffff;
+  --ink: var(--color-heading);
+  --muted: var(--color-muted);
+  --line: var(--color-line);
+  --bg: var(--color-bg);
+  --card: var(--color-surface);
 
   --gold: #f2c14e;
-  --amber-soft: #fff6dc;
-  --danger: #d23b2e;
-  --danger-soft: #fdecea;
-  --info-soft: #e8f2fb;
+  --amber-soft: var(--color-warn-soft);
+  --danger: var(--color-danger);
+  --danger-soft: var(--color-danger-soft);
+  --info-soft: var(--color-info-soft);
 
-  --radius: 14px;
-  --radius-sm: 10px;
-  --shadow-sm: 0 1px 2px rgba(10, 70, 40, 0.06), 0 2px 8px rgba(10, 70, 40, 0.05);
-  --shadow: 0 4px 6px rgba(10, 70, 40, 0.04), 0 12px 28px rgba(10, 70, 40, 0.1);
+  --radius: var(--r-card);
+  --radius-sm: var(--r-control);
+  --shadow-sm: none;
+  --shadow: var(--elev-pop);
 
   --tabbar-height: 64px;
 
-  /* Thêm cho chế độ sáng / tối (WBS 4.12) */
-  --glass: rgba(255, 255, 255, 0.95);
-  --line-strong: #cfdcd4;
-  --input-disabled: #f2f5f3;
-  --neutral-soft: #edf1ef;
-  --track: #e8efeb;
-  --bar-soft: #9fd8b8;
-  --warn-ink: #8a5a00;
-  --danger-line: #f2c4bf;
-  --danger-ink: #a5281e;
-  --info-line: #c4dcf1;
-  --info-ink: #164f7f;
+  --glass: var(--color-glass);
+  --line-strong: var(--color-line-strong);
+  --input-disabled: var(--color-surface-2);
+  --neutral-soft: var(--color-surface-2);
+  --track: var(--color-surface-2);
+  --bar-soft: var(--color-primary-line);
+  --warn-ink: var(--color-warn);
+  --danger-line: var(--color-danger-line);
+  --danger-ink: var(--color-danger);
+  --info-line: var(--color-info-line);
+  --info-ink: var(--color-info);
   color-scheme: light;
 }
 
+/* Biến cũ (từ trước WBS 4.19) giờ trỏ sang bộ biến mới bên dưới, nên mọi trang và chế độ tối đổi theo một chỗ.
+   Màn hình nào làm lại thì dùng thẳng --color-* ; khi không còn chỗ dùng thì bỏ biến cũ. */
+
 /* ── Bộ biến giao diện mới (WBS 4.19) ──
-   Các bước sau chuyển dần từng màn hình sang bộ biến này; biến cũ ở trên bỏ khi không còn chỗ dùng.
    Màu "mạnh" (--color-strong) là nền tối của nút phụ, thanh đầu trang chi tiết; vàng chanh (--color-accent)
    chỉ dùng cho MỘT việc chính trên mỗi màn hình. Trạng thái luôn kèm chữ, không chỉ dựa vào màu. */
 :root {
@@ -58,16 +59,23 @@
   --color-on-strong: #ffffff;
   --color-primary: #1f6f4a;
   --color-primary-soft: #e3f0e8;
+  --color-primary-line: #cfe3d6;
+  --color-primary-mid: #2e8a5e;
+  --color-primary-ink: #154d34;
   --color-on-primary: #ffffff;
+  --color-on-danger: #ffffff;
   --color-accent: #c6ee45;
   --color-on-accent: #10241b;
   --color-warn: #a15c07;
   --color-warn-soft: #fbefd9;
   --color-danger: #b42318;
   --color-danger-soft: #fbe6e3;
+  --color-danger-line: #f1c4be;
   --color-info: #1d5fa8;
   --color-info-soft: #e4eef9;
+  --color-info-line: #c5d9ef;
   --color-scrim: rgba(16, 36, 27, 0.45);
+  --color-glass: rgba(245, 244, 238, 0.92);
   --color-focus: #1f6f4a;
 
   --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;

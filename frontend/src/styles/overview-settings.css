@@ -289,7 +289,7 @@ a.mini-stat:hover {
   border-radius: 7px;
   font-size: 13px;
   font-weight: 700;
-  color: #fff;
+  color: var(--color-on-primary);
 }
 
 .tab-picker__row--on .tab-picker__check {

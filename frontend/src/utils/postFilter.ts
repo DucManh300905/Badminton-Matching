@@ -1,6 +1,6 @@
 import type { PostSummary } from '../types';
 import { fold } from './features';
-import { formatDateShort } from './format';
+import { formatDateShort, toDateInput } from './format';
 
 // ── Bộ lọc trang Tìm kèo (WBS 4.17) ──
 // Giá trị bộ lọc nằm trên URL (?date=&district=&myLevel=1&q=) để chia sẻ link / tải lại trang vẫn giữ.
@@ -56,4 +56,26 @@ export function matchesQuery(post: Pick<PostSummary, 'courtName' | 'address' | '
   if (words.length === 0) return true;
   const hay = fold(`${post.courtName} ${post.address ?? ''} ${post.district}`);
   return words.every((w) => hay.includes(w));
+}
+
+/** 7 ngày từ hôm nay ("YYYY-MM-DD", giờ của máy): dải chọn ngày nhanh ở đầu trang Tìm kèo */
+export function nextDays(today: string, count = 7): string[] {
+  const [y, m, d] = today.split('-').map(Number);
+  return Array.from({ length: count }, (_, i) => toDateInput(new Date(y, m - 1, d + i)));
+}
+
+/** Nhóm kèo theo ngày chơi (giữ thứ tự sẵn có: sớm nhất trước), nhãn Hôm nay / Ngày mai / "T5, 10/12" */
+export function groupByDay<T extends Pick<PostSummary, 'startsAt'>>(
+  posts: T[],
+  today: string,
+  tomorrow: string,
+): { day: string; label: string; posts: T[] }[] {
+  const groups: { day: string; label: string; posts: T[] }[] = [];
+  for (const p of posts) {
+    const day = toDateInput(new Date(p.startsAt));
+    const last = groups[groups.length - 1];
+    if (last && last.day === day) last.posts.push(p);
+    else groups.push({ day, label: dateLabel(day, today, tomorrow), posts: [p] });
+  }
+  return groups;
 }

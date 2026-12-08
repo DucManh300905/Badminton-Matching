@@ -46,17 +46,17 @@ Trang cần đăng nhập (Đăng kèo, Lịch sử, Kho cầu, Hóa đơn, Cài
 
 ### 3.1 Tìm kèo
 
-Danh sách kèo sắp diễn ra, ai cũng xem được. Ô **tìm tên sân / địa chỉ** (gõ không dấu vẫn ra) và nút **"Bộ lọc"**: bảng lọc ngày, khu vực, "hợp trình độ của tôi"; bấm "Áp dụng" mới lọc; bộ lọc đang bật hiện thành nhãn có dấu ×. User story: US-06, US-07, US-08.
+Danh sách kèo sắp diễn ra, ai cũng xem được, nhóm theo ngày (Hôm nay, Ngày mai…). **Dải 7 ngày** ở đầu để chọn nhanh một ngày. Mỗi thẻ kèo: cột giờ (giờ bắt đầu, thời lượng), tên sân, khu vực, chủ kèo, vạch số chỗ, trình độ, giá mỗi người; ảnh bìa chỉ hiện nhỏ khi chủ kèo có tải ảnh. Ô **tìm tên sân / địa chỉ** (gõ không dấu vẫn ra) và nút **"Bộ lọc"**: bảng lọc ngày, khu vực, "hợp trình độ của tôi"; bấm "Áp dụng" mới lọc; bộ lọc đang bật hiện thành nhãn có dấu ×. Bảng lọc trượt từ đáy trên điện thoại, là hộp thoại giữa màn hình trên máy tính. User story: US-06, US-07, US-08.
 
 <table>
 <tr><th>Điện thoại</th><th>Máy tính</th></tr>
 <tr><td><img src="ui/01-tim-keo-dt.webp" width="260" alt="Tìm kèo trên điện thoại"></td><td><img src="ui/01-tim-keo-mt.webp" width="560" alt="Tìm kèo trên máy tính"></td></tr>
-<tr><td><img src="ui/02-bo-loc-dt.webp" width="260" alt="Bảng Bộ lọc trượt từ đáy trên điện thoại"></td><td><img src="ui/02-bo-loc-mt.webp" width="560" alt="Bảng Bộ lọc xổ xuống trên máy tính"></td></tr>
+<tr><td><img src="ui/02-bo-loc-dt.webp" width="260" alt="Bảng Bộ lọc trượt từ đáy trên điện thoại"></td><td><img src="ui/02-bo-loc-mt.webp" width="560" alt="Bảng Bộ lọc dạng hộp thoại trên máy tính"></td></tr>
 </table>
 
 ### 3.2 Chi tiết kèo
 
-Thông tin kèo, số chỗ còn theo nam / nữ / chung, người tham gia, nút Tham gia / Rời kèo (chủ kèo: Hủy kèo), chia sẻ kèo, gửi tin thu tiền. Người trong kèo thấy thêm số liên hệ (gọi, Zalo), nhắn tin, chi phí, thanh toán. User story: US-09, US-14 – US-17, US-43.
+Đầu trang nền tối tóm tắt kèo: ngày, giờ chơi và thời lượng, địa chỉ, chi phí dự kiến, trình độ, tình trạng. Ô **Chỗ trống** theo Nam / Nữ / Chung (số còn, chấm cho từng chỗ), thông tin chủ kèo và ghi chú, người tham gia; nút Tham gia / Rời kèo (chủ kèo: Hủy kèo) ở thanh dính đáy trang; chia sẻ kèo, gửi tin thu tiền. Ảnh bìa chỉ hiện khi có ảnh (chủ kèo thấy dải thấp kèm nút thêm ảnh). Người trong kèo thấy thêm số liên hệ (gọi, Zalo), nhắn tin, chi phí, thanh toán. User story: US-09, US-14 – US-17, US-43.
 
 <table>
 <tr><th>Điện thoại (người tham gia)</th><th>Máy tính (người tham gia)</th></tr>
@@ -71,7 +71,7 @@ Thẻ "Thanh toán" của người tham gia: phần của mình theo từng kho�
 
 ### 3.4 Đăng kèo
 
-Sân, khu vực, địa chỉ, ngày giờ, khoảng trình độ, chi phí dự kiến, số chỗ cần thêm theo nam / nữ / chung, số liên hệ (điền sẵn từ hồ sơ), ảnh bìa, ghi chú. Lỗi hiện ngay dưới ô sai. User story: US-11, US-43.
+Ba nhóm đánh số: (1) sân, khu vực, địa chỉ, ngày, giờ bắt đầu / kết thúc; (2) số chỗ cần thêm theo Nam / Nữ / Chung với nút − / +, dải trình độ (bấm để nới / thu khoảng, kèm hai ô chọn), chi phí dự kiến; (3) không bắt buộc: số liên hệ (điền sẵn từ hồ sơ), ảnh bìa, ghi chú. Lỗi hiện ngay dưới ô sai. User story: US-11, US-43.
 
 <table>
 <tr><th>Điện thoại</th><th>Máy tính</th></tr>

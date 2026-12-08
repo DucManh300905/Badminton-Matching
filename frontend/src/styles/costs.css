@@ -201,7 +201,7 @@
   height: 20px;
   border: 2px solid var(--card);
   border-radius: 50%;
-  color: #fff;
+  color: var(--color-on-primary);
   background: var(--green-600);
 }
 
@@ -341,7 +341,7 @@
 }
 
 .sharer-chip--on.sharer-chip--all {
-  color: #fff;
+  color: var(--color-on-primary);
   background: var(--green-600);
   border-color: var(--green-600);
 }
@@ -366,7 +366,7 @@
   font: inherit;
   font-size: 13px;
   font-weight: 600;
-  color: #fff;
+  color: var(--color-on-danger);
   background: var(--danger);
   cursor: pointer;
 }
@@ -436,7 +436,7 @@
 .settle-preview {
   padding: 12px 14px;
   border-radius: 10px;
-  background: var(--green-50, #f0f8f3);
+  background: var(--color-primary-soft);
 }
 
 .settle-preview strong {

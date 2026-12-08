@@ -6,6 +6,8 @@ import {
   formatPrice,
   formatSlots,
   formatClock,
+  formatDayMonth,
+  formatDuration,
   formatTimeRange,
   initials,
 } from './format';
@@ -44,6 +46,21 @@ describe('format', () => {
   it('formatSlots bỏ qua loại chỗ bằng 0', () => {
     expect(formatSlots({ male: 2, female: 0, any: 1 })).toBe('2 nam · 1 bất kỳ');
     expect(formatSlots({ male: 0, female: 0, any: 0 })).toBe('');
+  });
+});
+
+describe('thẻ kèo (WBS 4.19)', () => {
+  const at = (h: number, m = 0) => new Date(2026, 11, 8, h, m).toISOString();
+  it.each([
+    [at(19), at(21), '2 giờ'],
+    [at(5, 30), at(7), '1,5 giờ'],
+    [at(18), at(18, 45), '45 phút'],
+  ])('formatDuration %s → %s = %p', (s, e, expected) => {
+    expect(formatDuration(s, e)).toBe(expected);
+  });
+
+  it('formatDayMonth: thứ + ngày/tháng', () => {
+    expect(formatDayMonth(at(19))).toBe('T3 08/12');
   });
 });
 

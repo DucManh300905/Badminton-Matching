@@ -65,7 +65,7 @@
 }
 
 .stock-level--warn .stock-level__fill {
-  background: #e0a526;
+  background: var(--color-warn);
 }
 
 .stock-level--low .stock-level__fill {
@@ -103,7 +103,7 @@
 
 .quick-qty__btn--on {
   border-color: var(--green-600);
-  color: #fff;
+  color: var(--color-on-primary);
   background: var(--green-600);
 }
 
@@ -212,7 +212,7 @@
 }
 
 .usage-chart__bar--current {
-  background: #11924c;
+  background: var(--color-primary);
 }
 
 .usage-chart__value {

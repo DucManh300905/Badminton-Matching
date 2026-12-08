@@ -9,8 +9,18 @@ import Icon from '../components/Icon';
 import { Alert, Spinner } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 import type { PostFilter, PostSummary } from '../types';
-import { toDateInput } from '../utils/format';
-import { EMPTY_FILTER, activeFilters, matchesQuery, readFilter, writeFilter, type FilterValues } from '../utils/postFilter';
+import { formatDayMonth, toDateInput } from '../utils/format';
+import {
+  EMPTY_FILTER,
+  activeFilters,
+  dateLabel,
+  groupByDay,
+  matchesQuery,
+  nextDays,
+  readFilter,
+  writeFilter,
+  type FilterValues,
+} from '../utils/postFilter';
 
 export default function HomePage() {
   const { user } = useAuth();
@@ -72,7 +82,10 @@ export default function HomePage() {
     );
   }
 
-  const isToday = date === today;
+  // Dải 7 ngày: bấm một ngày để lọc theo ngày đó, bấm lại (hoặc "Tất cả") để bỏ lọc ngày
+  const [days] = useState(() => nextDays(today));
+  const pickDay = (d: string) => applyFilter({ ...current, date: date === d ? '' : d });
+  const groups = shown ? groupByDay(shown, today, tomorrow) : [];
 
   return (
     <>
@@ -118,6 +131,33 @@ export default function HomePage() {
           )}
         </div>
 
+        <div data-testid="day-strip" className="day-strip" role="group" aria-label="Chọn ngày">
+          <button
+            type="button"
+            className="day-strip__day day-strip__day--all"
+            aria-pressed={!date}
+            onClick={() => applyFilter({ ...current, date: '' })}
+          >
+            Tất cả
+          </button>
+          {days.map((d) => {
+            const [weekday, dayMonth] = formatDayMonth(`${d}T12:00:00`).split(' ');
+            return (
+              <button
+                key={d}
+                type="button"
+                className="day-strip__day"
+                aria-pressed={date === d}
+                aria-label={dateLabel(d, today, tomorrow)}
+                onClick={() => pickDay(d)}
+              >
+                <span>{d === today ? 'Nay' : weekday}</span>
+                <strong>{dayMonth.slice(0, 2)}</strong>
+              </button>
+            );
+          })}
+        </div>
+
         {active.length > 0 && (
           <div data-testid="filter-tags" className="filter-tags" aria-label="Bộ lọc đang bật">
             {active.map((a) => (
@@ -143,7 +183,7 @@ export default function HomePage() {
 
       <section aria-label="Danh sách kèo">
         <div className="results-header">
-          <h2 className="section-title mt-0">{isToday ? 'Kèo hôm nay' : 'Kèo sắp diễn ra'}</h2>
+          <h2 className="section-title mt-0">{date ? `Kèo ${date === today || date === tomorrow ? dateLabel(date, today, tomorrow).toLowerCase() : `ngày ${dateLabel(date, today, tomorrow)}`}` : 'Kèo sắp diễn ra'}</h2>
           {shown && <span data-testid="results-count" className="results-header__count">{shown.length} kèo</span>}
         </div>
 
@@ -166,15 +206,23 @@ export default function HomePage() {
             )}
           </div>
         )}
-        {shown && shown.length > 0 && (
-          <ul className="post-grid">
-            {shown.map((p) => (
-              <li key={p.id}>
-                <PostCard post={p} />
-              </li>
-            ))}
-          </ul>
-        )}
+        {groups.map((g) => (
+          <section key={g.day} className="day-group" aria-label={g.label}>
+            {!date && (
+              <h3 className="day-group__title">
+                {g.label}
+                <span>{g.posts.length} kèo</span>
+              </h3>
+            )}
+            <ul className="post-grid">
+              {g.posts.map((p) => (
+                <li key={p.id}>
+                  <PostCard post={p} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
       </section>
     </>
   );

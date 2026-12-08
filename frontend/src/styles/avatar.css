@@ -7,7 +7,7 @@
   border-radius: 50%;
   font-size: 18px;
   font-weight: 700;
-  color: #fff;
+  color: var(--color-on-primary);
   background: var(--green-500);
 }
 
