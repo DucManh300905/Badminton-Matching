@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { toApiError } from '../api/client';
+import Icon from '../components/Icon';
 import { Alert, FieldError } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 import type { RegisterInput } from '../types';
@@ -47,6 +48,9 @@ export default function RegisterPage() {
     <>
       <div className="auth-layout">
         <section className="auth-intro">
+          <span className="auth-intro__mark" aria-hidden="true">
+            <Icon name="shuttle" size={22} />
+          </span>
           <h1 className="auth-intro__title">Tham gia cộng đồng chơi cầu lông</h1>
           <p className="auth-intro__text">Tạo tài khoản miễn phí, chỉ cần email, không cần số điện thoại.</p>
           <ul className="auth-intro__list">
@@ -156,7 +160,7 @@ export default function RegisterPage() {
             </div>
           </div>
           <p className="hint">Giới tính và trình độ dùng để ghép bạn vào đúng chỗ trống của kèo.</p>
-          <button type="submit" className="btn btn--primary btn--block" disabled={submitting}>
+          <button type="submit" className="btn btn--accent btn--block btn--lg" disabled={submitting}>
             {submitting ? 'Đang tạo tài khoản…' : 'Đăng ký'}
           </button>
           <p className="hint text-center">

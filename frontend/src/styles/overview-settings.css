@@ -163,20 +163,26 @@ a.mini-stat:hover {
 }
 
 .settings-link {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 12px;
   padding: 12px;
-  border-radius: var(--radius-sm);
-  color: var(--ink);
+  border-radius: var(--r-control);
+  color: var(--color-text);
 }
 
-.settings-link + .settings-link {
-  border-top: 1px solid var(--line);
+.settings-link + .settings-link::before {
+  position: absolute;
+  top: 0;
+  right: 12px;
+  left: 12px;
+  border-top: 1px solid var(--color-line);
+  content: '';
 }
 
 .settings-link:hover {
-  background: var(--green-50);
+  background: var(--color-primary-soft);
 }
 
 .settings-link__body {

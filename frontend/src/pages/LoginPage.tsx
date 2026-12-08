@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { toApiError } from '../api/client';
+import Icon from '../components/Icon';
 import { Alert } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 
@@ -32,6 +33,9 @@ export default function LoginPage() {
     <>
       <div className="auth-layout">
         <section className="auth-intro">
+          <span className="auth-intro__mark" aria-hidden="true">
+            <Icon name="shuttle" size={22} />
+          </span>
           <h1 className="auth-intro__title">Chào mừng bạn quay lại</h1>
           <p className="auth-intro__text">Đăng nhập để đăng kèo, tham gia kèo và theo dõi lịch chơi của bạn.</p>
           <ul className="auth-intro__list">
@@ -76,7 +80,7 @@ export default function LoginPage() {
               onChange={(e) => setPassword(e.target.value)}
             />
           </div>
-          <button type="submit" className="btn btn--primary btn--block" disabled={submitting}>
+          <button type="submit" className="btn btn--accent btn--block btn--lg" disabled={submitting}>
             {submitting ? 'Đang đăng nhập…' : 'Đăng nhập'}
           </button>
           <p className="hint text-center">

@@ -45,66 +45,116 @@
   max-width: 720px;
 }
 
-/* ================= Đăng nhập / đăng ký ================= */
+/* ================= Đăng nhập / đăng ký =================
+   Một cột ở mọi cỡ màn hình: khối giới thiệu nền tối ở trên, biểu mẫu ở dưới */
 .auth-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
-  align-items: center;
-  gap: 48px;
-  max-width: 980px;
-  margin: 24px auto 0;
+  gap: var(--space-3);
+  max-width: 440px;
+  margin: var(--space-4) auto 0;
+}
+
+.auth-intro {
+  padding: 20px;
+  border-radius: var(--r-card);
+  background: var(--color-strong);
+  color: var(--color-on-strong);
+}
+
+.auth-intro__mark {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 12px;
+  border-radius: var(--r-control);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
 }
 
 .auth-intro__title {
-  font-size: 30px;
-  font-weight: 700;
+  font-size: 24px;
+  font-weight: 800;
   line-height: 1.25;
-  color: var(--green-700);
+  letter-spacing: -0.01em;
 }
 
 .auth-intro__text {
-  margin-top: 12px;
-  font-size: 16px;
-  color: var(--muted);
+  margin-top: 6px;
+  font-size: var(--text-sm);
+  opacity: 0.8;
 }
 
 .auth-intro__list {
-  margin: 20px 0 0;
-  padding-left: 20px;
+  display: grid;
+  gap: 6px;
+  margin: 14px 0 0;
+  padding: 0;
+  font-size: var(--text-sm);
+  list-style: none;
 }
 
-.auth-intro__list li + li {
-  margin-top: 8px;
+.auth-intro__list li {
+  position: relative;
+  padding-left: 18px;
+}
+
+.auth-intro__list li::before {
+  position: absolute;
+  top: 0.5em;
+  left: 2px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  content: '';
 }
 
 .auth-card__title {
   margin-bottom: 4px;
   font-size: 22px;
-  font-weight: 700;
-}
-
-@media (max-width: 860px) {
-  .auth-layout {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
-    max-width: 480px;
-  }
-
-  .auth-intro {
-    display: none;
-  }
+  font-weight: 800;
+  color: var(--color-heading);
 }
 
 /* ================= Trang 404 ================= */
 .not-found {
-  padding: 48px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  max-width: 440px;
+  margin: var(--space-6) auto 0;
+  padding: 40px 20px;
   text-align: center;
 }
 
+.not-found__mark {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
 .not-found__code {
-  font-size: 64px;
+  font-size: 56px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--color-heading);
+}
+
+.not-found__title {
+  font-size: 18px;
   font-weight: 700;
-  color: var(--green-100);
+  color: var(--color-heading);
+}
+
+.not-found__cta {
+  margin-top: 14px;
 }
 
 /* ================= Tiện ích ================= */

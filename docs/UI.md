@@ -120,7 +120,7 @@ Thông tin kèo, từng khoản chi, mỗi người phải trả và trạng th�
 
 ### 3.9 Đăng nhập, Quên mật khẩu
 
-Đăng nhập bằng email và mật khẩu; quên mật khẩu nhận **mã 4 số** qua email (10 phút), nhập mã và mật khẩu mới ngay trên cùng trang. User story: US-42.
+Đăng nhập bằng email và mật khẩu; quên mật khẩu nhận **mã 4 số** qua email (10 phút), nhập mã và mật khẩu mới ngay trên cùng trang. Đăng nhập và Đăng ký một cột ở mọi cỡ màn hình: khối giới thiệu nền tối (lợi ích chính của ứng dụng) ở trên, biểu mẫu ở dưới, nút gửi màu chanh. Trang 404 có nút về trang chủ. User story: US-42.
 
 <table>
 <tr><th>Đăng nhập</th><th>Quên mật khẩu</th></tr>
