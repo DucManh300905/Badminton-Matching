@@ -87,6 +87,8 @@ export interface Participant extends PublicUser {
   paid?: boolean;
   /** Điểm danh sau giờ bắt đầu: true có mặt, false vắng, null chưa điểm danh */
   attended?: boolean | null;
+  /** Chỉ chủ kèo thấy: người bị ghi vắng đã phản hồi là ghi sai (US-28) */
+  disputed?: boolean;
   /** Số tiền người này phải trả; null = chủ kèo chưa nhập khoản chi nào */
   amountDue?: number | null;
   paymentStatus?: PaymentStatus;
@@ -207,6 +209,11 @@ export interface PostPayment {
   paid?: boolean;
   paidAmount?: number | null;
   attended?: boolean | null;
+  /** Phản hồi của mình khi bị ghi vắng (US-28) */
+  dispute?: { note: string; at: string } | null;
+  /** Lúc mình báo kèo không diễn ra (US-28) */
+  notHappenedAt?: string | null;
+  canReportNotHappened?: boolean;
   available?: boolean;
   content?: string;
   qr?: string | null;

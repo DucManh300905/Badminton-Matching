@@ -74,6 +74,18 @@ export const postsApi = {
     return res.data.data;
   },
 
+  /** Người bị ghi vắng phản hồi là ghi sai (US-28), mỗi kèo một lần */
+  async disputeAttendance(id: string, note: string) {
+    const res = await client.post<ApiResponse<PostDetail>>(`/posts/${id}/attendance/dispute`, { note });
+    return res.data.data;
+  },
+
+  /** Người tham gia báo kèo không diễn ra (US-28), từ giờ bắt đầu, mỗi kèo một lần */
+  async reportNotHappened(id: string, note: string) {
+    const res = await client.post<ApiResponse<PostDetail>>(`/posts/${id}/not-happened`, { note });
+    return res.data.data;
+  },
+
   /** Chỉ chủ kèo, kèo chưa hủy: ảnh bìa (server tự cắt 1200×630, đổi WebP) */
   async uploadCover(id: string, file: File) {
     const res = await client.put<ApiResponse<PostDetail>>(`/posts/${id}/cover`, ...imageForm(file));

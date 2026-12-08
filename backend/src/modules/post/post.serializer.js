@@ -148,6 +148,12 @@ const toPayment = (post, viewerId, isAuthor, money, now) => {
         };
     }
 
+    // Phản hồi điểm danh và báo "Kèo không diễn ra" của chính người xem (US-28)
+    const reports = post.$locals?.reports ?? [];
+    const mineOf = (type) => reports.find((r) => r.type === type && r.reporter === viewerId) ?? null;
+    const dispute = mineOf('attendance_dispute');
+    const notHappened = mineOf('not_happened');
+
     const me = post.participants.find((p) => userIdOf(p) === viewerId);
     const mine = money.byUser.get(viewerId);
     const toPay = hasCosts ? mine.toPay : 0;
@@ -163,6 +169,9 @@ const toPayment = (post, viewerId, isAuthor, money, now) => {
         paid: !!me.paidAt,
         paidAmount: me.paidAmount ?? null,
         attended: me.attended ?? null,
+        dispute: dispute && { note: dispute.note, at: dispute.at },
+        notHappenedAt: notHappened?.at ?? null,
+        canReportNotHappened: !notHappened && post.status !== 'closed' && now.getTime() >= post.startsAt.getTime(),
         available,
         content,
         qr: available ? buildVietQr({ bin: bank.bin, accountNumber: account.accountNumber, amount: toPay, content }) : null
@@ -182,6 +191,10 @@ const toPostDetail = (post, viewerId, now = new Date()) => {
     const isParticipant = !!viewerId && post.participants.some((p) => userIdOf(p) === viewerId);
     const insider = isAuthor || isParticipant;
     const money = insider ? moneyOf(post) : null;
+    // Chủ kèo chỉ thấy người bị ghi vắng đã phản hồi, không thấy nội dung và không thấy ai báo kèo không diễn ra
+    const disputed = new Set(
+        isAuthor ? (post.$locals?.reports ?? []).filter((r) => r.type === 'attendance_dispute').map((r) => r.reporter) : []
+    );
 
     const summary = toPostSummary(post);
     return {
@@ -198,6 +211,7 @@ const toPostDetail = (post, viewerId, now = new Date()) => {
             ...(insider && {
                 paid: !!p.paidAt,
                 attended: p.attended ?? null,
+                ...(isAuthor && { disputed: p.attended === false && disputed.has(userIdOf(p)) }),
                 amountDue: money.dues ? money.byUser.get(userIdOf(p)).due : null,
                 paymentStatus: money.dues ? money.byUser.get(userIdOf(p)).status : 'none'
             }),

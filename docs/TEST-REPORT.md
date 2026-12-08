@@ -88,7 +88,7 @@ Lần gần nhất: 29/11/2026 cho `v0.9.0`, 10 / 10 bước K1 – K10 đạt t
 | US-31 Rời kèo sát giờ | `post/late-leave.test.js` | 11 | — |
 | US-36 Chi tiêu theo tháng | `user/spending.test.js` | 11 | — |
 | US-22 Xuất số liệu | `post/events.test.js`, `research/compute.test.js`, `research/export.test.js` | — | Chạy trên máy chủ 29/11 |
-| US-28 Điểm danh (một phần) | `post/payment.test.js`, `post/events.test.js` | — | K5 |
+| US-28 Điểm danh, phản hồi, báo kèo không diễn ra | `post/payment.test.js`, `post/events.test.js`, `post/attendance-report.test.js`, `research/compute.test.js`, `AfterGameCard.test.tsx` | 12 | K5 |
 | US-32, US-33 Thu tiền QR, chi phí theo khoản | `post/payment.test.js`, `post/costs.rules.test.js`, `utils/vietqr.test.js`, `costs.test.ts`, `PaymentCard.test.tsx` | 03 | K5 |
 | US-34 Cài lên màn hình chính | — | — | K9 |
 | US-37 Kho cầu | `shuttle/shuttle.test.js` | 05 | K6 |

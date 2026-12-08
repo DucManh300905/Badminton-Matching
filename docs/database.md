@@ -148,11 +148,26 @@ Model: `backend/src/modules/post/postEvent.model.js`. Mỗi dòng là **một s�
 |---|---|---|
 | `post` | ObjectId → `posts` | |
 | `user` | ObjectId → `users` \| null | Người liên quan; `null` với `full`, `reopen` |
-| `type` | String | `created`, `join`, `leave`, `full`, `reopen`, `cancel`, `costs_saved`, `paid`, `unpaid`, `proof`, `attendance` |
+| `type` | String | `created`, `join`, `leave`, `full`, `reopen`, `cancel`, `costs_saved`, `paid`, `unpaid`, `proof`, `attendance`, `attendance_dispute`, `not_happened` (US-28) |
 | `at` | Date | Thời điểm |
 | `meta` | Object | Theo loại: `slots` (created), `slot` (join / leave; leave có thêm `late: true` khi rời trong vòng 2 giờ trước giờ chơi), `amount` (paid), `total` / `expenses` / `notAll` / `guests` (costs_saved), `attended` (attendance) |
 
 **Chỉ có mã và số**: không tên, email, số điện thoại, tên sân, nội dung tin nhắn. Dùng cho lệnh xuất số liệu ẩn danh (mã giả thay cho id). `npm run seed:demo` xóa luôn nhật ký của kèo mẫu cũ.
+
+### 3.8 `reports` — báo cáo về một kèo (US-28; dùng tiếp cho US-25, US-26)
+
+Model: `backend/src/modules/report/report.model.js`. Lưu cùng transaction với sự kiện tương ứng trong `postevents`.
+
+| Trường | Kiểu | Ghi chú |
+|---|---|---|
+| `post` | ObjectId → `posts` | |
+| `reporter` | ObjectId → `users` | Người gửi |
+| `type` | String | `attendance_dispute` (bị ghi vắng, phản hồi là ghi sai) · `not_happened` (báo kèo không diễn ra) |
+| `note` | String | Tối đa 300 ký tự; bắt buộc với `attendance_dispute` |
+| `status` | String | `open` (chờ quản trị viên) · `resolved` (đã xử lý, US-26) |
+| `createdAt`, `updatedAt` | Date | |
+
+Mỗi người chỉ một báo cáo mỗi loại cho một kèo (index unique). Chủ kèo chỉ thấy người nào đã phản hồi, không thấy nội dung và không thấy ai báo kèo không diễn ra. Nội dung ghi chú **không** đưa vào số liệu xuất.
 
 ## 4. Index
 
@@ -169,6 +184,7 @@ Model: `backend/src/modules/post/postEvent.model.js`. Mỗi dòng là **một s�
 | `chatreads` | `{ user: 1, key: 1 }` unique | Tin chưa đọc |
 | `postevents` | `{ post: 1, at: 1 }` · `{ at: 1 }` | Nhật ký của một kèo theo thời gian; lọc theo khoảng thời gian khi xuất số liệu |
 | `blocks` | `{ blocker: 1, blocked: 1 }` unique | Kiểm tra chặn |
+| `reports` | `{ post: 1, reporter: 1, type: 1 }` unique · `{ status: 1, createdAt: -1 }` | Mỗi người một báo cáo mỗi loại; danh sách chờ xử lý mới nhất trước (US-26) |
 
 Index được tạo bằng `mongoose.syncIndexes()` mỗi lần server khởi động (`config/database.js`).
 
