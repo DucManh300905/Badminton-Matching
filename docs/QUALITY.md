@@ -10,10 +10,10 @@
 
 | ID | Hạng mục | Ngưỡng đạt | Hiện trạng (13/11/2026) |
 |---|---|---|---|
-| Q1 | Đúng nghiệp vụ | 0 test lỗi trên CI ở mọi PR; mọi quy tắc BR có test; coverage dòng backend ≥ 80% | **Đạt**: 295 test backend + 81 test frontend; 19/19 BR; coverage dòng 97,5% (03/12/2026); smoke test 17/17 trên máy chủ chạy thật (23/11/2026) |
-| Q2 | Bảo mật | 0 bí mật trong repo; 0 lỗ hổng mức cao trong thư viện chạy thật; các ca tấn công ở mục Q2 đều bị chặn | **Đạt**, xem mục Q2 |
-| Q3 | Hiệu năng | `GET /api/posts` ≤ 300 ms (trung vị 20 lần) với ≥ 100 kèo; gói JS ≤ 150 KB (gzip) | **Một phần**: 7,7 ms với 5 kèo (chưa đo với 100 kèo); gói JS chính 102,4 KB gzip (03/12/2026, sau khi tách 6 trang ít dùng; trước đó 152,9 KB vượt ngưỡng, bug B-16) |
-| Q4 | Dễ dùng | Luồng chính chạy được trên màn hình máy tính 1366 px và điện thoại 390 px; 0 thông báo lỗi tiếng Anh ở luồng chính; usability test luồng chia tiền ≥ 8 người (WBS 5.5) | **Một phần**: 11 luồng E2E, 217 / 217 bước đạt ở 390 px và 1366 px (08/12/2026, [TEST-REPORT.md](TEST-REPORT.md)); usability test chưa làm |
+| Q1 | Đúng nghiệp vụ | 0 test lỗi trên CI ở mọi PR; mọi quy tắc BR có test; coverage dòng backend ≥ 80% | **Đạt**: 330 test backend + 106 test frontend; 21/21 BR; coverage dòng 97,9% (09/12/2026, `v1.3.0`); smoke test 17/17 trên máy chủ chạy thật (23/11/2026) |
+| Q2 | Bảo mật | 0 bí mật trong repo; 0 lỗ hổng mức cao trong thư viện chạy thật; các ca tấn công ở mục Q2 đều bị chặn | **Đạt**, xem mục Q2 (09/12/2026: nâng mongoose 9.12.1 → 9.13.3 vì lỗ hổng mức cao mới công bố GHSA-25v4-hrwm-qj9f, GHSA-xfcm-rmv3-crmq) |
+| Q3 | Hiệu năng | `GET /api/posts` ≤ 300 ms (trung vị 20 lần) với ≥ 100 kèo; gói JS ≤ 150 KB (gzip) | **Một phần**: 7,7 ms với 5 kèo (chưa đo với 100 kèo); gói JS chính 107,7 KB gzip (09/12/2026, `v1.3.0`; 03/12/2026 đã tách 6 trang ít dùng vì vượt ngưỡng 152,9 KB, bug B-16) |
+| Q4 | Dễ dùng | Luồng chính chạy được trên màn hình máy tính 1366 px và điện thoại 390 px; 0 thông báo lỗi tiếng Anh ở luồng chính; usability test luồng chia tiền ≥ 8 người (WBS 5.5) | **Một phần**: 14 luồng E2E, 244 / 244 bước đạt ở 390 px và 1366 px (09/12/2026, [TEST-REPORT.md](TEST-REPORT.md)); usability test chưa làm |
 | Q5 | Số liệu nghiên cứu (Charter 2.0) | Xuất được số liệu ẩn danh cho RQ1–RQ3 (khoản chi, người cùng chịu, thời điểm đã trả, kèo đủ người); không có tên, email, số tài khoản | **Đạt về công cụ** (29/11/2026): nhật ký sự kiện của mọi kèo (từ 28/11) và lệnh `npm run export:research` xuất 5 file CSV + `summary.txt` (H1–H3 so với ngưỡng), mã giả HMAC, loại tài khoản demo / thử; test quét file xuất không có tên, email, số điện thoại, tên sân, ghi chú, id thật. **Chưa có số liệu** vì chưa có người dùng thật. Q5 cũ (độ chính xác bộ trích xuất) đã bỏ 24/11/2026 |
 
 ---

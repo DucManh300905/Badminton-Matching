@@ -1,7 +1,7 @@
 # Báo cáo kiểm thử
 
 **Sinh viên thực hiện:** An Đức Mạnh – MSSV 23110310 · Đồ án cá nhân
-> Cập nhật: 08/12/2026, cho bản phát hành `v1.2.0`. Ngưỡng chất lượng: [QUALITY.md](QUALITY.md). Tự nghiệm thu theo user story: [RELEASE.md](RELEASE.md).
+> Cập nhật: 09/12/2026, cho bản phát hành `v1.3.0`. Ngưỡng chất lượng: [QUALITY.md](QUALITY.md). Tự nghiệm thu theo user story: [RELEASE.md](RELEASE.md).
 
 ## 1. Chiến lược kiểm thử
 
@@ -34,17 +34,17 @@ cd e2e && npm test -- 03 08                # chỉ một số luồng
 - Đường dẫn Chrome và địa chỉ đổi được bằng biến `CHROME_PATH`, `E2E_URL`, `E2E_API`.
 - Luồng E2E chọn phần tử theo `data-testid` (ví dụ `[data-testid=filter-panel]`), `id` của ô nhập, vai trò ARIA hoặc chữ trên nút; không dựa vào tên class CSS, để đổi giao diện (WBS 4.19) không làm hỏng test. Thêm phần tử mới cần kiểm thử thì gắn `data-testid` trong component.
 
-## 4. Kết quả (08/12/2026, bản `v1.2.0`)
+## 4. Kết quả (09/12/2026, bản `v1.3.0`)
 
 ### 4.1 Tổng hợp
 
 | Tầng | Kết quả |
 |---|---|
-| Backend | 33 / 33 bộ, **295 / 295 test đạt**; coverage dòng **97,5%** (ngưỡng ≥ 80%) |
-| Frontend | 13 / 13 file, **88 / 88 test đạt** |
-| E2E | 11 / 11 luồng, **217 / 217 bước đạt**, khoảng 5 phút |
+| Backend | 39 / 39 bộ, **330 / 330 test đạt**; coverage dòng **97,9%** (ngưỡng ≥ 80%) |
+| Frontend | 17 / 17 file, **106 / 106 test đạt** |
+| E2E | 14 / 14 luồng, **244 / 244 bước đạt**, khoảng 5 phút |
 | Thư viện | `npm audit --omit=dev`: 0 lỗ hổng (backend, frontend) |
-| Gói JS chính | **104,7 KB** gzip (ngưỡng ≤ 150 KB, QUALITY Q3) sau khi tách 6 trang ít dùng thành phần tải sau (bug B-16) |
+| Gói JS chính | **107,7 KB** gzip (ngưỡng ≤ 150 KB, QUALITY Q3) sau khi tách 6 trang ít dùng thành phần tải sau (bug B-16) |
 | Typecheck, lint, build | `tsc -b`, `oxlint --deny-warnings`, `vite build` không lỗi |
 
 ### 4.2 Các luồng E2E
@@ -62,7 +62,10 @@ cd e2e && npm test -- 03 08                # chỉ một số luồng
 | `09-so-lien-he` | Số liên hệ của kèo (điền sẵn / số khác / lưu vào hồ sơ), sửa ở chi tiết, mời thêm số khi tham gia, gọi nhanh ở Lịch sử, chat riêng, hóa đơn | 390 + 1366 px | 25 / 25 |
 | `10-tim-keo-bo-loc` | Ô tìm tên sân, bảng "Bộ lọc" (Áp dụng / đóng không áp dụng / Esc), nhãn bộ lọc có dấu ×, chọn ngày, khách không có mục trình độ, chế độ tối | 390 + 1366 px | 28 / 28 |
 | `11-gioi-han-chi-tieu-roi-sat-gio` | Thẻ chi tiêu 6 tháng (đúng 90.000đ của kèo mẫu), đăng kèo thứ 4 bị chặn với lời báo tiếng Việt, kèo trùng (`DUPLICATE_POST`), rời kèo sát giờ: tin tự động trong nhóm và dòng "Đã rời sát giờ" cho chủ kèo; Lịch sử chia "Sắp diễn ra" / "Đã diễn ra" | 390 + 1366 px | 12 / 12 |
-| **Tổng** | | | **217 / 217** |
+| `12-phan-hoi-diem-danh` | Chủ kèo ghi vắng; người bị ghi vắng phản hồi (trống lý do thì báo lỗi), báo "Kèo không diễn ra"; chủ kèo chỉ thấy nhãn "Có phản hồi", không thấy nội dung và người báo; người tham gia khác không thấy gì (US-28) | 390 + 1366 px | 10 / 10 |
+| `13-bao-cao-keo` | Chưa chọn lý do thì báo lỗi; chọn lý do, ghi chú, gửi; đủ 3 người báo thì kèo tạm ẩn, nút tham gia bị khóa; chủ kèo thấy kèo tạm ẩn nhưng không thấy ai báo, không có nút báo kèo của mình (US-25, BR-20) | 390 + 1366 px | 9 / 9 |
+| `14-danh-gia-trinh-do` | Sau giờ kết thúc, người cùng kèo chấm trình độ nhau (đúng / cao hơn / thấp hơn); chưa chọn thì chưa lưu được; mở lại vẫn giữ và sửa được; người được chấm không thấy ai chấm gì; chủ kèo cũng chấm được (US-21) | 390 + 1366 px | 8 / 8 |
+| **Tổng** | | | **244 / 244** |
 
 Mỗi luồng còn kiểm tra: không có lỗi JavaScript / console, không tràn ngang ở 390 px (các luồng giao diện mới).
 
