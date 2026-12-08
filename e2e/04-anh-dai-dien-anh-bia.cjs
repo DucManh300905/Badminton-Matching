@@ -47,10 +47,10 @@ const ok = (c, m) => console.log(`${c ? '[ĐẠT]' : '[LỖI]'} ${m}`);
   const avatarInput = await page.$('input[aria-label="Chọn ảnh đại diện"]');
   await avatarInput.uploadFile(path.join(FIX, 'avatar.jpg'));
   await waitText('Đã đổi ảnh đại diện.');
-  const navAvatar = await imgLoaded('.user-menu__button img.avatar');
+  const navAvatar = await imgLoaded('[data-testid=user-menu-button] img.avatar');
   ok(navAvatar && navAvatar.startsWith('/uploads/avatars/'), `Ảnh đại diện ở thanh trên tải được: ${navAvatar}`);
   ok(!!(await imgLoaded('.account-nav__profile img.avatar')), 'Ảnh đại diện ở menu tài khoản');
-  ok(!!(await imgLoaded('.avatar-uploader img.avatar--lg')), 'Ảnh đại diện lớn ở thẻ hồ sơ');
+  ok(!!(await imgLoaded('[data-testid=avatar-uploader] img.avatar--lg')), 'Ảnh đại diện lớn ở thẻ hồ sơ');
   await shot('profile-after');
 
   // Ảnh sai định dạng bị chặn ngay trên trình duyệt
@@ -79,7 +79,7 @@ const ok = (c, m) => console.log(`${c ? '[ĐẠT]' : '[LỖI]'} ${m}`);
 
   // 3. Trang chủ: thẻ kèo có ảnh bìa và thẻ dải màu mặc định
   await page.goto(URL + `/?date=${ymd}`, { waitUntil: 'networkidle0' });
-  const cards = await page.$$eval('.post-card', (cs) =>
+  const cards = await page.$$eval('[data-testid=post-card]', (cs) =>
     cs.map((c) => ({ img: !!c.querySelector('.cover img'), empty: !!c.querySelector('.cover--empty'), icons: c.querySelectorAll('svg.icon').length })),
   );
   ok(cards.some((c) => c.img), 'Có thẻ kèo hiện ảnh bìa');
@@ -116,7 +116,7 @@ const ok = (c, m) => console.log(`${c ? '[ĐẠT]' : '[LỖI]'} ${m}`);
   const [rm] = await page.$$('xpath/.//button[contains(., "Xóa")]');
   await rm.click();
   await waitText('Đã xóa ảnh đại diện.');
-  ok(!(await page.$('.user-menu__button img.avatar')), 'Xóa ảnh đại diện → về chữ cái đầu');
+  ok(!(await page.$('[data-testid=user-menu-button] img.avatar')), 'Xóa ảnh đại diện → về chữ cái đầu');
 
   ok(errors.length === 0, `Không lỗi JS / console${errors.length ? ': ' + errors.join(' | ') : ''}`);
   await browser.close();

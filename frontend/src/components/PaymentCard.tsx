@@ -146,14 +146,14 @@ export default function PaymentCard({
           </p>
         ) : (
           <>
-            <div className="pay-card__qr">
+            <div data-testid="pay-qr" className="pay-card__qr">
               {qrUrl ? (
                 <img src={qrUrl} alt={`Mã QR chuyển ${formatMoney(toPay)} cho ${payment.accountName}`} />
               ) : (
                 <div className="pay-card__qr-loading">Đang tạo mã QR…</div>
               )}
             </div>
-            <p className="pay-card__amount">{formatMoney(toPay)}</p>
+            <p data-testid="pay-amount" className="pay-card__amount">{formatMoney(toPay)}</p>
             <p className="hint text-center">Quét bằng ứng dụng ngân hàng, mọi thông tin đã được điền sẵn.</p>
 
             <dl className="pay-list">

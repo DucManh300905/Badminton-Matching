@@ -130,19 +130,19 @@ export default function InvoicePage() {
     <>
       <PageHeader title="Hóa đơn kèo" subtitle={post.courtName} breadcrumbs={crumbs} />
 
-      <div className="invoice-toolbar">
+      <div data-testid="invoice-toolbar" className="invoice-toolbar">
         {pdf.ready ? (
-          <button type="button" className="btn btn--primary" onClick={sendReady}>
+          <button type="button" data-testid="invoice-pdf" className="btn btn--primary" onClick={sendReady}>
             <Icon name="share" size={18} />
             Lưu / chia sẻ PDF
           </button>
         ) : (
-          <button type="button" className="btn btn--primary" onClick={exportPdf} disabled={pdf.busy}>
+          <button type="button" data-testid="invoice-pdf" className="btn btn--primary" onClick={exportPdf} disabled={pdf.busy}>
             <Icon name="receipt" size={18} />
             {pdf.busy ? 'Đang tạo PDF…' : 'Tải PDF'}
           </button>
         )}
-        <button type="button" className="btn btn--outline invoice-toolbar__print" onClick={() => window.print()}>
+        <button type="button" data-testid="invoice-print" className="btn btn--outline invoice-toolbar__print" onClick={() => window.print()}>
           In
         </button>
         <Link to={`/keo/${post.id}`} className="btn btn--outline">
@@ -156,7 +156,7 @@ export default function InvoicePage() {
         )}
       </div>
 
-      <article className="invoice" aria-label="Hóa đơn" ref={sheet}>
+      <article data-testid="invoice" className="invoice" aria-label="Hóa đơn" ref={sheet}>
         <header className="invoice__head">
           <div>
             <p className="invoice__brand">Badminton Matching</p>
@@ -175,7 +175,7 @@ export default function InvoicePage() {
         </header>
 
         <section className="invoice__section">
-          <dl className="invoice__info">
+          <dl data-testid="invoice-info" className="invoice__info">
             <div>
               <dt>Sân</dt>
               <dd>{post.courtName}</dd>
@@ -292,7 +292,7 @@ export default function InvoicePage() {
             <h2 className="invoice__h2">Chuyển khoản cho chủ kèo</h2>
             <div className="invoice__pay">
               {qrUrl && (
-                <figure className="invoice__qr">
+                <figure data-testid="invoice-qr" className="invoice__qr">
                   <img src={qrUrl} alt="Mã QR chuyển khoản cho chủ kèo" />
                   <figcaption>
                     {pay.qr && (pay.toPay ?? 0) > 0
@@ -301,7 +301,7 @@ export default function InvoicePage() {
                   </figcaption>
                 </figure>
               )}
-              <dl className="invoice__info">
+              <dl data-testid="invoice-info" className="invoice__info">
                 <div>
                   <dt>Ngân hàng</dt>
                   <dd>{pay.bank.shortName}</dd>

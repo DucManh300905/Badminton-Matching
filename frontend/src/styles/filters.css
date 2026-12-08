@@ -1,0 +1,31 @@
+.filters .field + .field {
+  margin-top: 14px;
+}
+
+.filters .checkbox {
+  margin-top: 16px;
+}
+
+.filters__footer {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.stats + .results-header {
+  margin-top: 32px;
+}
+
+.results-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.results-header__count {
+  font-size: 15px;
+  color: var(--muted);
+}

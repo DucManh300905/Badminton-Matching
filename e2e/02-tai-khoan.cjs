@@ -52,16 +52,16 @@ const EMAIL = `e2e${Date.now()}@smoke.local`;
   ok(true, 'Đăng ký thành công → về trang chủ');
 
   // Menu tài khoản góc phải: chữ cái đầu, email, chỉ Cài đặt + Đăng xuất
-  const menu = await visible('.user-menu__button');
+  const menu = await visible('[data-testid=user-menu-button]');
   const initial = await menu.evaluate((e) => e.innerText.trim());
   ok(initial.startsWith('M'), `Nút tài khoản hiện chữ cái đầu của tên ("${initial}")`);
   await menu.click();
-  const items = await page.$$eval('.user-menu__item', (els) => els.filter((e) => e.getBoundingClientRect().width > 0).map((e) => e.innerText.trim()));
+  const items = await page.$$eval('[data-testid=user-menu-panel] [role=menuitem]', (els) => els.filter((e) => e.getBoundingClientRect().width > 0).map((e) => e.innerText.trim()));
   ok((await text()).includes(EMAIL) && items.join('|') === 'Cài đặt|Đăng xuất', `Menu tài khoản: email + ${items.join(', ')}`);
   await menu.click();
 
   // Thanh dưới mặc định (điện thoại)
-  const tabs = await page.$$eval('.tabbar .tab__label', (x) => x.map((e) => e.textContent.trim()));
+  const tabs = await page.$$eval('[data-testid=tabbar] [data-testid=tab-label]', (x) => x.map((e) => e.textContent.trim()));
   ok(tabs.join('|') === 'Tìm kèo|Lịch sử|Đăng kèo|Kho cầu|Tổng quan', `Thanh dưới: ${tabs.join(', ')}`);
 
   // Hồ sơ: số điện thoại đã lưu (chuẩn hóa), đổi trình độ
@@ -94,10 +94,10 @@ const EMAIL = `e2e${Date.now()}@smoke.local`;
 
   // Đăng xuất qua menu ở trang chủ, đăng nhập lại bằng mật khẩu mới
   await page.goto(URL + '/', { waitUntil: 'networkidle0' });
-  await (await visible('.user-menu__button')).click();
-  await (await visible('.user-menu__item--danger')).click();
+  await (await visible('[data-testid=user-menu-button]')).click();
+  await (await visible('[data-testid=user-menu-logout]')).click();
   await page.waitForFunction(() => location.pathname === '/', { timeout: 8000 });
-  await page.waitForFunction(() => !document.querySelector('.user-menu__button'), { timeout: 8000 });
+  await page.waitForFunction(() => !document.querySelector('[data-testid=user-menu-button]'), { timeout: 8000 });
   ok(true, 'Đăng xuất từ menu tài khoản → về trang chủ, không còn nút tài khoản');
   await page.goto(URL + '/dang-nhap', { waitUntil: 'networkidle0' });
   await page.type('#email', EMAIL);

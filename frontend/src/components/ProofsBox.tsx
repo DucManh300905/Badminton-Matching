@@ -61,7 +61,7 @@ export default function ProofsBox({
   }
 
   return (
-    <div className="proofs-box">
+    <div data-testid="proofs-box" className="proofs-box">
       <p className="proofs-box__title">
         <Icon name="image" size={16} />
         Ảnh chuyển khoản
@@ -74,7 +74,7 @@ export default function ProofsBox({
             <li key={p.file} className="bill-grid__item">
               <button
                 type="button"
-                className="bill-grid__thumb"
+                data-testid="bill-thumb" className="bill-grid__thumb"
                 onClick={() => setOpen(i)}
                 aria-label={`Xem ảnh chuyển khoản ${i + 1}`}
               >

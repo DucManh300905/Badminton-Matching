@@ -1,0 +1,76 @@
+.spending {
+  margin-bottom: 16px;
+}
+
+.spending__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.spending__title {
+  margin: 0;
+  font-size: 16px;
+}
+
+.spending__now {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.spending__now strong {
+  font-size: 18px;
+  color: var(--green-700);
+}
+
+.spending__bars {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  align-items: end;
+  gap: 8px;
+  height: 130px;
+  margin: 14px 0 10px;
+  padding: 0;
+  list-style: none;
+}
+
+.spending__bar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+  min-width: 0;
+}
+
+.spending__col {
+  width: 70%;
+  max-width: 44px;
+  border-radius: 6px 6px 2px 2px;
+  background: var(--green-100);
+}
+
+.spending__bar--now .spending__col {
+  background: var(--green-600);
+}
+
+.spending__value {
+  margin-bottom: 4px;
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.spending__month {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.spending__bar--now .spending__month {
+  font-weight: 700;
+  color: var(--ink);
+}

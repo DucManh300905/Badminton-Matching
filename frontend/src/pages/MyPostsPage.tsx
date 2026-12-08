@@ -53,7 +53,7 @@ export default function MyPostsPage() {
 
       <SpendingCard />
 
-      <div className="tabs" role="tablist" aria-label="Loại kèo">
+      <div data-testid="history-tabs" className="tabs" role="tablist" aria-label="Loại kèo">
         {TABS.map((t) => (
           <button
             key={t.key}

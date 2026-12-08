@@ -170,7 +170,7 @@ const tokenOf = async (n) => (await call('POST', '/auth/login', { email: `${n}@e
     await call('PUT', `/posts/${postId}/costs`, { guests: [], expenses: [{ kind: 'court', amount: 200000, everyone: true }] }, await tokenOf('minh'));
     await thu.goto(`${URL}/keo/${postId}/hoa-don`, { waitUntil: 'networkidle0' });
     await waitText(thu, 'Hóa đơn kèo cầu lông');
-    ok((await thu.$eval('.invoice__info', (e) => e.innerText)).includes('0901 234 567'), 'Hóa đơn: có số liên hệ của chủ kèo');
+    ok((await thu.$eval('[data-testid=invoice-info]', (e) => e.innerText)).includes('0901 234 567'), 'Hóa đơn: có số liên hệ của chủ kèo');
     await shot(thu, '7-hoa-don');
 
     // 7. Tổng quan: gõ "so dien thoai" ra Hồ sơ cá nhân; chế độ tối

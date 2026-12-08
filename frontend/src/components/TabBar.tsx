@@ -46,7 +46,7 @@ export default function TabBar() {
   if (pathname.startsWith('/lich-su/tin-nhan/')) return null;
 
   return (
-    <nav className="tabbar" aria-label="Điều hướng chính">
+    <nav data-testid="tabbar" className="tabbar" aria-label="Điều hướng chính">
       {tabs.map((tab) => {
         const isActive = tab.key === active;
         const className = `tab${tab.key === 'new' ? ' tab--center' : ''}${isActive ? ' tab--active' : ''}`;
@@ -62,7 +62,7 @@ export default function TabBar() {
                 {tab.key === 'mine' && <CountBadge count={unread} className="count-dot--tab" />}
               </span>
             )}
-            <span className="tab__label">{tab.label}</span>
+            <span data-testid="tab-label" className="tab__label">{tab.label}</span>
           </Link>
         );
       })}

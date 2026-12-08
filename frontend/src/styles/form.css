@@ -1,0 +1,130 @@
+.field + .field {
+  margin-top: 16px;
+}
+
+.label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.label__note {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.input {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--card);
+  outline: none;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.input:focus {
+  border-color: var(--green-500);
+  box-shadow: 0 0 0 3px rgba(28, 170, 91, 0.16);
+}
+
+.input:disabled {
+  color: var(--muted);
+  background: var(--input-disabled);
+}
+
+textarea.input {
+  resize: vertical;
+}
+
+/* Ô được bộ trích xuất điền sẵn → nền vàng nhạt để người dùng kiểm tra lại */
+.field-error {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--danger);
+}
+
+.hint {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.form-section + .form-section {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.form-section__title {
+  margin-bottom: 14px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.grid-2,
+.grid-3 {
+  display: grid;
+  gap: 16px;
+}
+
+.grid-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.grid-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.grid-2 .field + .field,
+.grid-3 .field + .field {
+  margin-top: 0;
+}
+
+.grid-2 + .grid-2,
+.grid-2 + .grid-3,
+.grid-3 + .grid-2,
+.grid-3 + .grid-3,
+.grid-2 + .field,
+.grid-3 + .field,
+.field + .grid-2,
+.field + .grid-3 {
+  margin-top: 16px;
+}
+
+@media (max-width: 600px) {
+  .grid-2,
+  .grid-3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* 3 ô số chỗ (Nam / Nữ / Nam hoặc nữ) vẫn giữ 3 cột */
+  .grid-3.grid-3--even {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.checkbox input {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  accent-color: var(--green-600);
+}
+
+.form-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+}

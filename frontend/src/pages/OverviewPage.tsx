@@ -16,12 +16,12 @@ function FeatureTile({ f, today, guest, badge }: { f: Feature; today: string; gu
   const locked = guest && f.needsAuth;
   return (
     <li>
-      <Link to={locked ? '/dang-nhap' : target} state={locked ? { from: target } : undefined} className="feature-tile">
+      <Link to={locked ? '/dang-nhap' : target} state={locked ? { from: target } : undefined} data-testid="feature-tile" className="feature-tile">
         <span className="feature-tile__icon">
           <Icon name={f.icon} size={24} />
         </span>
         <span className="feature-tile__body">
-          <span className="feature-tile__label">{f.label}</span>
+          <span data-testid="feature-tile-label" className="feature-tile__label">{f.label}</span>
           <span className="feature-tile__desc">{locked ? 'Cần đăng nhập' : f.description}</span>
         </span>
         {!!badge && <span className="count-badge">{badge > 99 ? '99+' : badge} tin chưa xem</span>}
@@ -61,7 +61,7 @@ export default function OverviewPage() {
       />
 
       {user && (
-        <div className="mini-stats" aria-label="Hoạt động của bạn">
+        <div data-testid="mini-stats" className="mini-stats" aria-label="Hoạt động của bạn">
           <Link to="/lich-su?tab=authored" className="mini-stat">
             <strong>{count(mine?.authored.length)}</strong>
             <span>Đã đăng</span>
@@ -81,7 +81,7 @@ export default function OverviewPage() {
         </div>
       )}
 
-      <div className="feature-search">
+      <div data-testid="feature-search" className="feature-search">
         <Icon name="search" size={20} />
         <input
           type="search"

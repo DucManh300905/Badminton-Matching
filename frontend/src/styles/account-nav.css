@@ -1,0 +1,104 @@
+.account-layout {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+
+.account-nav {
+  padding: 8px;
+}
+
+.account-nav__profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 10px 16px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+}
+
+.account-nav__name {
+  font-weight: 700;
+}
+
+.account-nav__email {
+  font-size: 13px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 1023.98px) {
+  .account-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Dòng menu (có icon nét mảnh) */
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  font-size: 15px;
+  text-align: left;
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+
+.menu-item:hover {
+  background: var(--green-50);
+}
+
+.menu-item--active {
+  font-weight: 600;
+  color: var(--green-700);
+  background: var(--green-50);
+}
+
+.menu-item__icon {
+  flex-shrink: 0;
+  color: var(--green-700);
+}
+
+.menu-item--danger,
+.menu-item--danger .menu-item__icon {
+  color: var(--danger);
+}
+
+.menu-item--danger:hover {
+  background: var(--danger-soft);
+}
+
+.menu-divider {
+  height: 1px;
+  margin: 6px 0;
+  background: var(--line);
+}
+
+/* Ảnh đại diện = chữ cái đầu của tên */
+.avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  font-size: 18px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--green-500);
+}
+
+.avatar--sm {
+  width: 32px;
+  height: 32px;
+  font-size: 14px;
+}

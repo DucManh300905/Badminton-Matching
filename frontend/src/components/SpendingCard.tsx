@@ -31,7 +31,7 @@ export default function SpendingCard() {
   const estimated = data.months.reduce((s, m) => s + m.estimated, 0);
 
   return (
-    <section className="card spending" aria-label="Chi tiêu theo tháng">
+    <section data-testid="spending" className="card spending" aria-label="Chi tiêu theo tháng">
       <div className="spending__head">
         <h2 className="spending__title icon-text">
           <Icon name="wallet" size={18} />
@@ -43,7 +43,7 @@ export default function SpendingCard() {
       </div>
       <ol className="spending__bars">
         {data.months.map((m) => (
-          <li key={m.month} className={m === current ? 'spending__bar spending__bar--now' : 'spending__bar'}>
+          <li key={m.month} data-testid="spending-bar" className={m === current ? 'spending__bar spending__bar--now' : 'spending__bar'}>
             <span className="spending__value">{m.total > 0 ? `${Math.round(m.total / 1000)}k` : ''}</span>
             <span className="spending__col" style={{ height: `${Math.max(m.total > 0 ? 6 : 2, (m.total / max) * 100)}%` }} />
             <span className="spending__month">{monthLabel(m.month, thisYear)}</span>

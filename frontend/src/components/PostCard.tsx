@@ -28,7 +28,7 @@ export default function PostCard({ post, now }: Props) {
   return (
     <Link
       to={`/keo/${post.id}`}
-      className={`post-card${badge.tone === 'open' ? '' : ' post-card--dim'}`}
+      data-testid="post-card" className={`post-card${badge.tone === 'open' ? '' : ' post-card--dim'}`}
       aria-label={`Kèo ${post.courtName}`}
     >
       <Cover url={post.coverUrl} className="cover--card" />
@@ -37,8 +37,8 @@ export default function PostCard({ post, now }: Props) {
           <p className="post-card__time">
             <IconText icon="clock">{formatTimeRange(post.startsAt, post.endsAt)}</IconText>
           </p>
-          <h3 className="post-card__title">{post.courtName}</h3>
-          <p className="post-card__area">
+          <h3 data-testid="post-card-title" className="post-card__title">{post.courtName}</h3>
+          <p data-testid="post-card-area" className="post-card__area">
             <IconText icon="mapPin">{post.district}</IconText>
           </p>
         </div>

@@ -32,6 +32,7 @@ cd e2e && npm test -- 03 08                # chỉ một số luồng
 - `e2e/run.cjs` tự bật backend và frontend, chạy tuần tự `01-…cjs` → `10-…cjs`, in bảng tổng kết và ghi `e2e/output/ket-qua.json`. Ảnh chụp màn hình, file PDF tải về, log backend nằm ở `e2e/output/` (không đưa lên Git).
 - Cần tắt `npm run dev` ở backend / frontend trước khi chạy (bộ chạy dùng cổng 8080 và 5173).
 - Đường dẫn Chrome và địa chỉ đổi được bằng biến `CHROME_PATH`, `E2E_URL`, `E2E_API`.
+- Luồng E2E chọn phần tử theo `data-testid` (ví dụ `[data-testid=filter-panel]`), `id` của ô nhập, vai trò ARIA hoặc chữ trên nút; không dựa vào tên class CSS, để đổi giao diện (WBS 4.19) không làm hỏng test. Thêm phần tử mới cần kiểm thử thì gắn `data-testid` trong component.
 
 ## 4. Kết quả (03/12/2026, bản `v1.1.0`)
 

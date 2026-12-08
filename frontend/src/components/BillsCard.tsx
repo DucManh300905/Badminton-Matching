@@ -88,7 +88,7 @@ export default function BillsCard({
             <li key={b.file} className="bill-grid__item">
               <button
                 type="button"
-                className="bill-grid__thumb"
+                data-testid="bill-thumb" className="bill-grid__thumb"
                 onClick={() => setOpen(i)}
                 aria-label={`Xem ảnh bill ${i + 1}`}
               >

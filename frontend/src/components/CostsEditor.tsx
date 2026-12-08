@@ -86,10 +86,10 @@ function SwipeRow({ onDelete, label, children }: { onDelete: () => void; label: 
   }
 
   return (
-    <div className={`swipe-row${open ? ' swipe-row--open' : ''}`}>
+    <div data-testid="swipe-row" data-open={open || undefined} className={`swipe-row${open ? ' swipe-row--open' : ''}`}>
       <button
         type="button"
-        className="swipe-row__delete"
+        data-testid="swipe-delete" className="swipe-row__delete"
         tabIndex={open ? 0 : -1}
         aria-hidden={!open}
         onClick={onDelete}
@@ -98,7 +98,7 @@ function SwipeRow({ onDelete, label, children }: { onDelete: () => void; label: 
         Xóa
       </button>
       <div
-        className="swipe-row__content"
+        data-testid="swipe-content" className="swipe-row__content"
         style={{ transform: offset ? `translateX(${offset}px)` : undefined }}
         onTouchStart={onTouchStart}
         onTouchMove={onTouchMove}
@@ -306,7 +306,7 @@ export default function CostsEditor({
           {members.map((m) => {
             const on = !unticked.has(m.ref);
             return (
-              <div key={m.ref} className={`person-tile${on ? ' person-tile--on' : ''}`}>
+              <div key={m.ref} data-testid="person-tile" className={`person-tile${on ? ' person-tile--on' : ''}`}>
                 <button
                   type="button"
                   className="person-tile__main"
@@ -340,7 +340,7 @@ export default function CostsEditor({
           })}
           <button
             type="button"
-            className="person-tile person-tile--add"
+            data-testid="person-tile-add" className="person-tile person-tile--add"
             aria-expanded={adding}
             onClick={() => setAdding((v) => !v)}
           >
@@ -352,7 +352,7 @@ export default function CostsEditor({
           </button>
         </div>
         {adding && (
-          <div className="inline-add">
+          <div data-testid="inline-add" className="inline-add">
             <input
               className="input"
               placeholder="Tên bạn không dùng app, ví dụ: Tuấn"
@@ -426,7 +426,7 @@ export default function CostsEditor({
                   label={`Khoản ${i + 1}: ${kindLabel}`}
                   onDelete={() => setRows((rs) => rs.filter((x) => x.id !== r.id))}
                 >
-                  <div className="expense-edit" data-kind={r.kind}>
+                  <div data-testid="expense-edit" className="expense-edit" data-kind={r.kind}>
                     <div className="expense-edit__top">
                       <span className="icon-chip">
                         <Icon name={EXPENSE_ICONS[r.kind]} size={18} />
@@ -547,7 +547,7 @@ export default function CostsEditor({
                     <div className="sharer-chips" role="group" aria-label="Ai cùng chịu">
                       <button
                         type="button"
-                        className={`sharer-chip sharer-chip--all${r.everyone ? ' sharer-chip--on' : ''}`}
+                        data-testid="sharer-chip-all" className={`sharer-chip sharer-chip--all${r.everyone ? ' sharer-chip--on' : ''}`}
                         aria-pressed={r.everyone}
                         title="Gồm cả người vào sau"
                         onClick={() =>
@@ -566,7 +566,7 @@ export default function CostsEditor({
                           <button
                             key={m.ref}
                             type="button"
-                            className={`sharer-chip${on ? ' sharer-chip--on' : ''}`}
+                            data-testid="sharer-chip" className={`sharer-chip${on ? ' sharer-chip--on' : ''}`}
                             aria-pressed={on}
                             onClick={() => toggleSharer(r, m.ref)}
                           >
@@ -593,7 +593,7 @@ export default function CostsEditor({
         <p>
           Tổng <strong>{formatMoney(total)}</strong>. Mỗi người phải trả:
         </p>
-        <ul className="due-preview">
+        <ul data-testid="due-preview" className="due-preview">
           {members.map((m) => (
             <li key={m.ref}>
               <span>{m.name}</span>

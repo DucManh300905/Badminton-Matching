@@ -46,7 +46,7 @@ export default function UserMenu({ compact = false }: { compact?: boolean }) {
     <div className={`user-menu${compact ? ' user-menu--compact' : ''}`} ref={ref}>
       <button
         type="button"
-        className="user-menu__button"
+        data-testid="user-menu-button" className="user-menu__button"
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={`Tài khoản: ${user.displayName}`}
@@ -56,7 +56,7 @@ export default function UserMenu({ compact = false }: { compact?: boolean }) {
         {!compact && <span>{user.displayName}</span>}
       </button>
       {open && (
-        <div className="user-menu__panel" role="menu">
+        <div data-testid="user-menu-panel" className="user-menu__panel" role="menu">
           <div className="user-menu__header">
             <Avatar name={user.displayName} url={user.avatarUrl} />
             <div>
@@ -64,13 +64,13 @@ export default function UserMenu({ compact = false }: { compact?: boolean }) {
               <p className="user-menu__email">{user.email}</p>
             </div>
           </div>
-          <Link to="/tai-khoan/cai-dat" className="user-menu__item" role="menuitem" onClick={() => setOpen(false)}>
+          <Link to="/tai-khoan/cai-dat" data-testid="user-menu-settings" className="user-menu__item" role="menuitem" onClick={() => setOpen(false)}>
             <Icon name="settings" size={18} />
             Cài đặt
           </Link>
           <button
             type="button"
-            className="user-menu__item user-menu__item--danger"
+            data-testid="user-menu-logout" className="user-menu__item user-menu__item--danger"
             role="menuitem"
             onClick={() => {
               setOpen(false);

@@ -35,9 +35,9 @@ const ok = (c, m) => console.log(`${c ? '[ĐẠT]' : '[LỖI]'} ${m}`);
   ok(n >= 5, `Trang chủ hiện danh sách kèo (${n} kèo)`);
 
   // Lọc khu vực qua bảng "Bộ lọc" (WBS 4.17)
-  await page.click('.filter-bar__toggle');
-  await page.waitForSelector('.filter-panel');
-  const panel = await page.$('.filter-panel');
+  await page.click('[data-testid=filter-toggle]');
+  await page.waitForSelector('[data-testid=filter-panel]');
+  const panel = await page.$('[data-testid=filter-panel]');
   const [areaBtn] = await panel.$$('xpath/.//button[normalize-space(.)="Đống Đa"]');
   await areaBtn.click();
   const [apply] = await panel.$$('xpath/.//button[normalize-space(.)="Áp dụng"]');
@@ -99,8 +99,8 @@ const ok = (c, m) => console.log(`${c ? '[ĐẠT]' : '[LỖI]'} ${m}`);
   await page.waitForFunction(() => location.pathname === '/tong-quan', { timeout: 8000 });
   ok((await text()).includes('Xin chào, Hùng'), 'Đường dẫn /tai-khoan cũ → Tổng quan, chào đúng tên');
   // Đăng xuất qua menu người dùng trên thanh điều hướng
-  await page.click('.user-menu__button');
-  await page.click('.user-menu__item--danger');
+  await page.click('[data-testid=user-menu-button]');
+  await page.click('[data-testid=user-menu-logout]');
   await page.waitForFunction(() => location.pathname === '/', { timeout: 8000 });
   ok(!(await text()).includes('hung@example.com'), 'Đăng xuất từ menu người dùng trên thanh điều hướng → về trang chủ');
   await login('minh@example.com');

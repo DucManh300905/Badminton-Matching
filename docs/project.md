@@ -27,7 +27,7 @@ Phạm vi chi tiết, mục tiêu đo được và câu hỏi nghiên cứu RQ1 
 | Email | nodemailer 10 (Gmail SMTP) | Mã OTP quên mật khẩu, báo chủ kèo có ảnh chuyển khoản |
 | Mã QR | Chuỗi VietQR (chuẩn EMVCo / NAPAS) tự sinh ở backend (`utils/vietqr.js`); thư viện `qrcode` vẽ ảnh ở frontend | Không phụ thuộc dịch vụ ngoài; QR quét được bằng mọi app ngân hàng |
 | Frontend | React 19, Vite 8, TypeScript, React Router 7, Axios | Kiểm tra kiểu khi build, phát hiện sớm khi API đổi |
-| Giao diện | CSS thuần (`frontend/src/styles.css`), biến màu cho chế độ sáng / tối; icon SVG tự vẽ | Không phụ thuộc thư viện; kiểu app trên điện thoại / máy tính bảng (dưới 1024 px), kiểu web trên máy tính; PWA cài được |
+| Giao diện | CSS thuần (`frontend/src/styles/`), biến màu cho chế độ sáng / tối; icon SVG tự vẽ | Không phụ thuộc thư viện; kiểu app trên điện thoại / máy tính bảng (dưới 1024 px), kiểu web trên máy tính; PWA cài được |
 | Hóa đơn PDF | html-to-image + jsPDF, chỉ tải khi bấm "Tải PDF" | Tạo PDF ngay trong trình duyệt, chạy được cả khi mở như app trên điện thoại |
 | Kiểm thử | Jest + Supertest + MongoDB trong RAM; Vitest + Testing Library; Puppeteer (E2E) | Test chạy độc lập, không cần cài CSDL; E2E trên Chrome thật ([TEST-REPORT.md](TEST-REPORT.md)) |
 | CI | GitHub Actions | Chạy test trên mọi push và Pull Request |
@@ -85,7 +85,7 @@ frontend/src/
 ├─ pages/                 15 trang (6 trang ít dùng tải sau khi mở tới)
 ├─ utils/                 chi phí, bộ lọc, định dạng, ảnh, PDF, chia sẻ, danh mục tiện ích, giao diện
 ├─ types.ts               kiểu dữ liệu dùng chung
-└─ styles.css             toàn bộ CSS
+└─ styles/                CSS chia theo khu vực (index.css nạp theo thứ tự, biến màu ở tokens.css)
 
 e2e/                      10 luồng kiểm thử E2E trên Chrome (npm test)
 ```

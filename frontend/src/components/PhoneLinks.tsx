@@ -5,8 +5,8 @@ import Icon from './Icon';
 export default function PhoneLinks({ phone, name }: { phone?: string | null; name: string }) {
   if (!phone) return null;
   return (
-    <span className="phone-links">
-      <a href={`tel:${phone}`} className="phone-links__call" aria-label={`Gọi ${name}: ${formatPhone(phone)}`}>
+    <span data-testid="phone-links" className="phone-links">
+      <a href={`tel:${phone}`} data-testid="phone-call" className="phone-links__call" aria-label={`Gọi ${name}: ${formatPhone(phone)}`}>
         <Icon name="phone" size={14} />
         {formatPhone(phone)}
       </a>
@@ -14,7 +14,7 @@ export default function PhoneLinks({ phone, name }: { phone?: string | null; nam
         href={`https://zalo.me/${phone}`}
         target="_blank"
         rel="noopener noreferrer"
-        className="phone-links__zalo"
+        data-testid="phone-zalo" className="phone-links__zalo"
         aria-label={`Nhắn Zalo cho ${name}`}
       >
         Zalo
