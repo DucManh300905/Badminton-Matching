@@ -164,6 +164,7 @@ Phản hồi của các endpoint có giới hạn kèm header chuẩn `RateLimit
 - `summary` chỉ tính **người tham gia qua app** phải trả > 0; `collected` = tổng `paidAmount` của người đã được đánh dấu.
 - Chỉ có với **chủ kèo**: `canEditCosts` (kèo chưa hủy), `canMarkAttendance` (kèo chưa hủy và đã tới giờ bắt đầu).
 - Chỉ có với **người tham gia**: `amount` (phần của mình), `status`, `toPay` (số còn phải chuyển), `diff`, `paid`, `paidAmount` (số tiền lúc được đánh dấu đã trả), `attended`, `available`, `content`, `qr`.
+- Sau buổi chơi (US-28), chỉ có với **người tham gia**: `dispute` (phản hồi của mình khi bị ghi vắng: `{ note, at }` hoặc `null`), `notHappenedAt` (lúc mình báo kèo không diễn ra hoặc `null`), `canReportNotHappened` (kèo chưa hủy, đã tới giờ bắt đầu, mình chưa báo). Với **chủ kèo**, mỗi người trong `participants` có thêm `disputed` (`true` khi người đó đang bị ghi vắng và đã phản hồi); chủ kèo không thấy nội dung phản hồi và không thấy ai báo kèo không diễn ra.
 - `available`: còn tiền phải chuyển, kèo chưa hủy, chủ kèo đã nhập tài khoản. `qr` là chuỗi theo chuẩn **VietQR** (NAPAS / EMVCo) cho đúng số `toPay`; ứng dụng ngân hàng quét sẽ điền sẵn ngân hàng, số tài khoản, số tiền, nội dung.
 - `content`: `BM <6 ký tự cuối mã kèo> <tên người chơi không dấu>`, tối đa 25 ký tự.
 - Hệ thống **không giữ tiền và không tự biết ai đã chuyển**: chủ kèo đối chiếu tài khoản rồi đánh dấu bằng `PATCH …/payment`.
@@ -206,6 +207,8 @@ Phản hồi của các endpoint có giới hạn kèm header chuẩn `RateLimit
 | PATCH | `/posts/:id/participants/:userId/payment` | Có | Đánh dấu đã / chưa trả tiền (chỉ chủ kèo) |
 | PUT | `/posts/:id/costs` | Có | Lưu các khoản chi + bạn không dùng app (chỉ chủ kèo) |
 | PUT | `/posts/:id/attendance` | Có | Điểm danh, từ giờ bắt đầu (chỉ chủ kèo) |
+| POST | `/posts/:id/attendance/dispute` | Có | Người bị ghi vắng phản hồi là ghi sai (US-28) |
+| POST | `/posts/:id/not-happened` | Có | Người tham gia báo kèo không diễn ra (US-28) |
 | PUT | `/posts/:id/cover` | Có | Tải ảnh bìa (multipart, chỉ chủ kèo) |
 | DELETE | `/posts/:id/cover` | Có | Xóa ảnh bìa (chỉ chủ kèo) |
 | POST | `/posts/:id/bills` | Có | Thêm ảnh bill (multipart, chỉ chủ kèo, tối đa 7) |
@@ -406,6 +409,16 @@ Ví dụ khoản cầu theo số quả: `{ "kind": "shuttle", "quantity": 6, "un
 Body: `{ "attendance": [{ "userId": "665f…", "attended": false }] }` (chỉ những người cần đổi; mỗi người một lần).
 - Chỉ chủ kèo, từ **giờ bắt đầu** trở đi, kèo chưa hủy. Điểm danh là số liệu bùng kèo; **không** tự đổi phần chia tiền (muốn người vắng không chịu khoản nào thì bỏ họ khỏi khoản đó).
 - `200` → `data: PostDetail` · `403 NOT_AUTHOR` · `409 NOT_STARTED` · `409 POST_NOT_OPEN` · `400 VALIDATION_ERROR` · `401` · `404 NOT_FOUND`
+
+#### `POST /posts/:id/attendance/dispute`
+Body: `{ "note": "Tôi có đến, chỉ muộn 15 phút" }` (bắt buộc, tối đa 300 ký tự).
+- Chỉ người tham gia đang bị chủ kèo ghi vắng (`attended: false`); mỗi kèo **một lần**. Phản hồi lưu ở `reports` (chờ quản trị viên xem, US-26), nhật ký ghi sự kiện `attendance_dispute` (không có nội dung).
+- `201` → `data: PostDetail` (có `payment.dispute`) · `403 NOT_PARTICIPANT` · `409 NOT_ABSENT` · `409 ALREADY_REPORTED` · `400 VALIDATION_ERROR` · `401` · `404 NOT_FOUND`
+
+#### `POST /posts/:id/not-happened`
+Body: `{ "note": "Sân đóng cửa" }` (không bắt buộc, tối đa 300 ký tự).
+- Chỉ người tham gia (không phải chủ kèo), kèo chưa hủy, từ **giờ bắt đầu** trở đi; mỗi kèo **một lần**. Tính như một báo cáo kèo giả (US-25); chủ kèo không biết ai đã báo.
+- `201` → `data: PostDetail` (có `payment.notHappenedAt`) · `403 NOT_PARTICIPANT` · `409 NOT_STARTED` · `409 POST_NOT_OPEN` · `409 ALREADY_REPORTED` · `400 VALIDATION_ERROR` · `401` · `404 NOT_FOUND`
 
 #### `PUT /posts/:id/cover`
 Gửi `multipart/form-data`, một file ở trường **`image`**; ràng buộc và cách xử lý giống ảnh đại diện, nhưng cắt theo khung **1200×630**.

@@ -1,5 +1,6 @@
 const asyncHandler = require('../../utils/asyncHandler');
 const postService = require('./post.service');
+const reportService = require('../report/report.service');
 const { toPostSummary, toPostDetail, contactPhoneOf } = require('./post.serializer');
 
 // GET /api/posts?district=&date=YYYY-MM-DD&level= — kèo sắp diễn ra, không cần đăng nhập
@@ -105,6 +106,22 @@ const setAttendance = asyncHandler(async (req, res) => {
     res.json({ success: true, message: 'Đã lưu điểm danh', data: toPostDetail(post, req.user.userId) });
 });
 
+// POST /api/posts/:id/attendance/dispute — người bị ghi vắng phản hồi là ghi sai (US-28)
+const disputeAttendance = asyncHandler(async (req, res) => {
+    await reportService.disputeAttendance(req.params.id, req.user.userId, req.body.note, new Date());
+    const post = await postService.getPost(req.params.id);
+
+    res.status(201).json({ success: true, message: 'Đã gửi phản hồi', data: toPostDetail(post, req.user.userId) });
+});
+
+// POST /api/posts/:id/not-happened — người tham gia báo kèo không diễn ra (US-28)
+const reportNotHappened = asyncHandler(async (req, res) => {
+    await reportService.reportNotHappened(req.params.id, req.user.userId, req.body.note, new Date());
+    const post = await postService.getPost(req.params.id);
+
+    res.status(201).json({ success: true, message: 'Đã báo kèo không diễn ra', data: toPostDetail(post, req.user.userId) });
+});
+
 // PUT /api/posts/:id/cover — chủ kèo tải ảnh bìa (multipart, trường "image")
 const setCover = asyncHandler(async (req, res) => {
     const post = await postService.setCover(req.params.id, req.user.userId, req.file?.buffer);
@@ -156,6 +173,8 @@ module.exports = {
     deleteCover,
     updateCosts,
     setAttendance,
+    disputeAttendance,
+    reportNotHappened,
     setPaid,
     listPosts,
     listMyPosts,

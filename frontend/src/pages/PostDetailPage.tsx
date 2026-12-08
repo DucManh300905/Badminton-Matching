@@ -8,6 +8,7 @@ import Lightbox from '../components/Lightbox';
 import PaymentCard from '../components/PaymentCard';
 import PhoneLinks from '../components/PhoneLinks';
 import { ContactPhoneEditor, PhonePrompt } from '../components/ContactPhone';
+import AfterGameCard from '../components/AfterGameCard';
 import BillsCard from '../components/BillsCard';
 import CostsCard, { AttendanceCard } from '../components/CostsCard';
 import Icon, { type IconName } from '../components/Icon';
@@ -269,7 +270,7 @@ export default function PostDetailPage() {
                         <p className="people__info">
                           {p.gender ? GENDER_LABELS[p.gender] : '—'} · {p.level ? LEVEL_LABELS[p.level] : '—'} ·{' '}
                           {SLOT_LABELS[p.slot]}
-                          {p.attended === false && ' · vắng'}
+                          {p.attended === false && (p.disputed ? ' · vắng (có phản hồi)' : ' · vắng')}
                         </p>
                         {member && <PhoneLinks phone={p.phone} name={p.displayName} />}
                       </>
@@ -428,6 +429,8 @@ export default function PostDetailPage() {
               <ShareButtons post={post} />
             </section>
 
+            {hasJoined && !isAuthor && <AfterGameCard post={post} onSaved={setPost} />}
+
             <article className="card stack">
               <CardTitle icon="info">Thông tin kèo</CardTitle>
               <dl className="info-grid">
@@ -474,11 +477,7 @@ export default function PostDetailPage() {
               <CostsCard post={post} isAuthor={isAuthor} onSaved={setPost} />
               <BillsCard post={post} isAuthor={isAuthor} onSaved={setPost} />
               {isAuthor && payment?.canMarkAttendance && (
-                <AttendanceCard
-                  key={post.participants.map((p) => `${p.id}${p.attended}`).join()}
-                  post={post}
-                  onSaved={setPost}
-                />
+                <AttendanceCard post={post} onSaved={setPost} />
               )}
             </>
           ) : (

@@ -80,14 +80,17 @@ posts.csv — mỗi dòng một kèo
   leaves, late_leaves               số lượt rời; rời trong vòng 2 giờ trước giờ chơi
   has_costs, expenses, guests       có nhập chi phí; số khoản; số bạn không dùng app
   costs_total, costs_saves          tổng chi phí (đồng); số lần lưu chi phí
+  not_happened_reports              số người tham gia báo "Kèo không diễn ra"
 
 participants.csv — mỗi dòng một người tham gia trong một kèo
   slot, gender, level               loại chỗ (male / female / any), giới tính, trình độ
   joined_min_after_post             phút từ lúc đăng tới lúc tham gia
   joined_min_before_start           tham gia trước giờ chơi bao nhiêu phút
   attended                          1 có mặt / 0 vắng / trống chưa điểm danh
+  attendance_disputed               với người bị ghi vắng: 1 = đã phản hồi là ghi sai, 0 = không; trống nếu không bị ghi vắng
 
-events.csv — mỗi dòng một sự kiện (created, join, leave, full, reopen, cancel, costs_saved, paid, unpaid, proof, attendance)
+events.csv — mỗi dòng một sự kiện (created, join, leave, full, reopen, cancel, costs_saved, paid, unpaid, proof, attendance,
+                  attendance_dispute, not_happened)
   min_after_post, min_before_start  so với lúc đăng và giờ chơi (âm = sau giờ bắt đầu)
   slot, amount, attended            loại chỗ (join / leave); số tiền (paid) hoặc tổng chi phí (costs_saved); điểm danh
 

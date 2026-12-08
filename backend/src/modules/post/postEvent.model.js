@@ -17,7 +17,10 @@ const EVENT_TYPES = /** @type {const} */ ([
     'paid',
     'unpaid',
     'proof',
-    'attendance'
+    'attendance',
+    // US-28: người bị ghi vắng phản hồi; người tham gia báo kèo không diễn ra (không lưu nội dung ghi chú)
+    'attendance_dispute',
+    'not_happened'
 ]);
 
 const postEventSchema = new mongoose.Schema(

@@ -86,7 +86,7 @@ export default function PaymentCard({
   const diff = payment.diff ?? 0;
   const badge = payment.status ? STATUS_BADGE[payment.status] : undefined;
   const absentNote = payment.attended === false && (
-    <p className="hint">Chủ kèo ghi nhận bạn vắng mặt buổi này. Nếu ghi nhận sai, hãy báo chủ kèo.</p>
+    <p className="hint">Chủ kèo ghi nhận bạn vắng mặt buổi này. Nếu ghi nhận sai, gửi phản hồi ở mục Thông tin.</p>
   );
 
   // Chủ kèo chưa nhập khoản chi nào → chưa có mã QR

@@ -118,7 +118,9 @@ const analyzePost = (post, events, users, ps, now) => {
         expenses: cp.expenses.length,
         guests: cp.guests.length,
         costs_total: hasCosts ? total : '',
-        costs_saves: hasLog ? events.filter((e) => e.type === 'costs_saved').length : ''
+        costs_saves: hasLog ? events.filter((e) => e.type === 'costs_saved').length : '',
+        // US-28: số người tham gia báo kèo không diễn ra
+        not_happened_reports: hasLog ? events.filter((e) => e.type === 'not_happened').length : ''
     };
 
     const participantRows = post.participants.map((p) => {
@@ -132,7 +134,9 @@ const analyzePost = (post, events, users, ps, now) => {
             level: u.level ?? '',
             joined_min_after_post: minutesBetween(createdAt, p.joinedAt),
             joined_min_before_start: minutesBetween(p.joinedAt, startsAt),
-            attended: p.attended === true ? 1 : p.attended === false ? 0 : ''
+            attended: p.attended === true ? 1 : p.attended === false ? 0 : '',
+            // Bị ghi vắng và đã phản hồi là ghi sai (US-28); chỉ có giá trị với người bị ghi vắng
+            attendance_disputed: p.attended === false ? flag(events.some((e) => e.type === 'attendance_dispute' && idOf(e.user) === uid)) : ''
         };
     });
 
@@ -335,9 +339,12 @@ const COLUMNS = {
     posts: [
         'post', 'host', 'district', 'date', 'start_hour_vn', 'duration_min', 'posted_min_before_start', 'status',
         'started', 'has_log', 'slots_total', 'participants_final', 'full_before_start', 'min_to_first_full',
-        'leaves', 'late_leaves', 'has_costs', 'expenses', 'guests', 'costs_total', 'costs_saves'
+        'leaves', 'late_leaves', 'has_costs', 'expenses', 'guests', 'costs_total', 'costs_saves', 'not_happened_reports'
     ],
-    participants: ['post', 'user', 'slot', 'gender', 'level', 'joined_min_after_post', 'joined_min_before_start', 'attended'],
+    participants: [
+        'post', 'user', 'slot', 'gender', 'level', 'joined_min_after_post', 'joined_min_before_start', 'attended',
+        'attendance_disputed'
+    ],
     events: ['post', 'user', 'type', 'min_after_post', 'min_before_start', 'slot', 'amount', 'attended'],
     expenses: ['post', 'item', 'kind', 'amount', 'everyone', 'sharers', 'members', 'quantity', 'unit_price'],
     dues: [

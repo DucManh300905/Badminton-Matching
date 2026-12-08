@@ -15,6 +15,7 @@ const Shuttle = require('../shuttle/shuttle.model');
 const shuttleService = require('../shuttle/shuttle.service');
 const { logEvents, PostEvent } = require('./postEvent.model');
 const chatService = require('../chat/chat.service');
+const { reportsOfPost } = require('../report/report.service');
 
 const LIST_LIMIT = 100;
 
@@ -138,6 +139,8 @@ const getPost = async (id) => {
     if (!post) {
         throw notFound();
     }
+    // Báo cáo của kèo (US-28): serializer chỉ đưa cho đúng người xem
+    post.$locals.reports = await reportsOfPost(post._id);
     return post;
 };
 
