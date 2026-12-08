@@ -56,7 +56,7 @@ Danh sách kèo sắp diễn ra, ai cũng xem được, nhóm theo ngày (Hôm n
 
 ### 3.2 Chi tiết kèo
 
-Đầu trang nền tối tóm tắt kèo: ngày, giờ chơi và thời lượng, địa chỉ, chi phí dự kiến, trình độ, tình trạng. Ô **Chỗ trống** theo Nam / Nữ / Chung (số còn, chấm cho từng chỗ), thông tin chủ kèo và ghi chú, người tham gia; nút Tham gia / Rời kèo (chủ kèo: Hủy kèo) ở thanh dính đáy trang; chia sẻ kèo, gửi tin thu tiền. Ảnh bìa chỉ hiện khi có ảnh (chủ kèo thấy dải thấp kèm nút thêm ảnh). Người trong kèo thấy thêm số liên hệ (gọi, Zalo), nhắn tin, chi phí, thanh toán. User story: US-09, US-14 – US-17, US-43.
+Đầu trang nền tối tóm tắt kèo: ngày, giờ chơi và thời lượng, địa chỉ, chi phí dự kiến, trình độ, tình trạng. Ô **Chỗ trống** theo Nam / Nữ / Chung (số còn, chấm cho từng chỗ), thông tin chủ kèo và ghi chú, người tham gia; nút Tham gia / Rời kèo (chủ kèo: Hủy kèo) ở thanh dính đáy trang; chia sẻ kèo, gửi tin thu tiền. Ảnh bìa chỉ hiện khi có ảnh (chủ kèo thấy dải thấp kèm nút thêm ảnh). Chủ kèo và người đã tham gia có thanh mục **Thông tin / Chi phí / Thanh toán / Nhóm** (mục đang mở ghi trên đường dẫn, ví dụ `?muc=thanh-toan`, nên tải lại vẫn giữ): Chi phí gồm các khoản, bill, điểm danh; Thanh toán là mã QR của người chơi, hoặc khối "Thu tiền" của chủ kèo (đã thu / phải thu, thanh tiến độ, nút Đã trả / Chưa trả, ảnh chuyển khoản; mục có số ảnh đang chờ xác nhận); Nhóm là danh sách người chơi, số liên hệ, nhắn nhóm / nhắn riêng. Khách và người chưa tham gia thấy một trang, không có thanh mục. Người trong kèo thấy thêm số liên hệ (gọi, Zalo), nhắn tin, chi phí, thanh toán. User story: US-09, US-14 – US-17, US-43.
 
 <table>
 <tr><th>Điện thoại (người tham gia)</th><th>Máy tính (người tham gia)</th></tr>
@@ -65,7 +65,7 @@ Danh sách kèo sắp diễn ra, ai cũng xem được, nhóm theo ngày (Hôm n
 
 ### 3.3 Thanh toán bằng mã QR
 
-Thẻ "Thanh toán" của người tham gia: phần của mình theo từng khoản, mã VietQR có sẵn số tiền và nội dung chuyển khoản (mã kèo + tên), thông tin tài khoản để đối chiếu, gửi ảnh chuyển khoản; trạng thái Chưa trả / Đã trả / Còn thiếu. User story: US-32, US-41.
+Mục "Thanh toán" của người tham gia: số cần chuyển hiện to ở đầu thẻ, mã VietQR (luôn nền trắng, cả chế độ tối) có sẵn số tiền và nội dung chuyển khoản (mã kèo + tên), thông tin tài khoản để đối chiếu, gửi ảnh chuyển khoản; trạng thái Chưa trả / Đã trả / Còn thiếu. User story: US-32, US-41.
 
 <img src="ui/04-thanh-toan-qr-dt.webp" width="260" alt="Thẻ Thanh toán có mã QR trên điện thoại">
 
@@ -80,7 +80,7 @@ Ba nhóm đánh số: (1) sân, khu vực, địa chỉ, ngày, giờ bắt đ�
 
 ### 3.5 Chi phí theo từng khoản
 
-Chủ kèo tích người có chơi (gồm bạn không dùng app), bấm loại khoản (Sân, Cầu, Nước, Ăn, Khác) để thêm, chọn người cùng chịu từng khoản ("Tất cả" hoặc từng người), khoản Cầu lấy từ kho theo số quả; vuốt trái để xóa khoản. Mỗi khoản hiện phần chia mỗi người. User story: US-33, US-37.
+Chủ kèo tích người có chơi (gồm bạn không dùng app), bấm loại khoản (Sân, Cầu, Nước, Ăn, Khác) để thêm, chọn người cùng chịu từng khoản ("Tất cả" hoặc từng người), khoản Cầu lấy từ kho theo số quả; vuốt trái để xóa khoản. Mỗi khoản hiện phần chia mỗi người. Thẻ Chi phí mở đầu bằng khối tổng chi (số khoản, số người), sau đó là từng khoản và phần mỗi người phải trả. User story: US-33, US-37.
 
 <table>
 <tr><th>Điện thoại</th><th>Máy tính</th></tr>

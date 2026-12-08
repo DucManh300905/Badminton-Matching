@@ -163,7 +163,7 @@ const tokenOf = async (n) => (await call('POST', '/auth/login', { email: `${n}@e
     ok(!!(await thu.$('.chat__call a[href="tel:0901234567"]')), 'Chat riêng: nút gọi số liên hệ của kèo chung');
     await shot(thu, '6-chat-rieng');
     // Minh nhắn riêng Thu: thấy số hồ sơ vừa lưu của Thu
-    await minh.goto(`${URL}/keo/${postId}`, { waitUntil: 'networkidle0' });
+    await minh.goto(`${URL}/keo/${postId}?muc=nhom`, { waitUntil: 'networkidle0' });
     await minh.$eval('button[aria-label="Nhắn riêng cho Thu"]', (e) => e.scrollIntoView({ block: 'center' }));
     await minh.click('button[aria-label="Nhắn riêng cho Thu"]');
     await minh.waitForFunction(() => location.pathname.startsWith('/lich-su/tin-nhan/d-'));

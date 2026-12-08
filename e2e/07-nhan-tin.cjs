@@ -99,7 +99,7 @@ const tokenOf = async (n) => (await call('POST', '/auth/login', { email: `${n}@e
 
   // 3. Nhóm chat: Minh mở sẵn, Lan gửi → Minh nhận ngay (WebSocket)
   await A.goto(`${URL}/lich-su/tin-nhan/${groupKey}`, { waitUntil: 'networkidle0' });
-  await B.goto(postUrl, { waitUntil: 'networkidle0' });
+  await B.goto(postUrl + '?muc=nhom', { waitUntil: 'networkidle0' });
   await clickText(B, 'a', 'Nhắn nhóm');
   await B.waitForSelector('[data-testid=chat-composer] textarea');
   ok(!(await B.$('[data-testid=tabbar]')), 'Điện thoại: trang trò chuyện ẩn thanh dưới, khung nhập ở đáy');

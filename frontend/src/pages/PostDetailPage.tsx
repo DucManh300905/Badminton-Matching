@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { chatsApi } from '../api/chats';
 import { toApiError } from '../api/client';
 import { postsApi } from '../api/posts';
@@ -13,7 +13,7 @@ import CostsCard, { AttendanceCard } from '../components/CostsCard';
 import Icon, { type IconName } from '../components/Icon';
 import { PostCoverBanner } from '../components/PostCover';
 import ShareButtons from '../components/ShareButtons';
-import { Alert, Avatar, CardTitle, Spinner } from '../components/ui';
+import { Alert, Avatar, CardTitle, CountBadge, Spinner } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 import type { PostDetail } from '../types';
 import { GENDER_LABELS, LEVEL_LABELS } from '../utils/constants';
@@ -28,6 +28,15 @@ const SLOT_ROWS = [
 ] as const;
 
 type Action = 'join' | 'leave' | 'cancel';
+
+/** Các mục của trang chi tiết, chỉ chủ kèo và người đã tham gia mới thấy thanh mục */
+const SECTIONS = [
+  ['thong-tin', 'Thông tin'],
+  ['chi-phi', 'Chi phí'],
+  ['thanh-toan', 'Thanh toán'],
+  ['nhom', 'Nhóm'],
+] as const;
+type Section = (typeof SECTIONS)[number][0];
 
 const CRUMBS = [{ to: '/', label: 'Danh sách kèo' }];
 
@@ -78,6 +87,7 @@ export default function PostDetailPage() {
   // Thời điểm mở trang, dùng để biết kèo đã bắt đầu chưa
   const [openedAt] = useState(() => Date.now());
   const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
   // Chủ kèo xem ảnh chuyển khoản của một người (WBS 4.14)
   const [proofView, setProofView] = useState<{ name: string; urls: string[] } | null>(null);
   // Vừa tham gia mà hồ sơ chưa có số điện thoại → mời thêm số (WBS 4.16)
@@ -173,6 +183,156 @@ export default function PostDetailPage() {
     </button>
   );
 
+  const member = isAuthor || hasJoined;
+  const raw = params.get('muc');
+  const section: Section = member && SECTIONS.some(([k]) => k === raw) ? (raw as Section) : 'thong-tin';
+  const pendingProofs = isAuthor ? post.participants.filter((p) => p.pendingProof).length : 0;
+
+  /**
+   * Danh sách người chơi. "group": thông tin, số liên hệ, nhắn tin (mục Nhóm);
+   * "pay": phần phải trả, ảnh chuyển khoản, nút Đã trả / Chưa trả (mục Thanh toán của chủ kèo).
+   */
+  function peopleCard(mode: 'group' | 'pay') {
+    const pay = mode === 'pay';
+    const summary = payment?.summary;
+    const people = pay ? post!.participants.filter((p) => p.paid !== undefined) : post!.participants;
+    return (
+      <section className="card" aria-label={pay ? 'Thu tiền' : 'Người tham gia'}>
+        <div className="action-card__status">
+          <CardTitle icon={pay ? 'wallet' : 'users'} className="mt-0">
+            {pay ? 'Thu tiền' : `Người tham gia (${post!.participants.length}/${total})`}
+          </CardTitle>
+          {!pay && member && (
+            <Link to={`/lich-su/tin-nhan/p-${post!.id}`} className="btn btn--sm btn--outline">
+              <Icon name="chat" size={16} />
+              Nhắn nhóm
+            </Link>
+          )}
+        </div>
+
+        {pay && !payment?.hasCosts && (
+          <p className="hint">
+            Chưa có khoản chi nào. Nhập chi phí ở mục{' '}
+            <button type="button" className="btn btn--link" onClick={() => setParams({ muc: 'chi-phi' }, { replace: true })}>
+              Chi phí
+            </button>{' '}
+            để biết mỗi người phải trả bao nhiêu.
+          </p>
+        )}
+        {pay && payment?.hasCosts && summary && summary.participantCount > 0 && (
+          <div data-testid="pay-summary" className="collect">
+            <p className="collect__money">
+              <strong>{formatMoney(summary.collected)}</strong> / {formatMoney(summary.expected)}
+            </p>
+            <div className="collect__bar" aria-hidden="true">
+              <i style={{ width: `${summary.expected ? Math.min(100, (summary.collected / summary.expected) * 100) : 0}%` }} />
+            </div>
+            <p className="hint">
+              Đã thu {summary.paidCount}/{summary.participantCount} người
+            </p>
+          </div>
+        )}
+        {pay && payment?.hasCosts && !payment.bank && post!.status !== 'closed' && (
+          <div className="notice">
+            <Alert tone="info">
+              Thêm số tài khoản để người chơi chuyển tiền bằng mã QR:{' '}
+              <Link to="/tai-khoan/ho-so">mở Hồ sơ cá nhân</Link>.
+            </Alert>
+          </div>
+        )}
+        {!pay && isAuthor && (post!.lateLeaves?.length ?? 0) > 0 && (
+          <div className="notice">
+            <Alert tone="info">
+              Đã rời sát giờ: {post!.lateLeaves!.map((l) => `${l.displayName} (${formatClock(l.at)})`).join(', ')}
+            </Alert>
+          </div>
+        )}
+
+        {post!.participants.length === 0 ? (
+          <p className="hint">Chưa có ai. Hãy là người đầu tiên!</p>
+        ) : (
+          (!pay || payment?.hasCosts) && (
+            <ul className={`people${pay ? ' people--pay' : ''}`}>
+              {people.map((p) => (
+                <li key={p.id}>
+                  <Avatar name={p.displayName} url={p.avatarUrl} size="sm" />
+                  <div className="people__body">
+                    <p className="people__name">{p.displayName}</p>
+                    {pay ? (
+                      <p className="people__info">
+                        {p.attended === false && (p.amountDue ?? 0) === 0
+                          ? 'Vắng, không phải trả'
+                          : `Phải trả ${formatMoney(p.amountDue ?? 0)}`}
+                      </p>
+                    ) : (
+                      <>
+                        <p className="people__info">
+                          {p.gender ? GENDER_LABELS[p.gender] : '—'} · {p.level ? LEVEL_LABELS[p.level] : '—'} ·{' '}
+                          {SLOT_LABELS[p.slot]}
+                          {p.attended === false && ' · vắng'}
+                        </p>
+                        {member && <PhoneLinks phone={p.phone} name={p.displayName} />}
+                      </>
+                    )}
+                    {pay && (p.proofs?.length ?? 0) > 0 && (
+                      <p data-testid="people-proofs" className="people__proofs">
+                        {p.pendingProof && (
+                          <span data-testid="proof-pending" className="badge badge--warn">
+                            Chờ xác nhận
+                          </span>
+                        )}
+                        <button
+                          type="button"
+                          className="btn btn--link"
+                          onClick={() => setProofView({ name: p.displayName, urls: p.proofs!.map((x) => x.url) })}
+                        >
+                          Xem ảnh chuyển khoản ({p.proofs!.length})
+                        </button>
+                      </p>
+                    )}
+                  </div>
+                  {!pay && member && p.id !== user?.id && (
+                    <button
+                      type="button"
+                      className="icon-btn icon-btn--chat"
+                      aria-label={`Nhắn riêng cho ${p.displayName}`}
+                      onClick={() => messageTo(p.id)}
+                    >
+                      <Icon name="chat" size={18} />
+                    </button>
+                  )}
+                  {!pay && p.paid !== undefined && (p.amountDue ?? 0) > 0 && (
+                    <span className={`badge badge--${p.paymentStatus === 'owe' ? 'closed' : p.paid ? 'open' : 'full'}`}>
+                      {p.paymentStatus === 'owe' ? 'Còn thiếu' : p.paid ? 'Đã trả' : 'Chưa trả'}
+                    </span>
+                  )}
+                  {pay &&
+                    (p.amountDue ?? 0) > 0 &&
+                    (post!.status !== 'closed' ? (
+                      <button
+                        type="button"
+                        data-testid="paid-toggle"
+                        className={`paid-toggle${p.paid ? ' paid-toggle--on' : ''}${p.paymentStatus === 'owe' ? ' paid-toggle--owe' : ''}`}
+                        aria-pressed={p.paid}
+                        disabled={busy}
+                        onClick={() => togglePaid(p.id, !p.paid)}
+                      >
+                        {p.paymentStatus === 'owe' ? 'Còn thiếu' : p.paid ? 'Đã trả' : 'Chưa trả'}
+                      </button>
+                    ) : (
+                      <span className={`badge badge--${p.paymentStatus === 'owe' ? 'closed' : p.paid ? 'open' : 'full'}`}>
+                        {p.paymentStatus === 'owe' ? 'Còn thiếu' : p.paid ? 'Đã trả' : 'Chưa trả'}
+                      </span>
+                    ))}
+                </li>
+              ))}
+            </ul>
+          )
+        )}
+      </section>
+    );
+  }
+
   return (
     <>
       <PageHeader breadcrumbs={CRUMBS} title={post.courtName} subtitle={post.district} />
@@ -213,183 +373,128 @@ export default function PostDetailPage() {
 
       {askPhone && hasJoined && !user?.phone && <PhonePrompt onClose={() => setAskPhone(false)} />}
 
-      <div className="detail-layout">
-        <div className="stack">
-          <section className="card" aria-label="Chỗ trống">
-            <div className="action-card__status">
-              <CardTitle icon="users" className="mt-0">
-                Chỗ trống
-              </CardTitle>
-              <span className="hint">
-                {post.participants.length}/{total} người
-              </span>
-            </div>
-            <SeatGrid post={post} />
+      {actionError && (
+        <div className="notice">
+          <Alert>{actionError}</Alert>
+        </div>
+      )}
 
-            {actionError && (
-              <div className="notice">
-                <Alert>{actionError}</Alert>
-              </div>
-            )}
-
-            {post.status === 'closed' ? (
-              <p className="hint">Chủ kèo đã hủy kèo này.</p>
-            ) : started ? (
-              <p className="hint">Kèo đã bắt đầu.</p>
-            ) : (
-              isAuthor && <p className="hint">Đây là kèo của bạn.</p>
-            )}
-            <ShareButtons post={post} />
-          </section>
-
-          <article className="card stack">
-            <CardTitle icon="info">Thông tin kèo</CardTitle>
-            <dl className="info-grid">
-              <div>
-                <InfoLabel icon="user">Chủ kèo</InfoLabel>
-                <dd data-testid="host-contact" className="info-grid__person">
-                  <Avatar name={post.author.displayName} url={post.author.avatarUrl} size="xs" />
-                  {post.author.displayName}
-                  {hasJoined && <PhoneLinks phone={post.author.phone} name={post.author.displayName} />}
-                  {isAuthor && post.status !== 'closed' && <ContactPhoneEditor post={post} onSaved={setPost} />}
-                  {hasJoined && (
-                    <button
-                      type="button"
-                      className="icon-btn icon-btn--chat"
-                      aria-label={`Nhắn riêng cho ${post.author.displayName}`}
-                      onClick={() => messageTo(post.author.id)}
-                    >
-                      <Icon name="chat" size={18} />
-                    </button>
-                  )}
-                </dd>
-              </div>
-              <div>
-                <InfoLabel icon="court">Sân</InfoLabel>
-                <dd>{post.courtName}</dd>
-              </div>
-            </dl>
-            {post.note && (
-              <p className="note note--icon">
-                <Icon name="note" size={16} />
-                <span>{post.note}</span>
-              </p>
-            )}
-          </article>
-
-          <section className="card">
-            <div className="action-card__status">
-              <CardTitle icon="users" className="mt-0">
-                Người tham gia ({post.participants.length}/{total})
-              </CardTitle>
-              {(isAuthor || hasJoined) && (
-                <Link to={`/lich-su/tin-nhan/p-${post.id}`} className="btn btn--sm btn--outline">
-                  <Icon name="chat" size={16} />
-                  Nhắn nhóm
-                </Link>
+      {member && (
+        <div data-testid="detail-tabs" className="tabs" role="tablist" aria-label="Mục của kèo">
+          {SECTIONS.map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              role="tab"
+              id={`muc-${key}`}
+              aria-selected={section === key}
+              aria-controls="muc-panel"
+              onClick={() => setParams(key === 'thong-tin' ? {} : { muc: key }, { replace: true })}
+            >
+              {label}
+              {key === 'thanh-toan' && (
+                <CountBadge count={pendingProofs} label={`${pendingProofs} ảnh chuyển khoản chờ xác nhận`} />
               )}
-            </div>
-            {isAuthor && payment?.hasCosts && payment.summary.participantCount > 0 && (
-              <p className="pay-summary">
-                Đã thu {payment.summary.paidCount}/{payment.summary.participantCount} người ·{' '}
-                <strong>{formatMoney(payment.summary.collected)}</strong> / {formatMoney(payment.summary.expected)}
-              </p>
-            )}
-            {isAuthor && payment?.hasCosts && !payment.bank && post.status !== 'closed' && (
-              <div className="notice">
-                <Alert tone="info">
-                  Thêm số tài khoản để người chơi chuyển tiền bằng mã QR:{' '}
-                  <Link to="/tai-khoan/ho-so">mở Hồ sơ cá nhân</Link>.
-                </Alert>
+            </button>
+          ))}
+        </div>
+      )}
+
+      <div
+        id="muc-panel"
+        className="stack"
+        role={member ? 'tabpanel' : undefined}
+        aria-labelledby={member ? `muc-${section}` : undefined}
+      >
+        {section === 'thong-tin' && (
+          <>
+            <section className="card" aria-label="Chỗ trống">
+              <div className="action-card__status">
+                <CardTitle icon="users" className="mt-0">
+                  Chỗ trống
+                </CardTitle>
+                <span className="hint">
+                  {post.participants.length}/{total} người
+                </span>
               </div>
-            )}
-            {isAuthor && (post.lateLeaves?.length ?? 0) > 0 && (
-              <div className="notice">
-                <Alert tone="info">
-                  Đã rời sát giờ:{' '}
-                  {post.lateLeaves!.map((l) => `${l.displayName} (${formatClock(l.at)})`).join(', ')}
-                </Alert>
-              </div>
-            )}
-            {post.participants.length === 0 ? (
-              <p className="hint">Chưa có ai. Hãy là người đầu tiên!</p>
-            ) : (
-              <ul className="people">
-                {post.participants.map((p) => (
-                  <li key={p.id}>
-                    <Avatar name={p.displayName} url={p.avatarUrl} size="sm" />
-                    <div className="people__body">
-                      <p className="people__name">{p.displayName}</p>
-                      <p className="people__info">
-                        {p.gender ? GENDER_LABELS[p.gender] : '—'} · {p.level ? LEVEL_LABELS[p.level] : '—'} ·{' '}
-                        {SLOT_LABELS[p.slot]}
-                        {p.attended === false && ' · vắng'}
-                      </p>
-                      {(isAuthor || hasJoined) && <PhoneLinks phone={p.phone} name={p.displayName} />}
-                      {isAuthor && (p.proofs?.length ?? 0) > 0 && (
-                        <p data-testid="people-proofs" className="people__proofs">
-                          {p.pendingProof && <span data-testid="proof-pending" className="badge badge--warn">Chờ xác nhận</span>}
-                          <button
-                            type="button"
-                            className="btn btn--link"
-                            onClick={() => setProofView({ name: p.displayName, urls: p.proofs!.map((x) => x.url) })}
-                          >
-                            Xem ảnh chuyển khoản ({p.proofs!.length})
-                          </button>
-                        </p>
-                      )}
-                    </div>
-                    {(isAuthor || hasJoined) && p.id !== user?.id && (
+              <SeatGrid post={post} />
+              {post.status === 'closed' ? (
+                <p className="hint">Chủ kèo đã hủy kèo này.</p>
+              ) : started ? (
+                <p className="hint">Kèo đã bắt đầu.</p>
+              ) : (
+                isAuthor && <p className="hint">Đây là kèo của bạn.</p>
+              )}
+              <ShareButtons post={post} />
+            </section>
+
+            <article className="card stack">
+              <CardTitle icon="info">Thông tin kèo</CardTitle>
+              <dl className="info-grid">
+                <div>
+                  <InfoLabel icon="user">Chủ kèo</InfoLabel>
+                  <dd data-testid="host-contact" className="info-grid__person">
+                    <Avatar name={post.author.displayName} url={post.author.avatarUrl} size="xs" />
+                    {post.author.displayName}
+                    {hasJoined && <PhoneLinks phone={post.author.phone} name={post.author.displayName} />}
+                    {isAuthor && post.status !== 'closed' && <ContactPhoneEditor post={post} onSaved={setPost} />}
+                    {hasJoined && (
                       <button
                         type="button"
                         className="icon-btn icon-btn--chat"
-                        aria-label={`Nhắn riêng cho ${p.displayName}`}
-                        onClick={() => messageTo(p.id)}
+                        aria-label={`Nhắn riêng cho ${post.author.displayName}`}
+                        onClick={() => messageTo(post.author.id)}
                       >
                         <Icon name="chat" size={18} />
                       </button>
                     )}
-                    {p.paid !== undefined && p.amountDue === 0 && p.attended === false && (
-                      <span className="badge badge--closed">Vắng</span>
-                    )}
-                    {p.paid !== undefined &&
-                      (p.amountDue ?? 0) > 0 &&
-                      (isAuthor && post.status !== 'closed' ? (
-                        <button
-                          type="button"
-                          data-testid="paid-toggle" className={`paid-toggle${p.paid ? ' paid-toggle--on' : ''}${p.paymentStatus === 'owe' ? ' paid-toggle--owe' : ''}`}
-                          aria-pressed={p.paid}
-                          disabled={busy}
-                          onClick={() => togglePaid(p.id, !p.paid)}
-                        >
-                          {p.paymentStatus === 'owe' ? 'Còn thiếu' : p.paid ? 'Đã trả' : 'Chưa trả'}
-                        </button>
-                      ) : (
-                        <span
-                          className={`badge badge--${p.paymentStatus === 'owe' ? 'closed' : p.paid ? 'open' : 'full'}`}
-                        >
-                          {p.paymentStatus === 'owe' ? 'Còn thiếu' : p.paid ? 'Đã trả' : 'Chưa trả'}
-                        </span>
-                      ))}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
+                  </dd>
+                </div>
+                <div>
+                  <InfoLabel icon="court">Sân</InfoLabel>
+                  <dd>{post.courtName}</dd>
+                </div>
+              </dl>
+              {post.note && (
+                <p className="note note--icon">
+                  <Icon name="note" size={16} />
+                  <span>{post.note}</span>
+                </p>
+              )}
+            </article>
 
-          {post.costs && <CostsCard post={post} isAuthor={isAuthor} onSaved={setPost} />}
-          {post.costs && <BillsCard post={post} isAuthor={isAuthor} onSaved={setPost} />}
-          {isAuthor && payment?.canMarkAttendance && (
-            <AttendanceCard
-              key={post.participants.map((p) => `${p.id}${p.attended}`).join()}
-              post={post}
-              onSaved={setPost}
-            />
-          )}
-          {hasJoined && payment && post.status !== 'closed' && (
-            <PaymentCard payment={payment} postId={post.id} onSaved={setPost} />
-          )}
-        </div>
+            {/* Khách và người chưa tham gia: danh sách người chơi ngay ở đây (không có số điện thoại) */}
+            {!member && peopleCard('group')}
+          </>
+        )}
+
+        {section === 'chi-phi' &&
+          (post.costs ? (
+            <>
+              <CostsCard post={post} isAuthor={isAuthor} onSaved={setPost} />
+              <BillsCard post={post} isAuthor={isAuthor} onSaved={setPost} />
+              {isAuthor && payment?.canMarkAttendance && (
+                <AttendanceCard
+                  key={post.participants.map((p) => `${p.id}${p.attended}`).join()}
+                  post={post}
+                  onSaved={setPost}
+                />
+              )}
+            </>
+          ) : (
+            <p className="card hint">Chưa có thông tin chi phí.</p>
+          ))}
+
+        {section === 'thanh-toan' &&
+          (isAuthor ? (
+            peopleCard('pay')
+          ) : post.status === 'closed' ? (
+            <p className="card hint">Kèo đã hủy, không cần thanh toán.</p>
+          ) : (
+            payment && <PaymentCard payment={payment} postId={post.id} onSaved={setPost} />
+          ))}
+
+        {section === 'nhom' && peopleCard('group')}
       </div>
 
       {proofView && (

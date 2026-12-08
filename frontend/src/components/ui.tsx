@@ -43,10 +43,14 @@ export function Avatar({
 }
 
 /** Số tin chưa xem trong vòng đỏ (quá 99 → "99+"); 0 thì không hiện */
-export function CountBadge({ count, className = '' }: { count: number; className?: string }) {
+export function CountBadge({ count, className = '', label }: { count: number; className?: string; label?: string }) {
   if (count <= 0) return null;
   return (
-    <span data-testid="unread-count" className={`count-dot ${className}`.trim()} aria-label={`${count} tin nhắn chưa xem`}>
+    <span
+      data-testid="unread-count"
+      className={`count-dot ${className}`.trim()}
+      aria-label={label ?? `${count} tin nhắn chưa xem`}
+    >
       {count > 99 ? '99+' : count}
     </span>
   );
