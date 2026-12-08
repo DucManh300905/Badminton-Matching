@@ -54,6 +54,8 @@ const tokenOf = async (n) => (await call('POST', '/auth/login', { email: `${n}@e
   const fillPost = async (p, court) => {
     await p.type('#courtName', court);
     await p.select('#district', 'Ba Đình');
+    // Cuộn ô ra giữa màn hình để thanh nút dính ở đáy form không che
+    await p.$eval('#slotsAny', (e) => e.scrollIntoView({ block: 'center' }));
     await p.click('#slotsAny', { clickCount: 3 });
     await p.type('#slotsAny', '3');
     const d = new Date(Date.now() + 2 * 86400e3);
@@ -154,6 +156,7 @@ const tokenOf = async (n) => (await call('POST', '/auth/login', { email: `${n}@e
 
     // 5. Chat riêng Thu → Minh: thấy số liên hệ của kèo chung
     await thu.goto(`${URL}/keo/${postId}`, { waitUntil: 'networkidle0' });
+    await thu.$eval('button[aria-label^="Nhắn riêng cho"]', (e) => e.scrollIntoView({ block: 'center' }));
     await thu.click('button[aria-label^="Nhắn riêng cho"]');
     await thu.waitForFunction(() => location.pathname.startsWith('/lich-su/tin-nhan/d-'));
     await waitText(thu, '0901 234 567');
@@ -161,6 +164,7 @@ const tokenOf = async (n) => (await call('POST', '/auth/login', { email: `${n}@e
     await shot(thu, '6-chat-rieng');
     // Minh nhắn riêng Thu: thấy số hồ sơ vừa lưu của Thu
     await minh.goto(`${URL}/keo/${postId}`, { waitUntil: 'networkidle0' });
+    await minh.$eval('button[aria-label="Nhắn riêng cho Thu"]', (e) => e.scrollIntoView({ block: 'center' }));
     await minh.click('button[aria-label="Nhắn riêng cho Thu"]');
     await minh.waitForFunction(() => location.pathname.startsWith('/lich-su/tin-nhan/d-'));
     await waitText(minh, '0933 444 555');

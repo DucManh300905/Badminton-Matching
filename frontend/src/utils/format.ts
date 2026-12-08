@@ -29,6 +29,20 @@ export function formatClock(iso: string): string {
   return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
+/** Thời lượng kèo: 2 giờ → "2 giờ"; 90 phút → "1,5 giờ"; 45 phút → "45 phút" */
+export function formatDuration(startIso: string, endIso: string): string {
+  const minutes = Math.round((new Date(endIso).getTime() - new Date(startIso).getTime()) / 60000);
+  if (minutes < 60) return `${minutes} phút`;
+  const hours = Math.round((minutes / 60) * 10) / 10;
+  return `${String(hours).replace('.', ',')} giờ`;
+}
+
+/** "T3 08/12" (giờ của máy), dùng ở cột giờ của thẻ kèo trong Lịch sử */
+export function formatDayMonth(iso: string): string {
+  const d = new Date(iso);
+  return `${WEEKDAYS[d.getDay()]} ${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
+}
+
 /** "TB- → TB+" hoặc "TB" nếu chỉ một mức */
 export function formatLevelRange(min: SkillLevel, max: SkillLevel): string {
   return min === max ? LEVEL_LABELS[min] : `${LEVEL_LABELS[min]} → ${LEVEL_LABELS[max]}`;

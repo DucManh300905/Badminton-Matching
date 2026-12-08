@@ -17,13 +17,14 @@ import { Alert, Avatar, CardTitle, Spinner } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 import type { PostDetail } from '../types';
 import { GENDER_LABELS, LEVEL_LABELS } from '../utils/constants';
-import { formatClock, formatLevelRange, formatMoney, formatPrice, formatTimeRange } from '../utils/format';
+import { formatClock, formatDuration, formatLevelRange, formatMoney, formatPrice, toDateInput } from '../utils/format';
+import { dateLabel } from '../utils/postFilter';
 
 const SLOT_LABELS = { male: 'chỗ nam', female: 'chỗ nữ', any: 'chỗ chung' } as const;
 const SLOT_ROWS = [
   ['male', 'Nam'],
   ['female', 'Nữ'],
-  ['any', 'Nam hoặc nữ'],
+  ['any', 'Chung'],
 ] as const;
 
 type Action = 'join' | 'leave' | 'cancel';
@@ -37,6 +38,33 @@ function InfoLabel({ icon, children }: { icon: IconName; children: string }) {
       <Icon name={icon} size={16} />
       {children}
     </dt>
+  );
+}
+
+/** Ô ghế theo loại chỗ (Nam / Nữ / Chung): số chỗ còn và chấm cho từng chỗ, chấm đậm là đã có người */
+function SeatGrid({ post }: { post: PostDetail }) {
+  const rows = SLOT_ROWS.filter(([k]) => post.slots[k] > 0);
+  return (
+    <ul data-testid="seat-grid" className="seat-grid">
+      {rows.map(([k, label]) => {
+        const left = post.remaining[k];
+        const taken = post.slots[k] - left;
+        return (
+          <li key={k} data-testid="seat-cell" className={`seat-cell${left === 0 ? ' seat-cell--full' : ''}`}>
+            <span className="seat-cell__label">{label}</span>
+            <strong>{left > 0 ? `Còn ${left}` : 'Đủ'}</strong>
+            <span className="seat-cell__count">
+              {taken}/{post.slots[k]} người
+            </span>
+            <span className="seat-dots" aria-hidden="true">
+              {Array.from({ length: Math.min(post.slots[k], 12) }, (_, i) => (
+                <i key={i} className={i < taken ? 'seat-dots__on' : undefined} />
+              ))}
+            </span>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
@@ -121,7 +149,7 @@ export default function PostDetailPage() {
         ? { text: 'Đủ người', tone: 'full' }
         : { text: `Còn ${left} chỗ`, tone: 'open' };
 
-  // Nút hành động chính: dùng ở thẻ "Tình trạng" (máy tính) và thanh dính ở đáy (điện thoại)
+  // Nút hành động chính, nằm ở thanh dính đáy trang
   const actionButton = !user ? (
     <Link to="/dang-nhap" state={{ from: `/keo/${post.id}` }} className="btn btn--primary btn--block btn--lg">
       Đăng nhập để tham gia
@@ -137,7 +165,7 @@ export default function PostDetailPage() {
   ) : (
     <button
       type="button"
-      className="btn btn--primary btn--block btn--lg"
+      className="btn btn--accent btn--block btn--lg"
       disabled={busy || post.status !== 'open'}
       onClick={() => act('join')}
     >
@@ -147,11 +175,39 @@ export default function PostDetailPage() {
 
   return (
     <>
-      <PageHeader
-        breadcrumbs={CRUMBS}
-        title={post.courtName}
-        subtitle={`${formatTimeRange(post.startsAt, post.endsAt)} · ${post.district}`}
-      />
+      <PageHeader breadcrumbs={CRUMBS} title={post.courtName} subtitle={post.district} />
+
+      <section data-testid="detail-hero" className="detail-hero" aria-label="Tóm tắt kèo">
+        <div className="detail-hero__top">
+          <span className="detail-hero__day">{dateLabel(
+              toDateInput(new Date(post.startsAt)),
+              toDateInput(new Date(openedAt)),
+              toDateInput(new Date(openedAt + 24 * 3600 * 1000)),
+            )}</span>
+          <span className={`badge badge--${badge.tone}`}>{badge.text}</span>
+        </div>
+        <p className="detail-hero__time">
+          {formatClock(post.startsAt)}–{formatClock(post.endsAt)}
+          <small>{formatDuration(post.startsAt, post.endsAt)}</small>
+        </p>
+        <p className="detail-hero__where">
+          <Icon name="mapPin" size={16} />
+          <span>{post.address ? `${post.address}, ${post.district}` : post.district}</span>
+        </p>
+        <dl className="detail-hero__facts">
+          <div>
+            <dt>Chi phí dự kiến</dt>
+            <dd>
+              {formatPrice(post.pricePerPerson)}
+              {post.pricePerPerson > 0 && <small>/người</small>}
+            </dd>
+          </div>
+          <div>
+            <dt>Trình độ</dt>
+            <dd>{formatLevelRange(post.levelMin, post.levelMax)}</dd>
+          </div>
+        </dl>
+      </section>
 
       <PostCoverBanner post={post} canEdit={isAuthor && post.status !== 'closed'} onSaved={setPost} />
 
@@ -159,17 +215,36 @@ export default function PostDetailPage() {
 
       <div className="detail-layout">
         <div className="stack">
+          <section className="card" aria-label="Chỗ trống">
+            <div className="action-card__status">
+              <CardTitle icon="users" className="mt-0">
+                Chỗ trống
+              </CardTitle>
+              <span className="hint">
+                {post.participants.length}/{total} người
+              </span>
+            </div>
+            <SeatGrid post={post} />
+
+            {actionError && (
+              <div className="notice">
+                <Alert>{actionError}</Alert>
+              </div>
+            )}
+
+            {post.status === 'closed' ? (
+              <p className="hint">Chủ kèo đã hủy kèo này.</p>
+            ) : started ? (
+              <p className="hint">Kèo đã bắt đầu.</p>
+            ) : (
+              isAuthor && <p className="hint">Đây là kèo của bạn.</p>
+            )}
+            <ShareButtons post={post} />
+          </section>
+
           <article className="card stack">
             <CardTitle icon="info">Thông tin kèo</CardTitle>
             <dl className="info-grid">
-              <div>
-                <InfoLabel icon="clock">Thời gian</InfoLabel>
-                <dd>{formatTimeRange(post.startsAt, post.endsAt)}</dd>
-              </div>
-              <div>
-                <InfoLabel icon="mapPin">Khu vực</InfoLabel>
-                <dd>{post.district}</dd>
-              </div>
               <div>
                 <InfoLabel icon="user">Chủ kèo</InfoLabel>
                 <dd data-testid="host-contact" className="info-grid__person">
@@ -190,19 +265,9 @@ export default function PostDetailPage() {
                 </dd>
               </div>
               <div>
-                <InfoLabel icon="level">Trình độ</InfoLabel>
-                <dd>{formatLevelRange(post.levelMin, post.levelMax)}</dd>
+                <InfoLabel icon="court">Sân</InfoLabel>
+                <dd>{post.courtName}</dd>
               </div>
-              <div>
-                <InfoLabel icon="wallet">Chi phí dự kiến</InfoLabel>
-                <dd>{formatPrice(post.pricePerPerson)}/người</dd>
-              </div>
-              {post.address && (
-                <div>
-                  <InfoLabel icon="court">Địa chỉ</InfoLabel>
-                  <dd>{post.address}</dd>
-                </div>
-              )}
             </dl>
             {post.note && (
               <p className="note note--icon">
@@ -321,46 +386,6 @@ export default function PostDetailPage() {
               onSaved={setPost}
             />
           )}
-        </div>
-
-        <div className="stack sticky">
-          <aside className="card" aria-label="Tham gia kèo">
-            <div className="action-card__status">
-              <strong className="icon-text">
-                <Icon name="flag" size={18} />
-                Tình trạng
-              </strong>
-              <span className={`badge badge--${badge.tone}`}>{badge.text}</span>
-            </div>
-            <p className="action-card__price">
-              {formatPrice(post.pricePerPerson)} <span>/ người (dự kiến)</span>
-            </p>
-            <dl className="slot-list">
-              {SLOT_ROWS.filter(([k]) => post.slots[k] > 0).map(([k, label]) => (
-                <div key={k}>
-                  <dt>{label}</dt>
-                  <dd>
-                    còn {post.remaining[k]}/{post.slots[k]}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-
-            {actionError && (
-              <div className="notice">
-                <Alert>{actionError}</Alert>
-              </div>
-            )}
-
-            {post.status === 'closed' ? (
-              <p className="hint">Chủ kèo đã hủy kèo này.</p>
-            ) : started ? (
-              <p className="hint">Kèo đã bắt đầu.</p>
-            ) : (
-              isAuthor && <p className="hint">Đây là kèo của bạn.</p>
-            )}
-            <ShareButtons post={post} />
-          </aside>
           {hasJoined && payment && post.status !== 'closed' && (
             <PaymentCard payment={payment} postId={post.id} onSaved={setPost} />
           )}

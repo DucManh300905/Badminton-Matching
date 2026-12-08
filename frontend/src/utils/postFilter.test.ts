@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EMPTY_FILTER, activeFilters, matchesQuery, readFilter, writeFilter } from './postFilter';
+import { EMPTY_FILTER, activeFilters, groupByDay, matchesQuery, nextDays, readFilter, writeFilter } from './postFilter';
 
 const TODAY = '2026-11-29';
 const TOMORROW = '2026-11-30';
@@ -61,5 +61,29 @@ describe('matchesQuery (ô tìm tên sân)', () => {
   it('thiếu một từ → không khớp; địa chỉ null vẫn chạy', () => {
     expect(matchesQuery(post, 'cau giay long')).toBe(false);
     expect(matchesQuery({ ...post, address: null }, 'tran')).toBe(false);
+  });
+});
+
+describe('dải 7 ngày và nhóm theo ngày (WBS 4.19)', () => {
+  it('nextDays: 7 ngày liên tiếp, qua được cuối tháng / cuối năm', () => {
+    expect(nextDays('2026-12-28')).toEqual([
+      '2026-12-28',
+      '2026-12-29',
+      '2026-12-30',
+      '2026-12-31',
+      '2027-01-01',
+      '2027-01-02',
+      '2027-01-03',
+    ]);
+  });
+
+  it('groupByDay: gom kèo cùng ngày, nhãn Hôm nay / Ngày mai / thứ, ngày', () => {
+    const at = (d: number, h: number) => ({ startsAt: new Date(2026, 11, d, h).toISOString() });
+    const groups = groupByDay([at(8, 17), at(8, 19), at(9, 6), at(10, 18)], '2026-12-08', '2026-12-09');
+    expect(groups.map((g) => [g.label, g.posts.length])).toEqual([
+      ['Hôm nay', 2],
+      ['Ngày mai', 1],
+      ['T5, 10/12', 1],
+    ]);
   });
 });

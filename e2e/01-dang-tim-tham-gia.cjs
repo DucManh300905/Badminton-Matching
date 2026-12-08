@@ -71,6 +71,21 @@ const ok = (c, m) => console.log(`${c ? '[ĐẠT]' : '[LỖI]'} ${m}`);
     await page.click(sel, { clickCount: 3 });
     await page.type(sel, val);
   }
+  // Nút + / − của ô số chỗ
+  // Cuộn phần tử ra giữa màn hình trước khi bấm để thanh nút dính ở đáy form không che
+  const tap = async (sel) => {
+    await page.$eval(sel, (e) => e.scrollIntoView({ block: 'center' }));
+    await page.click(sel);
+  };
+  await tap('button[aria-label="Thêm một chỗ Chung"]');
+  await tap('button[aria-label="Thêm một chỗ Chung"]');
+  await tap('button[aria-label="Bớt một chỗ Chung"]');
+  ok((await page.$eval('#slotsAny', (e) => e.value)) === '1', 'Nút + / − đổi số chỗ (0 → 2 → 1)');
+  await tap('button[aria-label="Bớt một chỗ Chung"]');
+  // Dải trình độ (mặc định TB- → TB+): bấm "TB" trong khoảng → thu đầu dưới lên TB
+  await tap('[data-testid=level-range] button[aria-label="TB"]');
+  const lv = await page.$eval('#levelMin', (e) => e.value) + '-' + (await page.$eval('#levelMax', (e) => e.value));
+  ok(lv === 'TB-TB_PLUS', `Dải trình độ cập nhật hai ô chọn: ${lv}`);
 
   // Đổi sang ngày mai để kèo chắc chắn ở tương lai
   const d = new Date(Date.now() + 86400e3);

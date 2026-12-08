@@ -10,12 +10,12 @@
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
-  min-height: 36px;
+  min-height: 40px;
   padding: 6px 14px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--card);
-  color: var(--ink);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--r-pill);
+  background: var(--color-surface);
+  color: var(--color-heading);
   font: inherit;
   font-size: 14px;
   font-weight: 500;
@@ -25,9 +25,9 @@
 }
 
 .chip--on {
-  border-color: var(--green-600);
-  background: var(--green-600);
-  color: #fff;
+  border-color: var(--color-strong);
+  background: var(--color-strong);
+  color: var(--color-on-strong);
 }
 
 /* Ô chọn ngày / khu vực phủ trong suốt lên chip: chạm vào là mở bộ chọn của điện thoại */
@@ -113,7 +113,7 @@
   padding: 0 6px;
   border-radius: 999px;
   background: var(--green-600);
-  color: #fff;
+  color: var(--color-on-primary);
   font-size: 12px;
   font-weight: 700;
 }
@@ -154,7 +154,7 @@
   position: fixed;
   inset: 0;
   z-index: 95;
-  background: rgba(8, 20, 14, 0.45);
+  background: var(--color-scrim);
 }
 
 .filter-panel {
@@ -166,11 +166,22 @@
   display: flex;
   flex-direction: column;
   max-height: 85vh;
-  border-radius: 18px 18px 0 0;
-  background: var(--card);
-  box-shadow: var(--shadow);
+  border-radius: var(--r-sheet) var(--r-sheet) 0 0;
+  background: var(--color-surface);
+  box-shadow: var(--elev-sheet);
   outline: none;
-  animation: filter-up 0.2s ease-out;
+  animation: filter-up var(--dur) var(--ease);
+}
+
+/* Thanh kéo trên đầu bảng trượt (điện thoại) */
+.filter-panel::before {
+  content: '';
+  align-self: center;
+  width: 40px;
+  height: 5px;
+  margin-top: 10px;
+  border-radius: 3px;
+  background: var(--color-line-strong);
 }
 
 @keyframes filter-up {
@@ -194,7 +205,9 @@
 
 .filter-panel__title {
   margin: 0;
-  font-size: 18px;
+  font-size: var(--text-lg);
+  font-weight: 800;
+  color: var(--color-heading);
 }
 
 .filter-panel__body {
@@ -248,34 +261,30 @@
   flex: 1;
 }
 
-/* Máy tính: bảng xổ xuống ngay dưới nút "Bộ lọc", nền phía sau trong suốt */
+.filter-panel__foot .btn--accent {
+  flex: 2;
+}
+
+/* Máy tính: hộp thoại giữa màn hình (cùng nội dung với bảng trượt của điện thoại) */
 @media (min-width: 1024px) {
-  .filter-backdrop {
-    background: transparent;
+  .filter-panel {
+    top: 50%;
+    right: auto;
+    bottom: auto;
+    left: calc(50% + var(--rail-width) / 2);
+    width: 520px;
+    max-height: 80vh;
+    border-radius: var(--r-card);
+    box-shadow: var(--elev-pop);
+    transform: translate(-50%, -50%);
+    animation: none;
   }
 
-  .filter-panel {
-    position: absolute;
-    top: calc(100% + 8px);
-    right: 0;
-    bottom: auto;
-    left: auto;
-    width: 520px;
-    max-height: 70vh;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    animation: none;
+  .filter-panel::before {
+    display: none;
   }
 
   .filter-panel__foot {
     padding-bottom: 12px;
-  }
-
-  .filter-panel__foot .btn {
-    flex: 0 0 auto;
-  }
-
-  .filter-panel__foot .btn--primary {
-    margin-left: auto;
   }
 }

@@ -102,8 +102,11 @@ export function PostCoverBanner({
     run(() => postsApi.uploadCover(post.id, file));
   }
 
+  // Chưa có ảnh: người xem không thấy khối trống; chủ kèo thấy một dải thấp kèm nút thêm ảnh
+  if (!post.coverUrl && !canEdit) return null;
+
   return (
-    <div className="cover-banner">
+    <div className={`cover-banner${post.coverUrl ? '' : ' cover-banner--empty'}`}>
       <Cover url={post.coverUrl} className="cover--banner" />
       {canEdit && (
         <div className="cover-banner__tools">

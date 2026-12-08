@@ -1,40 +1,4 @@
 :root[data-theme='dark'] {
-  --green-800: #9be7bd;
-  --green-700: #5fd394;
-  --green-500: #1fae5e;
-  --green-400: #35c372;
-  --green-100: #1b3a2a;
-  --green-50: #15281e;
-
-  --ink: #e3ece7;
-  --muted: #95a89d;
-  --line: #2a3a32;
-  --bg: #0e1612;
-  --card: #17221c;
-
-  --amber-soft: #352b12;
-  --danger: #f07a6e;
-  --danger-soft: #3a1d1a;
-  --info-soft: #162736;
-
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4), 0 2px 8px rgba(0, 0, 0, 0.25);
-  --shadow: 0 4px 6px rgba(0, 0, 0, 0.3), 0 12px 28px rgba(0, 0, 0, 0.45);
-
-  --glass: rgba(23, 34, 28, 0.94);
-  --line-strong: #3a4c42;
-  --input-disabled: #1d2a23;
-  --neutral-soft: #24322b;
-  --track: #24322b;
-  --bar-soft: #2f6b4a;
-  --warn-ink: #f2c66b;
-  --danger-line: #6b2c26;
-  --danger-ink: #f3a198;
-  --info-line: #2b4a66;
-  --info-ink: #9cc8ef;
-  color-scheme: dark;
-}
-
-:root[data-theme='dark'] {
   --color-bg: #0e1713;
   --color-surface: #16231d;
   --color-surface-2: #1c2c25;
@@ -47,35 +11,35 @@
   --color-on-strong: #eef3ef;
   --color-primary: #6fcf97;
   --color-primary-soft: #1c3528;
+  --color-primary-line: #24483a;
+  --color-primary-mid: #3fae72;
+  --color-primary-ink: #a7e3c1;
   --color-on-primary: #0e1713;
+  --color-on-danger: #1a0d0b;
   --color-warn: #f2c66b;
   --color-warn-soft: #352b12;
   --color-danger: #f3a198;
   --color-danger-soft: #3a1d1a;
+  --color-danger-line: #6b2c26;
   --color-info: #9cc8ef;
   --color-info-soft: #162736;
+  --color-info-line: #2b4a66;
   --color-scrim: rgba(0, 0, 0, 0.6);
+  --color-glass: rgba(14, 23, 19, 0.9);
   --color-focus: #c6ee45;
   --elev-sheet: 0 -8px 32px rgba(0, 0, 0, 0.5);
   --elev-pop: 0 12px 32px rgba(0, 0, 0, 0.5);
+  color-scheme: dark;
 }
+
+/*
+ * Chế độ tối (WBS 4.12): <html data-theme="dark"> do utils/theme.ts đặt (Sáng / Tối / Theo máy).
+ * Chỉ đổi bộ biến --color-*; biến cũ (--ink, --green-*…) trỏ sang bộ biến này nên tự đổi theo.
+ */
 
 /* Khi in (hóa đơn) luôn dùng màu sáng */
 @media print {
   :root[data-theme='dark'] {
-    --green-800: #06622f;
-    --green-700: #0a7a3c;
-    --green-500: #1caa5b;
-    --green-400: #2fc06f;
-    --green-100: #d7f2e2;
-    --green-50: #ecf8f1;
-    --ink: #1b2a22;
-    --muted: #6c7d74;
-    --line: #e3ece6;
-    --bg: #ffffff;
-    --card: #ffffff;
-    --line-strong: #cfdcd4;
-    --danger: #d23b2e;
     --color-bg: #ffffff;
     --color-surface: #ffffff;
     --color-surface-2: #efeee7;
@@ -84,9 +48,21 @@
     --color-heading: #10241b;
     --color-text: #1b2b23;
     --color-muted: #647067;
+    --color-strong: #10241b;
+    --color-on-strong: #ffffff;
     --color-primary: #1f6f4a;
     --color-primary-soft: #e3f0e8;
+    --color-primary-line: #cfe3d6;
+    --color-primary-mid: #2e8a5e;
+    --color-primary-ink: #154d34;
+    --color-warn: #a15c07;
+    --color-warn-soft: #fbefd9;
     --color-danger: #b42318;
+    --color-danger-soft: #fbe6e3;
+    --color-danger-line: #f1c4be;
+    --color-info: #1d5fa8;
+    --color-info-soft: #e4eef9;
+    --color-info-line: #c5d9ef;
     color-scheme: light;
   }
 }

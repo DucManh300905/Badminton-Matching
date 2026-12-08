@@ -137,6 +137,8 @@ const tokenOf = async (n) => (await call('POST', '/auth/login', { email: `${n}@e
 
   // 5. Nhắn riêng: Lan bấm biểu tượng tin nhắn cạnh Minh trong trang kèo
   await B.goto(postUrl, { waitUntil: 'networkidle0' });
+  // Cuộn nút ra giữa màn hình để thanh hành động dính ở đáy không che
+  await B.$eval('button[aria-label="Nhắn riêng cho Minh"]', (e) => e.scrollIntoView({ block: 'center' }));
   await B.click('button[aria-label="Nhắn riêng cho Minh"]');
   await B.waitForSelector('[data-testid=chat-composer] textarea');
   ok(B.url().includes('/lich-su/tin-nhan/d-'), 'Lan mở nhắn riêng với Minh từ trang kèo');

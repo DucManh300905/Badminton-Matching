@@ -37,8 +37,17 @@ describe('PostCard', () => {
     expect(screen.getByText('Còn 2 chỗ')).toBeInTheDocument();
     expect(screen.getByText('1 nam · 1 nữ')).toBeInTheDocument();
     expect(screen.getByText(/TB- → TB\+/)).toBeInTheDocument();
-    expect(screen.getByText(/50\.000đ\/người/)).toBeInTheDocument();
-    expect(screen.getByText('T6, 13/11 · 19:00–21:00')).toBeInTheDocument();
+    expect(screen.getByText('50.000đ')).toBeInTheDocument();
+    // Cột giờ: giờ bắt đầu + thời lượng
+    expect(screen.getByText('19:00')).toBeInTheDocument();
+    expect(screen.getByText('2 giờ')).toBeInTheDocument();
+    expect(screen.getByText('Cầu Giấy')).toBeInTheDocument();
+  });
+
+  it('vạch số chỗ: 3 chỗ, 1 chỗ đã có người', () => {
+    const { container } = renderCard(base);
+    expect(container.querySelectorAll('.seat-pips i')).toHaveLength(3);
+    expect(container.querySelectorAll('.seat-pips__on')).toHaveLength(1);
   });
 
   it('hiển thị "Đủ người" khi kèo đã đủ', () => {
@@ -60,18 +69,19 @@ describe('PostCard – trạng thái', () => {
       </MemoryRouter>,
     );
     expect(screen.getByText('Đã diễn ra')).toBeInTheDocument();
+    // Lịch sử: cột trái hiện ngày thay cho thời lượng
+    expect(screen.getByText('13/11')).toBeInTheDocument();
   });
 });
 
 describe('PostCard – ảnh (WBS 4.9)', () => {
-  it('chưa có ảnh bìa → dải màu mặc định; chủ kèo chưa có ảnh → chữ cái đầu', () => {
+  it('chưa có ảnh bìa → không có ô ảnh (bỏ dải màu trang trí); chủ kèo chưa có ảnh → chữ cái đầu', () => {
     const { container } = renderCard(base);
-    expect(container.querySelector('.cover--empty')).not.toBeNull();
-    expect(container.querySelector('.cover img')).toBeNull();
+    expect(container.querySelector('.cover')).toBeNull();
     expect(container.querySelector('.avatar')?.textContent).toBe('M');
   });
 
-  it('có ảnh bìa và ảnh đại diện → hiện đúng ảnh', () => {
+  it('có ảnh bìa và ảnh đại diện → hiện ảnh nhỏ và ảnh đại diện', () => {
     const { container } = renderCard({
       ...base,
       coverUrl: '/uploads/covers/a.webp',

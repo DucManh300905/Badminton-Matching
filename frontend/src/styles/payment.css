@@ -28,11 +28,11 @@
 .paid-toggle--on {
   border-color: var(--green-600);
   background: var(--green-600);
-  color: #fff;
+  color: var(--color-on-primary);
 }
 
 .paid-toggle--on:hover:not(:disabled) {
-  color: #fff;
+  color: var(--color-on-primary);
 }
 
 .paid-toggle:disabled {

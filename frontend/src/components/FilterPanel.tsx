@@ -154,7 +154,7 @@ export default function FilterPanel({ value, today, tomorrow, loggedIn, onApply,
           >
             Xóa tất cả
           </button>
-          <button type="button" className="btn btn--primary" onClick={() => onApply(draft)}>
+          <button type="button" className="btn btn--accent" onClick={() => onApply(draft)}>
             Áp dụng
           </button>
         </div>

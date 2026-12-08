@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
 import { toApiError } from '../api/client';
 import { postsApi } from '../api/posts';
-import Icon, { type IconName } from '../components/Icon';
+import Icon from '../components/Icon';
 import PageHeader from '../components/PageHeader';
 import { CoverPicker } from '../components/PostCover';
 import { useAuth } from '../context/AuthContext';
@@ -13,17 +13,64 @@ import { emptyPostForm, formToInput, type PostFormValues } from '../utils/postFo
 const SLOT_INPUTS = [
   ['slotsMale', 'Nam'],
   ['slotsFemale', 'Nữ'],
-  ['slotsAny', 'Nam hoặc nữ'],
+  ['slotsAny', 'Chung'],
 ] as const;
 
-/** Tiêu đề từng phần của biểu mẫu, kèm icon */
-function SectionTitle({ icon, children, as: Tag = 'h2' }: { icon: IconName; children: string; as?: 'h2' | 'legend' }) {
+const MAX_SLOTS = 20;
+
+/** Tiêu đề từng nhóm của biểu mẫu, đánh số 1-2-3 */
+function StepTitle({ n, children, note }: { n: number; children: string; note?: string }) {
   return (
-    <Tag className="form-section__title icon-text">
-      <Icon name={icon} size={18} />
+    <h2 className="form-step__title">
+      <span className="form-step__num" aria-hidden="true">
+        {n}
+      </span>
       {children}
-    </Tag>
+      {note && <span className="label__note">{note}</span>}
+    </h2>
   );
+}
+
+/** Ô số có nút − / + (vẫn gõ được số trực tiếp) */
+function Stepper({ id, label, value, onChange }: { id: string; label: string; value: string; onChange: (v: string) => void }) {
+  const n = Number(value) || 0;
+  const step = (d: number) => onChange(String(Math.min(MAX_SLOTS, Math.max(0, n + d))));
+  return (
+    <div className="stepper">
+      <label htmlFor={id} className="stepper__label">
+        {label}
+      </label>
+      <div className="stepper__row">
+        <button type="button" className="stepper__btn" aria-label={`Bớt một chỗ ${label}`} disabled={n <= 0} onClick={() => step(-1)}>
+          <Icon name="minus" size={18} />
+        </button>
+        <input
+          id={id}
+          type="number"
+          inputMode="numeric"
+          min={0}
+          max={MAX_SLOTS}
+          className="stepper__input"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+        />
+        <button type="button" className="stepper__btn" aria-label={`Thêm một chỗ ${label}`} disabled={n >= MAX_SLOTS} onClick={() => step(1)}>
+          <Icon name="plus" size={18} />
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Dải trình độ: bấm một mức ngoài khoảng đang chọn để nới tới mức đó,
+ * bấm mức trong khoảng để thu đầu gần hơn về mức đó. Hai ô chọn bên dưới để chỉnh chính xác.
+ */
+function nextRange(min: number, max: number, i: number): [number, number] {
+  if (i < min) return [i, max];
+  if (i > max) return [min, i];
+  if (min === max) return [i, i];
+  return i - min <= max - i ? [i, max] : [min, i];
 }
 
 export default function PostNewPage() {
@@ -38,6 +85,13 @@ export default function PostNewPage() {
 
   function set<K extends keyof PostFormValues>(key: K, value: PostFormValues[K]) {
     setForm((f) => ({ ...f, [key]: value }));
+  }
+
+  const levelMinIdx = SKILL_LEVELS.indexOf(form.levelMin);
+  const levelMaxIdx = SKILL_LEVELS.indexOf(form.levelMax);
+  function pickLevel(i: number) {
+    const [lo, hi] = nextRange(levelMinIdx, Math.max(levelMinIdx, levelMaxIdx), i);
+    setForm((f) => ({ ...f, levelMin: SKILL_LEVELS[lo], levelMax: SKILL_LEVELS[hi] }));
   }
 
   async function handleSubmit(e: FormEvent) {
@@ -78,7 +132,7 @@ export default function PostNewPage() {
         )}
 
         <section className="form-section">
-          <SectionTitle icon="court">Sân và thời gian</SectionTitle>
+          <StepTitle n={1}>Sân và giờ chơi</StepTitle>
           <div className="grid-2">
             <div className="field">
               <label htmlFor="courtName" className="label">
@@ -124,20 +178,20 @@ export default function PostNewPage() {
             />
             <FieldError message={fields.address} />
           </div>
-          <div className="grid-3">
-            <div className="field">
-              <label htmlFor="date" className="label">
-                Ngày *
-              </label>
-              <input
-                id="date"
-                type="date"
-                required
-                className="input"
-                value={form.date}
-                onChange={(e) => set('date', e.target.value)}
-              />
-            </div>
+          <div className="field">
+            <label htmlFor="date" className="label">
+              Ngày *
+            </label>
+            <input
+              id="date"
+              type="date"
+              required
+              className="input"
+              value={form.date}
+              onChange={(e) => set('date', e.target.value)}
+            />
+          </div>
+          <div className="grid-2 grid-2--keep">
             <div className="field">
               <label htmlFor="startTime" className="label">
                 Bắt đầu *
@@ -170,90 +224,94 @@ export default function PostNewPage() {
         </section>
 
         <section className="form-section">
-          <SectionTitle icon="level">Trình độ và chi phí</SectionTitle>
-          <div className="grid-3">
-            <div className="field">
-              <label htmlFor="levelMin" className="label">
-                Trình độ từ
-              </label>
-              <select
-                id="levelMin"
-                className="input"
-                value={form.levelMin}
-                onChange={(e) => set('levelMin', e.target.value as SkillLevel)}
-              >
-                {SKILL_LEVELS.map((l) => (
-                  <option key={l} value={l}>
-                    {LEVEL_LABELS[l]}
-                  </option>
-                ))}
-              </select>
-              <FieldError message={fields.levelMin} />
-            </div>
-            <div className="field">
-              <label htmlFor="levelMax" className="label">
-                Đến
-              </label>
-              <select
-                id="levelMax"
-                className="input"
-                value={form.levelMax}
-                onChange={(e) => set('levelMax', e.target.value as SkillLevel)}
-              >
-                {SKILL_LEVELS.map((l) => (
-                  <option key={l} value={l}>
-                    {LEVEL_LABELS[l]}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="field">
-              <label htmlFor="price" className="label">
-                Chi phí dự kiến mỗi người (đồng)
-              </label>
-              <input
-                id="price"
-                type="number"
-                min={0}
-                step={1000}
-                className="input"
-                value={form.pricePerPerson}
-                onChange={(e) => set('pricePerPerson', e.target.value)}
-              />
-              <FieldError message={fields.pricePerPerson} />
-            </div>
-          </div>
-        </section>
-
-        <section className="form-section">
           <fieldset>
-            <SectionTitle icon="users" as="legend">
-              Cần thêm bao nhiêu người?
-            </SectionTitle>
-            <div className="grid-3 grid-3--even">
+            <legend className="sr-only">Cần thêm bao nhiêu người?</legend>
+            <StepTitle n={2}>Người chơi và chi phí</StepTitle>
+            <p className="label" aria-hidden="true">Cần thêm bao nhiêu người?</p>
+            <div className="stepper-grid">
               {SLOT_INPUTS.map(([key, label]) => (
-                <div key={key} className="field">
-                  <label htmlFor={key} className="label">
-                    {label}
-                  </label>
-                  <input
-                    id={key}
-                    type="number"
-                    min={0}
-                    max={20}
-                    className="input"
-                    value={form[key]}
-                    onChange={(e) => set(key, e.target.value)}
-                  />
-                </div>
+                <Stepper key={key} id={key} label={label} value={form[key]} onChange={(v) => set(key, v)} />
               ))}
             </div>
             <FieldError message={fields.slots} />
           </fieldset>
+
+          <div className="field">
+            <p className="label" id="level-range-label">
+              Trình độ
+            </p>
+            <div data-testid="level-range" className="level-range" role="group" aria-labelledby="level-range-label">
+              {SKILL_LEVELS.map((l, i) => {
+                const on = i >= levelMinIdx && i <= levelMaxIdx;
+                return (
+                  <button
+                    key={l}
+                    type="button"
+                    className={`level-range__step${on ? ' level-range__step--on' : ''}`}
+                    aria-pressed={on}
+                    aria-label={LEVEL_LABELS[l]}
+                    title={LEVEL_LABELS[l]}
+                    onClick={() => pickLevel(i)}
+                  />
+                );
+              })}
+            </div>
+            <div className="level-range__ends">
+              <label className="level-range__end">
+                <span>Từ</span>
+                <select
+                  id="levelMin"
+                  className="input"
+                  value={form.levelMin}
+                  onChange={(e) => set('levelMin', e.target.value as SkillLevel)}
+                >
+                  {SKILL_LEVELS.map((l) => (
+                    <option key={l} value={l}>
+                      {LEVEL_LABELS[l]}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="level-range__end">
+                <span>Đến</span>
+                <select
+                  id="levelMax"
+                  className="input"
+                  value={form.levelMax}
+                  onChange={(e) => set('levelMax', e.target.value as SkillLevel)}
+                >
+                  {SKILL_LEVELS.map((l) => (
+                    <option key={l} value={l}>
+                      {LEVEL_LABELS[l]}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            <FieldError message={fields.levelMin} />
+          </div>
+
+          <div className="field">
+            <label htmlFor="price" className="label">
+              Chi phí dự kiến mỗi người (đồng)
+            </label>
+            <input
+              id="price"
+              type="number"
+              min={0}
+              step={1000}
+              className="input"
+              value={form.pricePerPerson}
+              onChange={(e) => set('pricePerPerson', e.target.value)}
+            />
+            <FieldError message={fields.pricePerPerson} />
+          </div>
         </section>
 
         <section className="form-section">
-          <SectionTitle icon="phone">Liên hệ</SectionTitle>
+          <StepTitle n={3} note="(không bắt buộc)">
+            Thêm cho kèo
+          </StepTitle>
           <div className="field">
             <label htmlFor="contactPhone" className="label">
               Số điện thoại liên hệ <span className="label__note">(không bắt buộc)</span>
@@ -284,14 +342,14 @@ export default function PostNewPage() {
               </label>
             )}
           </div>
-        </section>
 
-        <section className="form-section">
-          <SectionTitle icon="image">Ảnh bìa</SectionTitle>
-          <CoverPicker file={cover} onChange={setCover} />
-        </section>
+          <div className="field">
+            <p className="label">
+              <IconText icon="image">Ảnh bìa</IconText>
+            </p>
+            <CoverPicker file={cover} onChange={setCover} />
+          </div>
 
-        <section className="form-section">
           <div className="field">
             <label htmlFor="note" className="label">
               <IconText icon="note">Ghi chú</IconText>
@@ -310,7 +368,7 @@ export default function PostNewPage() {
           <button type="button" className="btn btn--outline" onClick={() => navigate(-1)}>
             Hủy
           </button>
-          <button type="submit" className="btn btn--primary" disabled={submitting}>
+          <button type="submit" className="btn btn--accent" disabled={submitting}>
             {submitting ? 'Đang đăng…' : 'Đăng kèo'}
           </button>
         </div>
