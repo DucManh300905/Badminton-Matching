@@ -53,11 +53,16 @@ const postBody = (court, startsAt, slots = { any: 2 }) => ({
     // 1. Chi tiêu theo tháng: Lan có kèo mẫu đã diễn ra (sân 240k + nước 30k chia 3 → 90k)
     const lan = await open('lan', MOBILE);
     await lan.goto(URL + '/lich-su', { waitUntil: 'networkidle0' });
-    await lan.waitForSelector('.spending');
-    const bars = await lan.$$eval('.spending__bar', (b) => b.length);
+    await lan.waitForSelector('[data-testid=spending]');
+    const bars = await lan.$$eval('[data-testid=spending-bar]', (b) => b.length);
     ok(bars === 6, `Lịch sử: thẻ chi tiêu 6 tháng (${bars} cột)`);
-    ok((await lan.$eval('.spending', (e) => e.innerText)).includes('6 tháng: 90.000đ'), 'Chi tiêu 6 tháng của Lan = 90.000đ (phần theo từng khoản của kèo đã diễn ra)');
+    ok((await lan.$eval('[data-testid=spending]', (e) => e.innerText)).includes('6 tháng: 90.000đ'), 'Chi tiêu 6 tháng của Lan = 90.000đ (phần theo từng khoản của kèo đã diễn ra)');
     await shot(lan, 'chi-tieu');
+    const groups = await lan.$$eval('[data-testid=history-group]', (g) => g.map((e) => e.getAttribute('aria-label')));
+    ok(
+      groups.includes('Đã diễn ra') && groups.every((g, i) => ['Sắp diễn ra', 'Đã diễn ra'][i] === g || (i === 0 && g === 'Đã diễn ra')),
+      `Lịch sử chia nhóm "Sắp diễn ra" trước, "Đã diễn ra" sau: ${groups.join(', ')}`,
+    );
 
     // 2. BR-19: Thu đăng tới khi chạm giới hạn 3 kèo chưa diễn ra, rồi thử đăng thêm trên giao diện
     const thu = await tokenOf('thu');
@@ -99,14 +104,14 @@ const postBody = (court, startsAt, slots = { any: 2 }) => ({
     ok(true, 'Lan rời kèo trước giờ chơi 90 phút');
 
     const minh = await open('minh', DESK);
-    await minh.goto(`${URL}/keo/${postId}`, { waitUntil: 'networkidle0' });
+    await minh.goto(`${URL}/keo/${postId}?muc=nhom`, { waitUntil: 'networkidle0' });
     await waitText(minh, 'Đã rời sát giờ');
     ok(/Đã rời sát giờ: Lan \(\d\d:\d\d\)/.test(await text(minh)), 'Chủ kèo thấy "Đã rời sát giờ: Lan (giờ:phút)" ở chi tiết kèo');
     const unread = (await call('GET', '/chats/unread', null, minhTok)).data.count;
     ok(unread >= 1, `Chủ kèo có tin chưa đọc (${unread})`);
     await minh.goto(`${URL}/lich-su/tin-nhan/p-${postId}`, { waitUntil: 'networkidle0' });
-    await minh.waitForSelector('.chat__system');
-    const sys = await minh.$eval('.chat__system', (e) => e.innerText);
+    await minh.waitForSelector('[data-testid=chat-system]');
+    const sys = await minh.$eval('[data-testid=chat-system]', (e) => e.innerText);
     ok(/Lan đã rời kèo lúc \d\d:\d\d \(sát giờ\)\. Kèo mở lại 1 chỗ nữ\./.test(sys), `Tin tự động trong nhóm: "${sys}"`);
     await shot(minh, 'roi-sat-gio');
 

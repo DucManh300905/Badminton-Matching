@@ -111,47 +111,51 @@ const today = () => {
   const logText = () => (BACKEND_LOG ? fs.readFileSync(BACKEND_LOG, 'utf8') : '');
 
   // 1. Thanh dưới, thanh trên
-  const tabs = await B.$$eval('.tabbar .tab__label', (x) => x.map((e) => e.textContent));
+  const tabs = await B.$$eval('[data-testid=tabbar] [data-testid=tab-label]', (x) => x.map((e) => e.textContent));
   ok(JSON.stringify(tabs) === JSON.stringify(['Tìm kèo', 'Lịch sử', 'Đăng kèo', 'Kho cầu', 'Tổng quan']), `Thanh dưới mặc định: ${tabs.join(', ')}`);
-  const nav = await A.$$eval('.navbar__link', (x) => x.map((e) => e.textContent.trim()));
-  ok(!nav.includes('Hôm nay'), `Thanh trên máy tính không còn "Hôm nay": ${nav.join(', ')}`);
+  const nav = await A.$$eval('[data-testid=rail-link]', (x) => x.map((e) => e.textContent.trim()));
+  ok(!nav.includes('Hôm nay'), `Thanh trái máy tính không có "Hôm nay": ${nav.join(', ')}`);
   // Bộ lọc ngày (chip "Hôm nay", "Chọn ngày") nay nằm trong bảng "Bộ lọc": xem 10-tim-keo-bo-loc.cjs
 
   // 2. Số điện thoại: người chơi thấy số của chủ kèo (gọi, Zalo)
   await B.goto(postUrl, { waitUntil: 'networkidle0' });
-  const call0 = await B.$eval('.info-grid__person .phone-links__call', (e) => e.getAttribute('href')).catch(() => null);
-  const zalo = await B.$eval('.info-grid__person .phone-links__zalo', (e) => e.getAttribute('href')).catch(() => null);
+  const call0 = await B.$eval('[data-testid=host-contact] [data-testid=phone-call]', (e) => e.getAttribute('href')).catch(() => null);
+  const zalo = await B.$eval('[data-testid=host-contact] [data-testid=phone-zalo]', (e) => e.getAttribute('href')).catch(() => null);
   ok(call0 === 'tel:0912000001' && zalo === 'https://zalo.me/0912000001', `Người chơi thấy số chủ kèo: ${call0}, ${zalo}`);
   const guest = await open('guest', MOBILE, false);
   await guest.goto(postUrl, { waitUntil: 'networkidle0' });
-  ok(!(await guest.$('.phone-links')), 'Khách không thấy số điện thoại');
+  ok(!(await guest.$('[data-testid=phone-links]')), 'Khách không thấy số điện thoại');
 
   // 3. Ảnh chuyển khoản → chủ kèo nhận email, thấy "Chờ xác nhận"
   const before = logText().length;
+  await B.goto(postUrl + '?muc=thanh-toan', { waitUntil: 'networkidle0' });
   const input = await B.$('input[aria-label="Chọn ảnh chuyển khoản"]');
   await input.uploadFile(path.join(FIX, 'avatar.jpg'));
   await waitText(B, 'Chờ chủ kèo xác nhận');
-  ok((await B.$$('.proofs-box .bill-grid__thumb img')).length === 1, 'Lan gửi ảnh chuyển khoản → "Chờ chủ kèo xác nhận"');
+  ok((await B.$$('[data-testid=proofs-box] [data-testid=bill-thumb] img')).length === 1, 'Lan gửi ảnh chuyển khoản → "Chờ chủ kèo xác nhận"');
   await shot(B, 'm-gui-anh-ck');
   await sleep(500);
   const mailLog = logText().slice(before);
   ok(mailLog.includes('Lan đã gửi ảnh chuyển khoản') && mailLog.includes('m***@example.com') && !mailLog.includes('minh@example.com'), 'Chủ kèo được gửi email "Lan đã gửi ảnh chuyển khoản"; log che email (m***@example.com)');
   await A.goto(postUrl, { waitUntil: 'networkidle0' });
-  ok(!!(await A.$('.people__proofs .badge--warn')), 'Chủ kèo thấy nhãn "Chờ xác nhận" cạnh Lan');
+  const badge = await A.$eval('[data-testid=detail-tabs] [data-testid=unread-count]', (e) => e.textContent).catch(() => null);
+  ok(badge === '1', `Mục "Thanh toán" của chủ kèo có số ảnh chờ xác nhận: ${badge}`);
+  await A.goto(postUrl + '?muc=thanh-toan', { waitUntil: 'networkidle0' });
+  ok(!!(await A.$('[data-testid=people-proofs] [data-testid=proof-pending]')), 'Chủ kèo thấy nhãn "Chờ xác nhận" cạnh Lan');
   await clickText(A, 'button', 'Xem ảnh chuyển khoản (1)');
-  await A.waitForSelector('.lightbox img');
+  await A.waitForSelector('[data-testid=lightbox] img');
   await shot(A, 'd-xem-anh-ck');
   await A.keyboard.press('Escape');
   await A.click('.paid-toggle');
-  await A.waitForFunction(() => !document.querySelector('.people__proofs .badge--warn'), { timeout: 4000 });
+  await A.waitForFunction(() => !document.querySelector('[data-testid=people-proofs] [data-testid=proof-pending]'), { timeout: 4000 });
   ok(true, 'Chủ kèo bấm "Đã trả" → hết "Chờ xác nhận"');
 
   // 4. Hóa đơn: QR + tải PDF (cả khi đang ở chế độ tối)
   await A.evaluate(() => localStorage.setItem('bm-theme', 'dark'));
   await A.goto(`${postUrl}/hoa-don`, { waitUntil: 'networkidle0' });
-  ok(!!(await A.$('.invoice__qr img')), 'Hóa đơn của chủ kèo có mã QR (không ghi số tiền)');
-  const qrCaptionA = await A.$eval('.invoice__qr figcaption', (e) => e.textContent);
-  await A.click('.invoice-toolbar .btn--primary');
+  ok(!!(await A.$('[data-testid=invoice-qr] img')), 'Hóa đơn của chủ kèo có mã QR (không ghi số tiền)');
+  const qrCaptionA = await A.$eval('[data-testid=invoice-qr] figcaption', (e) => e.textContent);
+  await A.click('[data-testid=invoice-pdf]');
   const deadline = Date.now() + 20000;
   let pdfFile = null;
   while (Date.now() < deadline && !pdfFile) {
@@ -166,12 +170,12 @@ const today = () => {
   ok((await A.evaluate(() => document.documentElement.dataset.theme)) === 'dark', 'Tạo PDF xong vẫn giữ chế độ tối trên màn hình');
   await A.evaluate(() => localStorage.removeItem('bm-theme'));
   await B.goto(`${postUrl}/hoa-don`, { waitUntil: 'networkidle0' });
-  const qrCaptionB = await B.$eval('.invoice__qr figcaption', (e) => e.textContent).catch(() => '');
+  const qrCaptionB = await B.$eval('[data-testid=invoice-qr] figcaption', (e) => e.textContent).catch(() => '');
   ok(qrCaptionA.includes('nhập số tiền') && qrCaptionB.includes('nhập số tiền'), `QR: chủ kèo "${qrCaptionA}"; Lan đã trả đủ → "${qrCaptionB}"`);
-  ok(!(await B.$eval('.invoice-toolbar__print', (e) => getComputedStyle(e).display !== 'none')), 'Điện thoại: không còn nút "In", chỉ có "Tải PDF"');
+  ok(!(await B.$eval('[data-testid=invoice-print]', (e) => getComputedStyle(e).display !== 'none')), 'Điện thoại: không còn nút "In", chỉ có "Tải PDF"');
   const t0 = Date.now();
-  await B.click('.invoice-toolbar .btn--primary');
-  await B.waitForFunction(() => window.__shared.length > 0 || /Đã tải|sẵn sàng|Không tạo/.test(document.querySelector('.invoice-toolbar').innerText), { timeout: 30000 });
+  await B.click('[data-testid=invoice-pdf]');
+  await B.waitForFunction(() => window.__shared.length > 0 || /Đã tải|sẵn sàng|Không tạo/.test(document.querySelector('[data-testid=invoice-toolbar]').innerText), { timeout: 30000 });
   const shared = await B.evaluate(() => window.__shared[0]);
   ok(
     !!shared && shared.head === '%PDF' && shared.type === 'application/pdf' && shared.size > 30000,
@@ -188,7 +192,7 @@ const today = () => {
   await C.type('#email', 'thu@example.com');
   await C.click('form button[type=submit]');
   await C.waitForSelector('#code');
-  ok((await C.$eval('.otp-actions .btn--link', (e) => e.textContent)).includes('Gửi lại mã sau'), 'Gửi mã → bước 2 (nhập mã), nút "Gửi lại mã" đếm ngược');
+  ok((await C.$eval('[data-testid=otp-resend]', (e) => e.textContent)).includes('Gửi lại mã sau'), 'Gửi mã → bước 2 (nhập mã), nút "Gửi lại mã" đếm ngược');
   await sleep(500);
   const m = /Mã đặt lại mật khẩu Badminton Matching của bạn là: (\d{4})/.exec(logText().slice(before2));
   ok(!!m, `Thư chứa mã 4 số (${m ? '****' : 'không thấy'})`);

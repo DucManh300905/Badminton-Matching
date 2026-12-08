@@ -35,9 +35,9 @@ const ok = (c, m) => console.log(`${c ? '[ĐẠT]' : '[LỖI]'} ${m}`);
   ok(n >= 5, `Trang chủ hiện danh sách kèo (${n} kèo)`);
 
   // Lọc khu vực qua bảng "Bộ lọc" (WBS 4.17)
-  await page.click('.filter-bar__toggle');
-  await page.waitForSelector('.filter-panel');
-  const panel = await page.$('.filter-panel');
+  await page.click('[data-testid=filter-toggle]');
+  await page.waitForSelector('[data-testid=filter-panel]');
+  const panel = await page.$('[data-testid=filter-panel]');
   const [areaBtn] = await panel.$$('xpath/.//button[normalize-space(.)="Đống Đa"]');
   await areaBtn.click();
   const [apply] = await panel.$$('xpath/.//button[normalize-space(.)="Áp dụng"]');
@@ -71,6 +71,21 @@ const ok = (c, m) => console.log(`${c ? '[ĐẠT]' : '[LỖI]'} ${m}`);
     await page.click(sel, { clickCount: 3 });
     await page.type(sel, val);
   }
+  // Nút + / − của ô số chỗ
+  // Cuộn phần tử ra giữa màn hình trước khi bấm để thanh nút dính ở đáy form không che
+  const tap = async (sel) => {
+    await page.$eval(sel, (e) => e.scrollIntoView({ block: 'center' }));
+    await page.click(sel);
+  };
+  await tap('button[aria-label="Thêm một chỗ Chung"]');
+  await tap('button[aria-label="Thêm một chỗ Chung"]');
+  await tap('button[aria-label="Bớt một chỗ Chung"]');
+  ok((await page.$eval('#slotsAny', (e) => e.value)) === '1', 'Nút + / − đổi số chỗ (0 → 2 → 1)');
+  await tap('button[aria-label="Bớt một chỗ Chung"]');
+  // Dải trình độ (mặc định TB- → TB+): bấm "TB" trong khoảng → thu đầu dưới lên TB
+  await tap('[data-testid=level-range] button[aria-label="TB"]');
+  const lv = await page.$eval('#levelMin', (e) => e.value) + '-' + (await page.$eval('#levelMax', (e) => e.value));
+  ok(lv === 'TB-TB_PLUS', `Dải trình độ cập nhật hai ô chọn: ${lv}`);
 
   // Đổi sang ngày mai để kèo chắc chắn ở tương lai
   const d = new Date(Date.now() + 86400e3);
@@ -99,8 +114,8 @@ const ok = (c, m) => console.log(`${c ? '[ĐẠT]' : '[LỖI]'} ${m}`);
   await page.waitForFunction(() => location.pathname === '/tong-quan', { timeout: 8000 });
   ok((await text()).includes('Xin chào, Hùng'), 'Đường dẫn /tai-khoan cũ → Tổng quan, chào đúng tên');
   // Đăng xuất qua menu người dùng trên thanh điều hướng
-  await page.click('.user-menu__button');
-  await page.click('.user-menu__item--danger');
+  await page.click('[data-testid=side-rail] [data-testid=user-menu-button]');
+  await page.click('[data-testid=side-rail] [data-testid=user-menu-logout]');
   await page.waitForFunction(() => location.pathname === '/', { timeout: 8000 });
   ok(!(await text()).includes('hung@example.com'), 'Đăng xuất từ menu người dùng trên thanh điều hướng → về trang chủ');
   await login('minh@example.com');

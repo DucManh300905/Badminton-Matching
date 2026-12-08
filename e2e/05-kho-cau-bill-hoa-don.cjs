@@ -72,7 +72,7 @@ const tokenOf = async (name) =>
     await page.click('form button[type=submit]');
     await page.waitForFunction(() => location.pathname === '/', { timeout: 8000 });
   };
-  const level = () => page.$eval('.stock-level', (e) => [Number(e.getAttribute('aria-valuenow')), Number(e.getAttribute('aria-valuemax')), e.className]);
+  const level = () => page.$eval('[data-testid=stock-level]', (e) => [Number(e.getAttribute('aria-valuenow')), Number(e.getAttribute('aria-valuemax')), e.className]);
 
   // 1. Kho cầu: thêm loại cầu bằng nút chọn nhanh
   await login('minh');
@@ -97,12 +97,12 @@ const tokenOf = async (name) =>
   await restockQty.click({ clickCount: 3 });
   await restockQty.type('12');
   await page.type('input[id^="restock-"][id$="-total"]', '300000');
-  await page.click('.shuttle-card form button[type=submit]');
+  await page.click('[data-testid=shuttle-card] form button[type=submit]');
   await waitText('23.889đ / quả');
   ok(JSON.stringify((await level()).slice(0, 2)) === '[36,36]', 'Nhập thêm 12 (tự nhập): 36 quả, giá bình quân 23.889đ, thanh về 100%');
 
   // 2. Khoản cầu theo số quả: chọn trong kho, 30 quả
-  await page.goto(postUrl, { waitUntil: 'networkidle0' });
+  await page.goto(postUrl + '?muc=chi-phi', { waitUntil: 'networkidle0' });
   await clickText('button', 'Thêm chi phí');
   await page.waitForSelector('form[aria-label="Sửa chi phí"]');
   await page.click('button[aria-label="Thêm tiền cầu"]');
@@ -136,26 +136,26 @@ const tokenOf = async (name) =>
   await shot('3-kho-het');
 
   // 3. Ảnh bill: chủ kèo tải 2 ảnh một lần
-  await page.goto(postUrl, { waitUntil: 'networkidle0' });
+  await page.goto(postUrl + '?muc=chi-phi', { waitUntil: 'networkidle0' });
   const billInput = await page.$('input[aria-label="Chọn ảnh bill"]');
   await billInput.uploadFile(path.join(FIX, 'cover.png'), path.join(FIX, 'avatar.jpg'));
-  await page.waitForFunction(() => document.querySelectorAll('.bill-grid__thumb img').length === 2, { timeout: 15000 });
+  await page.waitForFunction(() => document.querySelectorAll('[data-testid=bill-thumb] img').length === 2, { timeout: 15000 });
   ok(true, 'Tải 2 ảnh bill cùng lúc → 2 ảnh');
-  await page.click('.bill-grid__thumb');
-  await page.waitForSelector('.lightbox img');
+  await page.click('[data-testid=bill-thumb]');
+  await page.waitForSelector('[data-testid=lightbox] img');
   await page.keyboard.press('Escape');
-  ok(!(await page.$('.lightbox')), 'Bấm ảnh → xem lớn; Esc để đóng');
+  ok(!(await page.$('[data-testid=lightbox]')), 'Bấm ảnh → xem lớn; Esc để đóng');
   await shot('4-bill');
 
   // 4. Người chơi: xem bill, không có nút thêm; xuất hóa đơn
   await login('lan');
-  await page.goto(postUrl, { waitUntil: 'networkidle0' });
-  const thumbs = await page.$$eval('.bill-grid__thumb img', (x) => x.length);
+  await page.goto(postUrl + '?muc=chi-phi', { waitUntil: 'networkidle0' });
+  const thumbs = await page.$$eval('[data-testid=bill-thumb] img', (x) => x.length);
   ok(thumbs === 2 && !(await page.$('input[aria-label="Chọn ảnh bill"]')), 'Người chơi thấy 2 ảnh bill, không có nút thêm ảnh');
   await clickText('a', 'Xuất hóa đơn');
-  await page.waitForSelector('.invoice');
-  await page.waitForFunction(() => [...document.querySelectorAll('.invoice img')].every((i) => i.complete && i.naturalWidth > 0));
-  const inv = await page.$eval('.invoice', (e) => e.innerText);
+  await page.waitForSelector('[data-testid=invoice]');
+  await page.waitForFunction(() => [...document.querySelectorAll('[data-testid=invoice] img')].every((i) => i.complete && i.naturalWidth > 0));
+  const inv = await page.$eval('[data-testid=invoice]', (e) => e.innerText);
   ok(
     inv.includes('40 quả × 23.889đ') && inv.includes('956.000đ') && inv.includes('Mỗi người phải trả') && inv.includes('Ảnh bill (2)'),
     'Hóa đơn: khoản cầu 40 quả × 23.889đ = 956.000đ, phần mỗi người, 2 ảnh bill',
@@ -165,7 +165,7 @@ const tokenOf = async (name) =>
   await page.emulateMediaType('print');
   await page.screenshot({ path: path.join(OUT, 'stock-6-ban-in.png'), fullPage: true });
   const hidden = await page.evaluate(() =>
-    ['.navbar', '.invoice-toolbar', '.page-header'].every((s) => !document.querySelector(s) || getComputedStyle(document.querySelector(s)).display === 'none'),
+    ['[data-testid=side-rail]', '[data-testid=invoice-toolbar]', '.page-header'].every((s) => !document.querySelector(s) || getComputedStyle(document.querySelector(s)).display === 'none'),
   );
   ok(hidden, 'Bản in chỉ còn tờ hóa đơn (ẩn thanh điều hướng, nút)');
   const pdf = path.join(OUT, 'hoa-don.pdf');
@@ -180,7 +180,7 @@ const tokenOf = async (name) =>
   await page.goto(URL + '/kho-cau', { waitUntil: 'networkidle0' });
   await shot('m-kho');
   let overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
-  await page.goto(postUrl, { waitUntil: 'networkidle0' });
+  await page.goto(postUrl + '?muc=chi-phi', { waitUntil: 'networkidle0' });
   await clickText('button', 'Sửa chi phí');
   await page.waitForSelector('#qty-0');
   await shot('m-sua');

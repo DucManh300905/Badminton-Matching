@@ -1,0 +1,68 @@
+:root[data-theme='dark'] {
+  --color-bg: #0e1713;
+  --color-surface: #16231d;
+  --color-surface-2: #1c2c25;
+  --color-line: #24362d;
+  --color-line-strong: #33493d;
+  --color-heading: #eef3ef;
+  --color-text: #dde5e0;
+  --color-muted: #8da096;
+  --color-strong: #1f3a2e;
+  --color-on-strong: #eef3ef;
+  --color-primary: #6fcf97;
+  --color-primary-soft: #1c3528;
+  --color-primary-line: #24483a;
+  --color-primary-mid: #3fae72;
+  --color-primary-ink: #a7e3c1;
+  --color-on-primary: #0e1713;
+  --color-on-danger: #1a0d0b;
+  --color-warn: #f2c66b;
+  --color-warn-soft: #352b12;
+  --color-danger: #f3a198;
+  --color-danger-soft: #3a1d1a;
+  --color-danger-line: #6b2c26;
+  --color-info: #9cc8ef;
+  --color-info-soft: #162736;
+  --color-info-line: #2b4a66;
+  --color-scrim: rgba(0, 0, 0, 0.6);
+  --color-glass: rgba(14, 23, 19, 0.9);
+  --color-focus: #c6ee45;
+  --elev-sheet: 0 -8px 32px rgba(0, 0, 0, 0.5);
+  --elev-pop: 0 12px 32px rgba(0, 0, 0, 0.5);
+  color-scheme: dark;
+}
+
+/*
+ * Chế độ tối (WBS 4.12): <html data-theme="dark"> do utils/theme.ts đặt (Sáng / Tối / Theo máy).
+ * Chỉ đổi bộ biến --color-*; biến cũ (--ink, --green-*…) trỏ sang bộ biến này nên tự đổi theo.
+ */
+
+/* Khi in (hóa đơn) luôn dùng màu sáng */
+@media print {
+  :root[data-theme='dark'] {
+    --color-bg: #ffffff;
+    --color-surface: #ffffff;
+    --color-surface-2: #efeee7;
+    --color-line: #e3e1d8;
+    --color-line-strong: #cfccc0;
+    --color-heading: #10241b;
+    --color-text: #1b2b23;
+    --color-muted: #647067;
+    --color-strong: #10241b;
+    --color-on-strong: #ffffff;
+    --color-primary: #1f6f4a;
+    --color-primary-soft: #e3f0e8;
+    --color-primary-line: #cfe3d6;
+    --color-primary-mid: #2e8a5e;
+    --color-primary-ink: #154d34;
+    --color-warn: #a15c07;
+    --color-warn-soft: #fbefd9;
+    --color-danger: #b42318;
+    --color-danger-soft: #fbe6e3;
+    --color-danger-line: #f1c4be;
+    --color-info: #1d5fa8;
+    --color-info-soft: #e4eef9;
+    --color-info-line: #c5d9ef;
+    color-scheme: light;
+  }
+}

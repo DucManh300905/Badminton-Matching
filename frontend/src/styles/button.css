@@ -1,0 +1,107 @@
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 1px solid transparent;
+  border-radius: var(--r-control);
+  font-size: var(--text-base);
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease),
+    filter var(--dur-fast) var(--ease);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/*
+ * Kiểu nút:
+ * - primary: nền tối (màu "mạnh"), cho hành động chính của một thẻ / form.
+ * - accent: vàng chanh, chỉ MỘT nút trên mỗi màn hình (Tham gia, Áp dụng, Đăng kèo).
+ * - outline: nút phụ. danger: hủy, xóa. link: chữ.
+ */
+.btn--primary {
+  color: var(--color-on-strong);
+  background: var(--color-strong);
+}
+
+.btn--primary:hover:not(:disabled) {
+  filter: brightness(1.25);
+}
+
+.btn--accent {
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+}
+
+.btn--accent:hover:not(:disabled) {
+  filter: brightness(0.95);
+}
+
+.btn--outline {
+  border-color: var(--color-line-strong);
+  color: var(--color-heading);
+  background: var(--color-surface);
+}
+
+.btn--outline:hover:not(:disabled) {
+  border-color: var(--color-heading);
+  background: var(--color-surface-2);
+}
+
+.btn--danger {
+  border-color: var(--color-danger-line);
+  color: var(--color-danger);
+  background: var(--color-surface);
+}
+
+.btn--danger:hover:not(:disabled) {
+  background: var(--color-danger-soft);
+}
+
+.btn--block {
+  width: 100%;
+}
+
+.btn--lg {
+  min-height: 52px;
+  border-radius: 14px;
+  font-size: var(--text-md);
+}
+
+.btn--sm {
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 14px;
+}
+
+.btn--link {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  font-weight: 600;
+  color: var(--color-primary);
+  background: none;
+}
+
+.btn--link:hover {
+  text-decoration: underline;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}

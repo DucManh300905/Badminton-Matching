@@ -33,7 +33,7 @@ const call = async (method, p, body, token) => {
   const desktop = () => page.setViewport({ width: 1366, height: 900 });
   const shot = (name) => page.screenshot({ path: path.join(OUT, `412-${name}.png`), fullPage: true });
   const go = (p) => page.goto(URL + p, { waitUntil: 'networkidle0' });
-  const tabs = () => page.$$eval('.tabbar .tab__label', (x) => x.map((e) => e.textContent));
+  const tabs = () => page.$$eval('[data-testid=tabbar] [data-testid=tab-label]', (x) => x.map((e) => e.textContent));
   const theme = () => page.evaluate(() => document.documentElement.dataset.theme);
   const bodyBg = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
   const overflow = () => page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
@@ -52,14 +52,14 @@ const call = async (method, p, body, token) => {
   await page.evaluate(() => localStorage.clear());
   await go('/');
   ok(JSON.stringify(await tabs()) === JSON.stringify(['Tìm kèo', 'Lịch sử', 'Đăng kèo', 'Kho cầu', 'Tổng quan']), `Thanh dưới: ${(await tabs()).join(', ')}`);
-  ok(!!(await page.$('.home-appbar a[href="/dang-nhap"]')), 'Khách: nút "Đăng nhập" ở góc phải trang chủ');
-  await page.click('.tabbar a[href="/tong-quan"]');
-  await page.waitForSelector('.feature-tile');
-  ok((await page.$$('.feature-tile')).length === 5 && !(await page.$('.mini-stats')), 'Tổng quan (khách): 5 tiện ích (gồm Hồ sơ cá nhân, WBS 4.16), không có số liệu cá nhân');
-  await page.type('.feature-search input', 'kho cau');
-  const found = await page.$$eval('.feature-tile__label', (x) => x.map((e) => e.textContent));
+  ok(!!(await page.$('[data-testid=header-account] a[href="/dang-nhap"]')), 'Khách: nút "Đăng nhập" ở góc phải trang chủ');
+  await page.click('[data-testid=tabbar] a[href="/tong-quan"]');
+  await page.waitForSelector('[data-testid=feature-tile]');
+  ok((await page.$$('[data-testid=feature-tile]')).length === 5 && !(await page.$('[data-testid=mini-stats]')), 'Tổng quan (khách): 5 tiện ích (gồm Hồ sơ cá nhân, WBS 4.16), không có số liệu cá nhân');
+  await page.type('[data-testid=feature-search] input', 'kho cau');
+  const found = await page.$$eval('[data-testid=feature-tile-label]', (x) => x.map((e) => e.textContent));
   ok(found.length === 1 && found[0] === 'Kho cầu', 'Tìm "kho cau" (không dấu) → Kho cầu');
-  await page.click('.feature-tile');
+  await page.click('[data-testid=feature-tile]');
   await page.waitForFunction(() => location.pathname === '/dang-nhap');
   ok(true, 'Khách bấm tiện ích cần đăng nhập → trang Đăng nhập');
 
@@ -69,21 +69,21 @@ const call = async (method, p, body, token) => {
   await page.click('form button[type=submit]');
   await page.waitForFunction(() => location.pathname === '/kho-cau', { timeout: 8000 });
   ok(true, 'Đăng nhập xong quay lại đúng Kho cầu');
-  await page.waitForSelector('.tab--active .tab__label');
-  ok((await page.$eval('.tab--active .tab__label', (e) => e.textContent)) === 'Kho cầu', 'Kho cầu có trên thanh mặc định → sáng ô "Kho cầu"');
+  await page.waitForSelector('[aria-current=page] [data-testid=tab-label]');
+  ok((await page.$eval('[aria-current=page] [data-testid=tab-label]', (e) => e.textContent)) === 'Kho cầu', 'Kho cầu có trên thanh mặc định → sáng ô "Kho cầu"');
   await go('/lich-su');
-  const btn = await page.$('.page-header__account .user-menu__button');
+  const btn = await page.$('[data-testid=header-account] [data-testid=user-menu-button]');
   const box = await btn.boundingBox();
   ok(box.x + box.width > 350 && box.y < 60, `Nút tài khoản ở góc phải trên cùng (x=${Math.round(box.x)}, y=${Math.round(box.y)})`);
   await btn.click();
-  const items = await page.$$eval('.user-menu__panel [role=menuitem]', (x) => x.map((e) => e.textContent.trim()));
+  const items = await page.$$eval('[data-testid=user-menu-panel] [role=menuitem]', (x) => x.map((e) => e.textContent.trim()));
   ok(JSON.stringify(items) === JSON.stringify(['Cài đặt', 'Đăng xuất']), `Menu tài khoản chỉ có: ${items.join(', ')}`);
   await shot('m-menu');
-  await page.click('.page-header__account .user-menu__panel a[href="/tai-khoan/cai-dat"]');
+  await page.click('[data-testid=header-account] [data-testid=user-menu-panel] a[href="/tai-khoan/cai-dat"]');
   await page.waitForFunction(() => location.pathname === '/tai-khoan/cai-dat');
   ok(true, 'Bấm Cài đặt → /tai-khoan/cai-dat');
   await go('/tong-quan');
-  ok(!!(await page.$('.mini-stats')), 'Tổng quan (đã đăng nhập): có hàng số liệu nhỏ');
+  ok(!!(await page.$('[data-testid=mini-stats]')), 'Tổng quan (đã đăng nhập): có hàng số liệu nhỏ');
   wide ||= await overflow();
   await shot('m-tong-quan');
 
@@ -93,7 +93,7 @@ const call = async (method, p, body, token) => {
   const toggle = async (label, want) => {
     await clickText('button[@role="checkbox"]', label);
     await page.waitForFunction(
-      (l, w) => [...document.querySelectorAll('.tab-picker__toggle')].some((e) => e.textContent.includes(l) && e.getAttribute('aria-checked') === w),
+      (l, w) => [...document.querySelectorAll('[data-testid=tab-picker-toggle]')].some((e) => e.textContent.includes(l) && e.getAttribute('aria-checked') === w),
       { timeout: 3000 },
       label,
       want,
@@ -113,8 +113,8 @@ const call = async (method, p, body, token) => {
   await page.reload({ waitUntil: 'networkidle0' });
   ok(JSON.stringify(await tabs()) === JSON.stringify(t1), 'Tải lại trang vẫn giữ thanh dưới');
   await go('/kho-cau');
-  await page.waitForSelector('.tab--active .tab__label');
-  ok((await page.$eval('.tab--active .tab__label', (e) => e.textContent)) === 'Kho cầu', 'Đang ở Kho cầu → ô "Kho cầu" sáng');
+  await page.waitForSelector('[aria-current=page] [data-testid=tab-label]');
+  ok((await page.$eval('[aria-current=page] [data-testid=tab-label]', (e) => e.textContent)) === 'Kho cầu', 'Đang ở Kho cầu → ô "Kho cầu" sáng');
 
   // 4. Chế độ tối
   await go('/tai-khoan/cai-dat');
@@ -151,12 +151,12 @@ const call = async (method, p, body, token) => {
   // 5. Máy tính (đang tối theo máy)
   await desktop();
   await go('/tai-khoan/ho-so');
-  const navLinks = await page.$$eval('.navbar__link', (x) => x.map((e) => e.textContent));
-  ok(navLinks.includes('Tổng quan'), `Thanh trên: ${navLinks.join(', ')}`);
-  ok((await page.$eval('.account-nav .menu-item--active', (e) => e.textContent.trim())) === 'Cài đặt', 'Menu dọc: đang ở Hồ sơ → "Cài đặt" sáng');
+  const navLinks = await page.$$eval('[data-testid=rail-link]', (x) => x.map((e) => e.textContent));
+  ok(JSON.stringify(navLinks) === JSON.stringify(['Tìm kèo', 'Lịch sử', 'Kho cầu', 'Tổng quan']), `Thanh trái: ${navLinks.join(', ')}`);
+  ok(!(await page.$('[data-testid=side-rail] [aria-current=page]')) && !(await page.$('[data-testid=tabbar]').then((t) => t && t.boundingBox())), 'Máy tính: ở Hồ sơ không mục nào sáng, không có thanh dưới');
   await shot('d-ho-so-toi');
-  await page.click('.navbar .user-menu__button');
-  const dItems = await page.$$eval('.navbar .user-menu__panel [role=menuitem]', (x) => x.map((e) => e.textContent.trim()));
+  await page.click('[data-testid=side-rail] [data-testid=user-menu-button]');
+  const dItems = await page.$$eval('[data-testid=side-rail] [data-testid=user-menu-panel] [role=menuitem]', (x) => x.map((e) => e.textContent.trim()));
   ok(JSON.stringify(dItems) === JSON.stringify(['Cài đặt', 'Đăng xuất']), `Máy tính, menu tài khoản: ${dItems.join(', ')}`);
   await go('/tai-khoan');
   ok(page.url().endsWith('/tong-quan'), 'Đường dẫn cũ /tai-khoan → chuyển sang /tong-quan');

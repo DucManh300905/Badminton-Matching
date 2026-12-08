@@ -1,7 +1,7 @@
 # Báo cáo kiểm thử
 
 **Sinh viên thực hiện:** An Đức Mạnh – MSSV 23110310 · Đồ án cá nhân
-> Cập nhật: 03/12/2026, cho bản phát hành `v1.1.0`. Ngưỡng chất lượng: [QUALITY.md](QUALITY.md). Tự nghiệm thu theo user story: [RELEASE.md](RELEASE.md).
+> Cập nhật: 08/12/2026, cho bản phát hành `v1.2.0`. Ngưỡng chất lượng: [QUALITY.md](QUALITY.md). Tự nghiệm thu theo user story: [RELEASE.md](RELEASE.md).
 
 ## 1. Chiến lược kiểm thử
 
@@ -32,36 +32,37 @@ cd e2e && npm test -- 03 08                # chỉ một số luồng
 - `e2e/run.cjs` tự bật backend và frontend, chạy tuần tự `01-…cjs` → `10-…cjs`, in bảng tổng kết và ghi `e2e/output/ket-qua.json`. Ảnh chụp màn hình, file PDF tải về, log backend nằm ở `e2e/output/` (không đưa lên Git).
 - Cần tắt `npm run dev` ở backend / frontend trước khi chạy (bộ chạy dùng cổng 8080 và 5173).
 - Đường dẫn Chrome và địa chỉ đổi được bằng biến `CHROME_PATH`, `E2E_URL`, `E2E_API`.
+- Luồng E2E chọn phần tử theo `data-testid` (ví dụ `[data-testid=filter-panel]`), `id` của ô nhập, vai trò ARIA hoặc chữ trên nút; không dựa vào tên class CSS, để đổi giao diện (WBS 4.19) không làm hỏng test. Thêm phần tử mới cần kiểm thử thì gắn `data-testid` trong component.
 
-## 4. Kết quả (03/12/2026, bản `v1.1.0`)
+## 4. Kết quả (08/12/2026, bản `v1.2.0`)
 
 ### 4.1 Tổng hợp
 
 | Tầng | Kết quả |
 |---|---|
 | Backend | 33 / 33 bộ, **295 / 295 test đạt**; coverage dòng **97,5%** (ngưỡng ≥ 80%) |
-| Frontend | 13 / 13 file, **81 / 81 test đạt** |
-| E2E | 11 / 11 luồng, **213 / 213 bước đạt**, khoảng 5 phút |
+| Frontend | 13 / 13 file, **88 / 88 test đạt** |
+| E2E | 11 / 11 luồng, **217 / 217 bước đạt**, khoảng 5 phút |
 | Thư viện | `npm audit --omit=dev`: 0 lỗ hổng (backend, frontend) |
-| Gói JS chính | **103,0 KB** gzip (ngưỡng ≤ 150 KB, QUALITY Q3) sau khi tách 6 trang ít dùng thành phần tải sau (bug B-16) |
+| Gói JS chính | **104,7 KB** gzip (ngưỡng ≤ 150 KB, QUALITY Q3) sau khi tách 6 trang ít dùng thành phần tải sau (bug B-16) |
 | Typecheck, lint, build | `tsc -b`, `oxlint --deny-warnings`, `vite build` không lỗi |
 
 ### 4.2 Các luồng E2E
 
 | Luồng | Nội dung chính | Cỡ màn hình | Bước đạt |
 |---|---|---|:-:|
-| `01-dang-tim-tham-gia` | Danh sách kèo, bộ lọc khu vực, chặn trang cần đăng nhập, sai mật khẩu, đăng kèo, tham gia, Lịch sử, token hết hạn giữa chừng, hủy kèo, trang 404 | 1366 px | 14 / 14 |
+| `01-dang-tim-tham-gia` | Danh sách kèo, bộ lọc khu vực, chặn trang cần đăng nhập, sai mật khẩu, đăng kèo, tham gia, Lịch sử, token hết hạn giữa chừng, hủy kèo, trang 404; nút + / − chỗ và chọn khoảng trình độ ở Đăng kèo | 1366 px | 16 / 16 |
 | `02-tai-khoan` | Đăng ký (số điện thoại sai / đúng), menu tài khoản, thanh dưới, hồ sơ, đổi mật khẩu (3 trường hợp), đăng xuất, đăng nhập lại | 390 px | 13 / 13 |
 | `03-chi-phi-thu-tien` | Chi phí theo khoản, chọn người cùng chịu, bạn không dùng app, mã QR đúng số tiền, đã trả / còn thiếu | 390 + 1366 px | 13 / 13 |
 | `04-anh-dai-dien-anh-bia` | Ảnh đại diện, ảnh bìa, file không phải ảnh bị chặn, icon | 390 + 1366 px | 15 / 15 |
 | `05-kho-cau-bill-hoa-don` | Kho cầu 12 / 24 / 36 quả, giá bình quân, khoản cầu tự trừ kho, ảnh bill, hóa đơn, PDF | 390 + 1366 px | 23 / 23 |
 | `06-tong-quan-cai-dat` | Tổng quan (khách / đăng nhập), tìm tiện ích không dấu, menu tài khoản, Cài đặt, chế độ tối không nháy trắng, chọn 3 tiện ích thanh dưới | 390 + 1366 px | 27 / 27 |
 | `07-nhan-tin` | Tin tổng kết, nhóm kèo, nhắn riêng thời gian thực (2 trình duyệt), số tin chưa đọc, chặn, hết hạn 2 giờ | 390 + 1366 px | 21 / 21 |
-| `08-hoa-don-chuyen-khoan-otp` | Số điện thoại người cùng kèo, ảnh chuyển khoản + email chủ kèo, "Chờ xác nhận", hóa đơn có QR, PDF trên máy tính / chia sẻ trên điện thoại, quên mật khẩu bằng mã 4 số | 390 + 1366 px | 23 / 23 |
+| `08-hoa-don-chuyen-khoan-otp` | Số điện thoại người cùng kèo, ảnh chuyển khoản + email chủ kèo, "Chờ xác nhận", hóa đơn có QR, PDF trên máy tính / chia sẻ trên điện thoại, quên mật khẩu bằng mã 4 số; số ảnh chuyển khoản chờ xác nhận ở mục Thanh toán | 390 + 1366 px | 24 / 24 |
 | `09-so-lien-he` | Số liên hệ của kèo (điền sẵn / số khác / lưu vào hồ sơ), sửa ở chi tiết, mời thêm số khi tham gia, gọi nhanh ở Lịch sử, chat riêng, hóa đơn | 390 + 1366 px | 25 / 25 |
 | `10-tim-keo-bo-loc` | Ô tìm tên sân, bảng "Bộ lọc" (Áp dụng / đóng không áp dụng / Esc), nhãn bộ lọc có dấu ×, chọn ngày, khách không có mục trình độ, chế độ tối | 390 + 1366 px | 28 / 28 |
-| `11-gioi-han-chi-tieu-roi-sat-gio` | Thẻ chi tiêu 6 tháng (đúng 90.000đ của kèo mẫu), đăng kèo thứ 4 bị chặn với lời báo tiếng Việt, kèo trùng (`DUPLICATE_POST`), rời kèo sát giờ: tin tự động trong nhóm và dòng "Đã rời sát giờ" cho chủ kèo | 390 + 1366 px | 11 / 11 |
-| **Tổng** | | | **213 / 213** |
+| `11-gioi-han-chi-tieu-roi-sat-gio` | Thẻ chi tiêu 6 tháng (đúng 90.000đ của kèo mẫu), đăng kèo thứ 4 bị chặn với lời báo tiếng Việt, kèo trùng (`DUPLICATE_POST`), rời kèo sát giờ: tin tự động trong nhóm và dòng "Đã rời sát giờ" cho chủ kèo; Lịch sử chia "Sắp diễn ra" / "Đã diễn ra" | 390 + 1366 px | 12 / 12 |
+| **Tổng** | | | **217 / 217** |
 
 Mỗi luồng còn kiểm tra: không có lỗi JavaScript / console, không tràn ngang ở 390 px (các luồng giao diện mới).
 

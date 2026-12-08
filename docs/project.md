@@ -1,6 +1,6 @@
 # Tổng quan dự án — Badminton Matching
 
-> Đồ án cá nhân: An Đức Mạnh (MSSV 23110310). Cập nhật: 03/12/2026 (bản `v1.1.0`).
+> Đồ án cá nhân: An Đức Mạnh (MSSV 23110310). Cập nhật: 08/12/2026 (bản `v1.2.0`).
 > Tài liệu liên quan: [Charter](01-project-charter.md) · [API.md](API.md) · [database.md](database.md) · [QUALITY.md](QUALITY.md) · [TEST-REPORT.md](TEST-REPORT.md) · [RISKS.md](RISKS.md) · [GIT.md](GIT.md)
 
 ## 1. Mục tiêu và phạm vi
@@ -27,7 +27,7 @@ Phạm vi chi tiết, mục tiêu đo được và câu hỏi nghiên cứu RQ1 
 | Email | nodemailer 10 (Gmail SMTP) | Mã OTP quên mật khẩu, báo chủ kèo có ảnh chuyển khoản |
 | Mã QR | Chuỗi VietQR (chuẩn EMVCo / NAPAS) tự sinh ở backend (`utils/vietqr.js`); thư viện `qrcode` vẽ ảnh ở frontend | Không phụ thuộc dịch vụ ngoài; QR quét được bằng mọi app ngân hàng |
 | Frontend | React 19, Vite 8, TypeScript, React Router 7, Axios | Kiểm tra kiểu khi build, phát hiện sớm khi API đổi |
-| Giao diện | CSS thuần (`frontend/src/styles.css`), biến màu cho chế độ sáng / tối; icon SVG tự vẽ | Không phụ thuộc thư viện; kiểu app trên điện thoại / máy tính bảng (dưới 1024 px), kiểu web trên máy tính; PWA cài được |
+| Giao diện | CSS thuần (`frontend/src/styles/`), biến màu cho chế độ sáng / tối; icon SVG tự vẽ | Không phụ thuộc thư viện; cùng một bộ màn hình kiểu app cho điện thoại và máy tính (máy tính: thanh điều hướng bên trái, nội dung một cột); PWA cài được |
 | Hóa đơn PDF | html-to-image + jsPDF, chỉ tải khi bấm "Tải PDF" | Tạo PDF ngay trong trình duyệt, chạy được cả khi mở như app trên điện thoại |
 | Kiểm thử | Jest + Supertest + MongoDB trong RAM; Vitest + Testing Library; Puppeteer (E2E) | Test chạy độc lập, không cần cài CSDL; E2E trên Chrome thật ([TEST-REPORT.md](TEST-REPORT.md)) |
 | CI | GitHub Actions | Chạy test trên mọi push và Pull Request |
@@ -41,7 +41,7 @@ Một ứng dụng backend duy nhất, chia **theo chức năng** thành 6 modul
 
 ![Kiến trúc phân lớp của API](diagrams/API.drawio.png)
 
-Bản vẽ gốc sửa được (3 trang: kiến trúc, danh sách endpoint, sơ đồ tuần tự): [diagrams/api.drawio](diagrams/api.drawio).
+Bản vẽ gốc sửa được (4 trang: kiến trúc, danh sách endpoint, luồng ghép kèo, luồng chi phí và thu tiền): [diagrams/api.drawio](diagrams/api.drawio). Sơ đồ dữ liệu: [diagrams/database.drawio](diagrams/database.drawio), giải thích trong [database.md](database.md).
 
 | Module | Đường dẫn | Việc chính |
 |---|---|---|
@@ -59,7 +59,7 @@ Luồng xử lý khi người dùng bấm **"Tham gia kèo"**:
 3. `post.service` mở **transaction**: đọc kèo → `post.toRules()` → `rules.joinPost()` áp BR-06…BR-11 → ghi lại danh sách người tham gia → ghi nhật ký `join` (và `full` nếu vừa đủ người) vào `postevents`.
 4. Nếu hai người bấm cùng lúc, MongoDB báo xung đột ghi cho transaction đến sau; transaction đó tự chạy lại, đọc thấy chỗ đã bị lấy và trả `409 NO_SLOT` / `POST_NOT_OPEN`.
 
-Sơ đồ tuần tự đầy đủ (ghép kèo → chia chi phí → thu tiền QR → nhắn tin): trang 3 của [diagrams/api.drawio](diagrams/api.drawio).
+Sơ đồ tuần tự: ghép kèo (đăng → tìm → tham gia, kể cả trường hợp hai người cùng lấy chỗ cuối) ở trang 3, chia chi phí → thu tiền QR → ảnh chuyển khoản → đánh dấu đã trả ở trang 4 của [diagrams/api.drawio](diagrams/api.drawio).
 
 ### 3.2 Cấu trúc thư mục
 
@@ -80,12 +80,12 @@ backend/src/
 
 frontend/src/
 ├─ api/                   client.ts (axios, JWT, dịch mã lỗi) + mỗi tài nguyên một file
-├─ components/            Layout, Navbar (máy tính), TabBar (điện thoại), bảng lọc, thẻ chi phí / thanh toán, ảnh, Icon…
+├─ components/            Layout, SideRail (máy tính), TabBar (điện thoại), bảng lọc, thẻ chi phí / thanh toán, ảnh, Icon…
 ├─ context/               AuthContext (đăng nhập), ChatContext (WebSocket, tin chưa đọc)
 ├─ pages/                 15 trang (6 trang ít dùng tải sau khi mở tới)
 ├─ utils/                 chi phí, bộ lọc, định dạng, ảnh, PDF, chia sẻ, danh mục tiện ích, giao diện
 ├─ types.ts               kiểu dữ liệu dùng chung
-└─ styles.css             toàn bộ CSS
+└─ styles/                CSS chia theo khu vực (index.css nạp theo thứ tự, biến màu ở tokens.css)
 
 e2e/                      10 luồng kiểm thử E2E trên Chrome (npm test)
 ```

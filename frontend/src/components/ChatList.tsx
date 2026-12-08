@@ -50,7 +50,7 @@ export default function ChatList() {
     <ul className="card chat-list">
       {items.map((c) => (
         <li key={c.key}>
-          <Link to={`/lich-su/tin-nhan/${c.key}`} className={`chat-item${c.unread > 0 ? ' chat-item--unread' : ''}`}>
+          <Link to={`/lich-su/tin-nhan/${c.key}`} data-testid="chat-item" data-unread={c.unread > 0 || undefined} className={`chat-item${c.unread > 0 ? ' chat-item--unread' : ''}`}>
             {c.kind === 'direct' && c.other ? (
               <Avatar name={c.other.displayName} url={c.other.avatarUrl} />
             ) : (
@@ -63,7 +63,7 @@ export default function ChatList() {
                 <span className="chat-item__title">{c.title}</span>
                 {c.lastMessage && <span className="chat-item__when">{whenOf(c.lastMessage.at)}</span>}
               </span>
-              <span className="chat-item__last">
+              <span data-testid="chat-item-last" className="chat-item__last">
                 {c.lastMessage
                   ? `${c.lastMessage.mine ? 'Bạn: ' : ''}${c.lastMessage.text}`
                   : c.kind === 'post'

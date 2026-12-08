@@ -47,10 +47,10 @@ const ok = (c, m) => console.log(`${c ? '[ĐẠT]' : '[LỖI]'} ${m}`);
   const avatarInput = await page.$('input[aria-label="Chọn ảnh đại diện"]');
   await avatarInput.uploadFile(path.join(FIX, 'avatar.jpg'));
   await waitText('Đã đổi ảnh đại diện.');
-  const navAvatar = await imgLoaded('.user-menu__button img.avatar');
-  ok(navAvatar && navAvatar.startsWith('/uploads/avatars/'), `Ảnh đại diện ở thanh trên tải được: ${navAvatar}`);
-  ok(!!(await imgLoaded('.account-nav__profile img.avatar')), 'Ảnh đại diện ở menu tài khoản');
-  ok(!!(await imgLoaded('.avatar-uploader img.avatar--lg')), 'Ảnh đại diện lớn ở thẻ hồ sơ');
+  const navAvatar = await imgLoaded('[data-testid=user-menu-button] img.avatar');
+  ok(navAvatar && navAvatar.startsWith('/uploads/avatars/'), `Ảnh đại diện ở nút tài khoản tải được: ${navAvatar}`);
+  ok(!!(await imgLoaded('[data-testid=side-rail] img.avatar')), 'Ảnh đại diện ở thanh trái');
+  ok(!!(await imgLoaded('[data-testid=avatar-uploader] img.avatar--lg')), 'Ảnh đại diện lớn ở thẻ hồ sơ');
   await shot('profile-after');
 
   // Ảnh sai định dạng bị chặn ngay trên trình duyệt
@@ -72,19 +72,19 @@ const ok = (c, m) => console.log(`${c ? '[ĐẠT]' : '[LỖI]'} ${m}`);
   await page.waitForFunction(() => /^\/keo\/[a-f0-9]{24}$/.test(location.pathname), { timeout: 10000 });
   const banner = await imgLoaded('.cover--banner img');
   ok(banner && banner.startsWith('/uploads/covers/'), `Ảnh bìa ở trang chi tiết: ${banner}`);
-  const icons = await page.$$eval('.card__title--icon svg.icon, .info-grid dt svg.icon', (a) => a.length);
-  ok(icons >= 7, `Icon ở tiêu đề thẻ và ô thông tin: ${icons}`);
+  const seats = await page.$$eval('[data-testid=seat-cell]', (a) => a.length);
+  ok(!!(await page.$('[data-testid=detail-hero]')) && seats >= 1, `Đầu trang tóm tắt kèo và ô chỗ trống theo loại: ${seats} ô`);
   await shot('detail-cover');
   const detailUrl = page.url();
 
-  // 3. Trang chủ: thẻ kèo có ảnh bìa và thẻ dải màu mặc định
+  // 3. Trang chủ: thẻ có ảnh bìa hiện ảnh nhỏ, thẻ chưa có ảnh thì không chừa chỗ ảnh
   await page.goto(URL + `/?date=${ymd}`, { waitUntil: 'networkidle0' });
-  const cards = await page.$$eval('.post-card', (cs) =>
-    cs.map((c) => ({ img: !!c.querySelector('.cover img'), empty: !!c.querySelector('.cover--empty'), icons: c.querySelectorAll('svg.icon').length })),
+  const cards = await page.$$eval('[data-testid=post-card]', (cs) =>
+    cs.map((c) => ({ img: !!c.querySelector('img[src^="/uploads/covers/"]'), cover: !!c.querySelector('.cover'), title: !!c.querySelector('[data-testid=post-card-title]') })),
   );
-  ok(cards.some((c) => c.img), 'Có thẻ kèo hiện ảnh bìa');
-  ok(cards.some((c) => c.empty) || cards.length === 1, 'Thẻ chưa có ảnh dùng dải màu mặc định');
-  ok(cards.every((c) => c.icons >= 4), 'Mỗi thẻ kèo có icon ở các dòng thông tin');
+  ok(cards.some((c) => c.img), 'Có thẻ kèo hiện ảnh bìa (ảnh nhỏ)');
+  ok(cards.every((c) => c.img || !c.cover), 'Thẻ chưa có ảnh không chừa ô ảnh trống');
+  ok(cards.every((c) => c.title), 'Mỗi thẻ kèo có tên sân');
   await shot('home');
 
   // 4. Xóa ảnh bìa
@@ -116,7 +116,7 @@ const ok = (c, m) => console.log(`${c ? '[ĐẠT]' : '[LỖI]'} ${m}`);
   const [rm] = await page.$$('xpath/.//button[contains(., "Xóa")]');
   await rm.click();
   await waitText('Đã xóa ảnh đại diện.');
-  ok(!(await page.$('.user-menu__button img.avatar')), 'Xóa ảnh đại diện → về chữ cái đầu');
+  ok(!(await page.$('[data-testid=user-menu-button] img.avatar')), 'Xóa ảnh đại diện → về chữ cái đầu');
 
   ok(errors.length === 0, `Không lỗi JS / console${errors.length ? ': ' + errors.join(' | ') : ''}`);
   await browser.close();

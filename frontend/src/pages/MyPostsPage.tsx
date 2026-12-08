@@ -38,22 +38,27 @@ export default function MyPostsPage() {
 
   const current = TABS.find((t) => t.key === tab);
   const posts = tab === 'messages' ? [] : (data?.[tab] ?? []);
+  // Chia hai nhóm: sắp diễn ra (gần nhất trước) và đã diễn ra (mới nhất trước)
+  const upcoming = posts
+    .filter((p) => new Date(p.startsAt).getTime() > now)
+    .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+  const past = posts
+    .filter((p) => new Date(p.startsAt).getTime() <= now)
+    .sort((a, b) => b.startsAt.localeCompare(a.startsAt));
+  const groups = (
+    [
+      ['Sắp diễn ra', upcoming],
+      ['Đã diễn ra', past],
+    ] as const
+  ).filter(([, list]) => list.length > 0);
 
   return (
     <>
-      <PageHeader
-        title="Lịch sử"
-        subtitle="Kèo đã tham gia, đã đăng và tin nhắn"
-        actions={
-          <Link to="/keo/moi" className="btn btn--primary">
-            Đăng kèo mới
-          </Link>
-        }
-      />
+      <PageHeader title="Lịch sử" subtitle="Kèo đã tham gia, đã đăng và tin nhắn" />
 
       <SpendingCard />
 
-      <div className="tabs" role="tablist" aria-label="Loại kèo">
+      <div data-testid="history-tabs" className="tabs" role="tablist" aria-label="Loại kèo">
         {TABS.map((t) => (
           <button
             key={t.key}
@@ -90,22 +95,28 @@ export default function MyPostsPage() {
           </p>
         </div>
       )}
-      {posts.length > 0 && (
-        <ul className="post-grid">
-          {posts.map((p) => (
-            <li key={p.id}>
-              <PostCard post={p} now={now} />
-              {/* Kèo đã tham gia, sắp diễn ra: gọi nhanh chủ kèo (WBS 4.16). Nằm ngoài thẻ vì thẻ là một link */}
-              {tab === 'joined' && p.hostPhone && (
-                <p className="post-card__call">
-                  <span>Chủ kèo:</span>
-                  <PhoneLinks phone={p.hostPhone} name={p.author.displayName} />
-                </p>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
+      {groups.map(([label, list]) => (
+        <section key={label} data-testid="history-group" className="day-group" aria-label={label}>
+          <h3 className="day-group__title">
+            {label}
+            <span>{list.length} kèo</span>
+          </h3>
+          <ul className="post-grid">
+            {list.map((p) => (
+              <li key={p.id}>
+                <PostCard post={p} now={now} />
+                {/* Kèo đã tham gia, sắp diễn ra: gọi nhanh chủ kèo (WBS 4.16). Nằm ngoài thẻ vì thẻ là một link */}
+                {tab === 'joined' && p.hostPhone && (
+                  <p className="post-card__call">
+                    <span>Chủ kèo:</span>
+                    <PhoneLinks phone={p.hostPhone} name={p.author.displayName} />
+                  </p>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
     </>
   );
 }

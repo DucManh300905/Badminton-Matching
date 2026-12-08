@@ -53,6 +53,11 @@ const tokenOf = async (name) =>
   page.on('dialog', (d) => d.accept());
   const text = () => page.evaluate(() => document.body.innerText);
   const waitText = (t) => page.waitForFunction((x) => document.body.innerText.includes(x), { timeout: 8000 }, t);
+  const openTab = async (label) => {
+    const [b] = await page.$$(`xpath/.//div[@data-testid="detail-tabs"]/button[contains(., "${label}")]`);
+    await b.click();
+    await page.waitForFunction((l) => document.querySelector('[data-testid=detail-tabs] [aria-selected=true]')?.textContent.includes(l), {}, label);
+  };
   const clickText = async (tag, t) => {
     const [el] = await page.$$(`xpath/.//${tag}[contains(., "${t}")]`);
     if (!el) throw new Error(`Không thấy ${tag} "${t}"`);
@@ -82,19 +87,19 @@ const tokenOf = async (name) =>
 
   // 2. Lan xem trước khi có chi phí: chưa có mã QR
   await login('lan');
-  await page.goto(postUrl, { waitUntil: 'networkidle0' });
+  await page.goto(postUrl + '?muc=thanh-toan', { waitUntil: 'networkidle0' });
   await waitText('Chủ kèo chưa nhập chi phí');
-  ok(!(await page.$('.pay-card__qr img')), 'Chưa có khoản chi: người tham gia chưa thấy mã QR, thấy chi phí dự kiến');
+  ok(!(await page.$('[data-testid=pay-qr] img')), 'Chưa có khoản chi: người tham gia chưa thấy mã QR, thấy chi phí dự kiến');
 
   // 3. Minh nhập chi phí: bạn Tuấn (không dùng app); sân 320k tất cả; ăn 300k chỉ Minh, Lan, Tuấn
   await login('minh');
-  await page.goto(postUrl, { waitUntil: 'networkidle0' });
+  await page.goto(postUrl + '?muc=chi-phi', { waitUntil: 'networkidle0' });
   await clickText('button', 'Thêm chi phí');
   await page.waitForSelector('form[aria-label="Sửa chi phí"]');
-  await page.click('.person-tile--add');
-  await page.type('.inline-add input', 'Tuấn');
-  await page.click('.inline-add button');
-  const tiles = await page.$$eval('.person-tile', (t) => t.length);
+  await page.click('[data-testid=person-tile-add]');
+  await page.type('[data-testid=inline-add] input', 'Tuấn');
+  await page.click('[data-testid=inline-add] button');
+  const tiles = await page.$$eval('[data-testid=person-tile], [data-testid=person-tile-add]', (t) => t.length);
   ok(tiles === 5, `Ô người: Minh, Lan, Hùng, Tuấn + ô Thêm (${tiles})`);
   await page.click('button[aria-label="Thêm tiền sân"]');
   await page.type('#amount-0', '320000');
@@ -103,11 +108,11 @@ const tokenOf = async (name) =>
   await page.type('#amount-1', '300000');
   // Khoản ăn đang "Tất cả": bấm Hùng → bỏ Hùng
   const [hungChip] = await page.$$(
-    'xpath/(//div[contains(concat(" ",@class," ")," expense-edit ")])[2]//button[contains(@class,"sharer-chip") and contains(., "Hùng")]',
+    'xpath/(//div[@data-testid="expense-edit"])[2]//button[@data-testid="sharer-chip" and contains(., "Hùng")]',
   );
   await hungChip.click();
   await sleep(200);
-  const preview = await page.$eval('.due-preview', (e) => e.innerText);
+  const preview = await page.$eval('[data-testid=due-preview]', (e) => e.innerText);
   ok(
     /Hùng\s*80\.000đ/.test(preview) && /Lan\s*180\.000đ/.test(preview) && /Tuấn\s*180\.000đ/.test(preview),
     'Xem trước: Lan, Tuấn, Minh 180.000đ (sân + ăn); Hùng chỉ đánh 80.000đ',
@@ -117,25 +122,29 @@ const tokenOf = async (name) =>
   await page.waitForFunction(() => !document.querySelector('form[aria-label="Sửa chi phí"]'), { timeout: 8000 });
   const t1 = await text();
   ok(t1.includes('620.000đ') && t1.includes('Tiền ăn') && t1.includes('Không dùng app'), 'Đã lưu: tổng 620.000đ, có khoản ăn, có bạn không dùng app');
-  ok(t1.includes('Đã thu 0/2'), 'Chủ kèo: "Đã thu 0/2 người" (chỉ tính người qua app phải trả)');
+  await openTab('Thanh toán');
+  ok((await text()).includes('Đã thu 0/2'), 'Chủ kèo, mục Thanh toán: "Đã thu 0/2 người" (chỉ tính người qua app phải trả)');
   await shot('2-chu-keo');
 
   // 4. Lan thấy toàn bộ chi phí và mã QR 180.000đ của riêng mình
   await login('lan');
-  await page.goto(postUrl, { waitUntil: 'networkidle0' });
-  await page.waitForSelector('.pay-card__qr img', { timeout: 8000 });
+  await page.goto(postUrl + '?muc=chi-phi', { waitUntil: 'networkidle0' });
+  await waitText('Mỗi người phải trả');
   const t2 = await text();
-  ok(t2.includes('Tiền sân') && t2.includes('Tiền ăn') && t2.includes('Mỗi người phải trả'), 'Lan xem được toàn bộ khoản chi');
+  ok(t2.includes('Tiền sân') && t2.includes('Tiền ăn') && t2.includes('Mỗi người phải trả'), 'Lan xem được toàn bộ khoản chi (mục Chi phí)');
   ok(!t2.includes('Sửa chi phí') && !t2.includes('Thêm chi phí'), 'Lan không có nút sửa chi phí');
-  ok((await page.$eval('.pay-card__amount', (e) => e.textContent)) === '180.000đ', 'Mã QR của Lan: 180.000đ');
+  await openTab('Thanh toán');
+  await page.waitForSelector('[data-testid=pay-qr] img', { timeout: 8000 });
+  ok((await page.$eval('[data-testid=pay-amount]', (e) => e.textContent)) === '180.000đ', 'Mã QR của Lan: 180.000đ');
   await shot('3-nguoi-choi');
 
   // 5. Minh đánh dấu Lan đã trả, rồi thêm tiền nước 40k chia tất cả → Lan còn thiếu 10.000đ
   await login('minh');
-  await page.goto(postUrl, { waitUntil: 'networkidle0' });
-  const [lanToggle] = await page.$$('xpath/.//li[contains(., "Lan")]//button[contains(@class,"paid-toggle")]');
+  await page.goto(postUrl + '?muc=thanh-toan', { waitUntil: 'networkidle0' });
+  const [lanToggle] = await page.$$('xpath/.//li[contains(., "Lan")]//button[@data-testid="paid-toggle"]');
   await lanToggle.click();
   await waitText('Đã thu 1/2');
+  await openTab('Chi phí');
   await clickText('button', 'Sửa chi phí');
   await page.click('button[aria-label="Thêm tiền nước"]');
   await page.type('#amount-2', '40000');
@@ -143,21 +152,21 @@ const tokenOf = async (name) =>
   await waitText('660.000đ');
 
   await login('lan');
-  await page.goto(postUrl, { waitUntil: 'networkidle0' });
+  await page.goto(postUrl + '?muc=thanh-toan', { waitUntil: 'networkidle0' });
   await waitText('Còn thiếu');
-  await page.waitForSelector('.pay-card__qr img', { timeout: 8000 });
-  ok((await page.$eval('.pay-card__amount', (e) => e.textContent)) === '10.000đ', 'Chi phí tăng sau khi trả: Lan "Còn thiếu" 10.000đ, mã QR 10.000đ');
+  await page.waitForSelector('[data-testid=pay-qr] img', { timeout: 8000 });
+  ok((await page.$eval('[data-testid=pay-amount]', (e) => e.textContent)) === '10.000đ', 'Chi phí tăng sau khi trả: Lan "Còn thiếu" 10.000đ, mã QR 10.000đ');
   await shot('4-con-thieu');
 
   // 5b. Điện thoại: vuốt trái một khoản → hiện nút Xóa → bấm → khoản biến mất (không lưu)
   await login('minh');
   await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
-  await page.goto(postUrl, { waitUntil: 'networkidle0' });
+  await page.goto(postUrl + '?muc=chi-phi', { waitUntil: 'networkidle0' });
   await clickText('button', 'Sửa chi phí');
   await page.waitForSelector('form[aria-label="Sửa chi phí"]');
   await page.click('button[aria-label="Thêm tiền cầu"]');
-  const before = await page.$$eval('.swipe-row', (r) => r.length);
-  const rowEl = (await page.$$('.swipe-row__content'))[before - 1];
+  const before = await page.$$eval('[data-testid=swipe-row]', (r) => r.length);
+  const rowEl = (await page.$$('[data-testid=swipe-content]'))[before - 1];
   await rowEl.scrollIntoView();
   const box = await rowEl.boundingBox();
   const y = box.y + box.height - 12; // dòng "x đ / người", không phải ô nhập
@@ -167,10 +176,10 @@ const tokenOf = async (name) =>
   await touch('touchStart', box.x + box.width - 60);
   for (let dx = 10; dx <= 140; dx += 10) await touch('touchMove', box.x + box.width - 60 - dx);
   await touch('touchEnd');
-  await page.waitForSelector('.swipe-row--open .swipe-row__delete', { timeout: 3000 });
+  await page.waitForSelector('[data-testid=swipe-row][data-open] [data-testid=swipe-delete]', { timeout: 3000 });
   await shot('5-vuot-xoa');
-  await page.click('.swipe-row--open .swipe-row__delete');
-  const after = await page.$$eval('.swipe-row', (r) => r.length);
+  await page.click('[data-testid=swipe-row][data-open] [data-testid=swipe-delete]');
+  const after = await page.$$eval('[data-testid=swipe-row]', (r) => r.length);
   ok(after === before - 1, `Điện thoại: vuốt trái hiện nút Xóa, bấm thì xóa khoản (${before} → ${after})`);
   await page.evaluate(() => window.scrollTo(0, 0));
   await shot('6-dien-thoai');
@@ -181,7 +190,7 @@ const tokenOf = async (name) =>
   await page.evaluate(() => localStorage.clear());
   await page.goto(postUrl, { waitUntil: 'networkidle0' });
   const guest = await text();
-  ok(!guest.includes('Chi phí kèo') && !guest.includes('Tiền ăn'), 'Khách: không thấy chi phí');
+  ok(!guest.includes('Chi phí kèo') && !guest.includes('Tiền ăn') && !(await page.$('[data-testid=detail-tabs]')), 'Khách: không thấy chi phí, không có thanh mục');
 
   ok(errors.length === 0, `Không có lỗi JavaScript${errors.length ? ': ' + errors.join(' | ') : ''}`);
   await browser.close();

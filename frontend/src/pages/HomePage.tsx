@@ -4,13 +4,23 @@ import { toApiError } from '../api/client';
 import { postsApi } from '../api/posts';
 import FilterPanel from '../components/FilterPanel';
 import PostCard from '../components/PostCard';
-import UserMenu from '../components/UserMenu';
+import PageHeader from '../components/PageHeader';
 import Icon from '../components/Icon';
 import { Alert, Spinner } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 import type { PostFilter, PostSummary } from '../types';
-import { toDateInput } from '../utils/format';
-import { EMPTY_FILTER, activeFilters, matchesQuery, readFilter, writeFilter, type FilterValues } from '../utils/postFilter';
+import { formatDayMonth, toDateInput } from '../utils/format';
+import {
+  EMPTY_FILTER,
+  activeFilters,
+  dateLabel,
+  groupByDay,
+  matchesQuery,
+  nextDays,
+  readFilter,
+  writeFilter,
+  type FilterValues,
+} from '../utils/postFilter';
 
 export default function HomePage() {
   const { user } = useAuth();
@@ -72,42 +82,27 @@ export default function HomePage() {
     );
   }
 
-  const isToday = date === today;
+  // Dải 7 ngày: bấm một ngày để lọc theo ngày đó, bấm lại (hoặc "Tất cả") để bỏ lọc ngày
+  const [days] = useState(() => nextDays(today));
+  const pickDay = (d: string) => applyFilter({ ...current, date: date === d ? '' : d });
+  const groups = shown ? groupByDay(shown, today, tomorrow) : [];
 
   return (
     <>
-      {/* Điện thoại: thanh tiêu đề gọn thay cho banner */}
-      <header className="home-appbar">
-        <div>
-          <p className="home-appbar__brand">Badminton Matching</p>
-          <p className="home-appbar__hello">{user ? `Chào ${user.displayName}` : 'Tìm kèo cầu lông, ghép đội nhanh'}</p>
-        </div>
-        <UserMenu compact />
-      </header>
-
-      <section className="hero">
-        <div>
-          <h1 className="hero__title">{isToday ? 'Kèo cầu lông hôm nay' : 'Tìm kèo cầu lông, ghép đội nhanh'}</h1>
-          <p className="hero__subtitle">
-            {user
-              ? `Chào ${user.displayName}. Chọn khu vực và ngày để tìm kèo còn chỗ, hoặc đăng kèo của bạn để tìm thêm người.`
-              : 'Xem các kèo còn chỗ tại Hà Nội, lọc theo khu vực, ngày và trình độ. Đăng nhập để tham gia hoặc đăng kèo.'}
-          </p>
-        </div>
-        <Link to="/keo/moi" className="btn btn--light btn--lg">
-          Đăng kèo
-        </Link>
-      </section>
+      <PageHeader
+        title="Tìm kèo"
+        subtitle={user ? `Chào ${user.displayName}` : 'Tìm kèo cầu lông, ghép đội nhanh'}
+      />
 
       {/* Tìm tên sân + nút "Bộ lọc" (WBS 4.17): mọi bộ lọc gom vào một bảng, ngoài chỉ còn nhãn bộ lọc đang bật */}
-      <div className="filter-bar">
+      <div data-testid="filter-bar" className="filter-bar">
         <div className="filter-bar__row">
           <label className="search-box">
             <Icon name="search" size={18} />
             <span className="sr-only">Tìm theo tên sân</span>
             <input
               type="search"
-              className="search-box__input"
+              data-testid="search-input" className="search-box__input"
               placeholder="Tìm tên sân, địa chỉ…"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
@@ -115,14 +110,14 @@ export default function HomePage() {
           </label>
           <button
             type="button"
-            className={`btn btn--outline filter-bar__toggle${active.length ? ' filter-bar__toggle--on' : ''}`}
+            data-testid="filter-toggle" className={`btn btn--outline filter-bar__toggle${active.length ? ' filter-bar__toggle--on' : ''}`}
             aria-haspopup="dialog"
             aria-expanded={panelOpen}
             onClick={() => setPanelOpen((o) => !o)}
           >
             <Icon name="sliders" size={18} />
             Bộ lọc
-            {active.length > 0 && <span className="filter-bar__count">{active.length}</span>}
+            {active.length > 0 && <span data-testid="filter-count" className="filter-bar__count">{active.length}</span>}
           </button>
           {panelOpen && (
             <FilterPanel
@@ -136,13 +131,40 @@ export default function HomePage() {
           )}
         </div>
 
+        <div data-testid="day-strip" className="day-strip" role="group" aria-label="Chọn ngày">
+          <button
+            type="button"
+            className="day-strip__day day-strip__day--all"
+            aria-pressed={!date}
+            onClick={() => applyFilter({ ...current, date: '' })}
+          >
+            Tất cả
+          </button>
+          {days.map((d) => {
+            const [weekday, dayMonth] = formatDayMonth(`${d}T12:00:00`).split(' ');
+            return (
+              <button
+                key={d}
+                type="button"
+                className="day-strip__day"
+                aria-pressed={date === d}
+                aria-label={dateLabel(d, today, tomorrow)}
+                onClick={() => pickDay(d)}
+              >
+                <span>{d === today ? 'Nay' : weekday}</span>
+                <strong>{dayMonth.slice(0, 2)}</strong>
+              </button>
+            );
+          })}
+        </div>
+
         {active.length > 0 && (
-          <div className="filter-tags" aria-label="Bộ lọc đang bật">
+          <div data-testid="filter-tags" className="filter-tags" aria-label="Bộ lọc đang bật">
             {active.map((a) => (
               <button
                 key={a.key}
                 type="button"
-                className="filter-tag"
+                data-testid="filter-tag" className="filter-tag"
                 aria-label={`Bỏ lọc ${a.label}`}
                 onClick={() => applyFilter({ ...current, [a.key]: a.key === 'myLevel' ? false : '' })}
               >
@@ -161,8 +183,8 @@ export default function HomePage() {
 
       <section aria-label="Danh sách kèo">
         <div className="results-header">
-          <h2 className="section-title mt-0">{isToday ? 'Kèo hôm nay' : 'Kèo sắp diễn ra'}</h2>
-          {shown && <span className="results-header__count">{shown.length} kèo</span>}
+          <h2 className="section-title mt-0">{date ? `Kèo ${date === today || date === tomorrow ? dateLabel(date, today, tomorrow).toLowerCase() : `ngày ${dateLabel(date, today, tomorrow)}`}` : 'Kèo sắp diễn ra'}</h2>
+          {shown && <span data-testid="results-count" className="results-header__count">{shown.length} kèo</span>}
         </div>
 
         {error && <Alert>{error}</Alert>}
@@ -184,15 +206,23 @@ export default function HomePage() {
             )}
           </div>
         )}
-        {shown && shown.length > 0 && (
-          <ul className="post-grid">
-            {shown.map((p) => (
-              <li key={p.id}>
-                <PostCard post={p} />
-              </li>
-            ))}
-          </ul>
-        )}
+        {groups.map((g) => (
+          <section key={g.day} className="day-group" aria-label={g.label}>
+            {!date && (
+              <h3 className="day-group__title">
+                {g.label}
+                <span>{g.posts.length} kèo</span>
+              </h3>
+            )}
+            <ul className="post-grid">
+              {g.posts.map((p) => (
+                <li key={p.id}>
+                  <PostCard post={p} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
       </section>
     </>
   );

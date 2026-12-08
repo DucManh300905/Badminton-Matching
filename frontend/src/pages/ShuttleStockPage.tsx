@@ -140,7 +140,7 @@ export function StockLevel({ quantity, full }: { quantity: number; full: number 
   const tone = pct < 10 ? 'low' : pct < 25 ? 'warn' : 'ok';
   return (
     <div
-      className={`stock-level stock-level--${tone}`}
+      data-testid="stock-level" className={`stock-level stock-level--${tone}`}
       role="progressbar"
       aria-label="Mức cầu còn lại"
       aria-valuemin={0}
@@ -195,7 +195,7 @@ function ShuttleCard({
   const low = s.fullLevel > 0 && s.quantity / s.fullLevel < 0.25;
 
   return (
-    <li className="card shuttle-card">
+    <li data-testid="shuttle-card" className="card shuttle-card">
       <div className="shuttle-card__head">
         <span className="icon-chip">
           <Icon name="shuttle" size={20} />
@@ -228,9 +228,14 @@ function ShuttleCard({
             <Icon name="edit" size={18} />
             Kiểm kê
           </button>
-          <button type="button" className="btn btn--ghost btn--danger-text" onClick={remove}>
-            <Icon name="trash" size={18} />
-            Xóa
+          <button
+            type="button"
+            className="icon-btn shuttle-card__remove"
+            aria-label={`Xóa ${s.name}`}
+            title="Xóa loại cầu"
+            onClick={remove}
+          >
+            <Icon name="trash" size={20} />
           </button>
         </div>
       )}
@@ -321,7 +326,7 @@ function UsageChart({ stats, period }: { stats: ShuttleStats; period: 'week' | '
   const maxIndex = rows.findIndex((r) => r.value === max);
 
   return (
-    <figure className="usage-chart">
+    <figure className={`usage-chart${max === 0 ? ' usage-chart--empty' : ''}`}>
       {max === 0 && (
         <p className="usage-chart__empty">Chưa có số liệu. Nhập khoản Cầu theo số quả trong kèo của bạn.</p>
       )}
@@ -386,7 +391,6 @@ export default function ShuttleStockPage() {
   return (
     <>
       <PageHeader
-        breadcrumbs={[{ to: '/tong-quan', label: 'Tổng quan' }]}
         title="Kho cầu"
         subtitle="Cầu bạn đang có. Tự trừ khi bạn nhập khoản Cầu trong kèo của mình."
       />

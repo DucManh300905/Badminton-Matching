@@ -1,0 +1,114 @@
+:root {
+  --green-800: var(--color-primary-ink);
+  --green-700: var(--color-primary);
+  --green-600: var(--color-primary);
+  --green-500: var(--color-primary-mid);
+  --green-400: var(--color-primary-mid);
+  --green-100: var(--color-primary-line);
+  --green-50: var(--color-primary-soft);
+
+  --ink: var(--color-heading);
+  --muted: var(--color-muted);
+  --line: var(--color-line);
+  --bg: var(--color-bg);
+  --card: var(--color-surface);
+
+  --gold: #f2c14e;
+  --amber-soft: var(--color-warn-soft);
+  --danger: var(--color-danger);
+  --danger-soft: var(--color-danger-soft);
+  --info-soft: var(--color-info-soft);
+
+  --radius: var(--r-card);
+  --radius-sm: var(--r-control);
+  --shadow-sm: none;
+  --shadow: var(--elev-pop);
+
+  --tabbar-height: 64px;
+
+  --glass: var(--color-glass);
+  --line-strong: var(--color-line-strong);
+  --input-disabled: var(--color-surface-2);
+  --neutral-soft: var(--color-surface-2);
+  --track: var(--color-surface-2);
+  --bar-soft: var(--color-primary-line);
+  --warn-ink: var(--color-warn);
+  --danger-line: var(--color-danger-line);
+  --danger-ink: var(--color-danger);
+  --info-line: var(--color-info-line);
+  --info-ink: var(--color-info);
+  color-scheme: light;
+}
+
+/* Biến cũ (từ trước WBS 4.19) giờ trỏ sang bộ biến mới bên dưới, nên mọi trang và chế độ tối đổi theo một chỗ.
+   Màn hình nào làm lại thì dùng thẳng --color-* ; khi không còn chỗ dùng thì bỏ biến cũ. */
+
+/* ── Bộ biến giao diện mới (WBS 4.19) ──
+   Màu "mạnh" (--color-strong) là nền tối của nút phụ, thanh đầu trang chi tiết; vàng chanh (--color-accent)
+   chỉ dùng cho MỘT việc chính trên mỗi màn hình. Trạng thái luôn kèm chữ, không chỉ dựa vào màu. */
+:root {
+  --color-bg: #f5f4ee;
+  --color-surface: #ffffff;
+  --color-surface-2: #efeee7;
+  --color-line: #e3e1d8;
+  --color-line-strong: #cfccc0;
+  --color-heading: #10241b;
+  --color-text: #1b2b23;
+  --color-muted: #647067;
+  --color-strong: #10241b;
+  --color-on-strong: #ffffff;
+  --color-primary: #1f6f4a;
+  --color-primary-soft: #e3f0e8;
+  --color-primary-line: #cfe3d6;
+  --color-primary-mid: #2e8a5e;
+  --color-primary-ink: #154d34;
+  --color-on-primary: #ffffff;
+  --color-on-danger: #ffffff;
+  --color-accent: #c6ee45;
+  --color-on-accent: #10241b;
+  --color-warn: #a15c07;
+  --color-warn-soft: #fbefd9;
+  --color-danger: #b42318;
+  --color-danger-soft: #fbe6e3;
+  --color-danger-line: #f1c4be;
+  --color-info: #1d5fa8;
+  --color-info-soft: #e4eef9;
+  --color-info-line: #c5d9ef;
+  --color-scrim: rgba(16, 36, 27, 0.45);
+  --color-glass: rgba(245, 244, 238, 0.92);
+  --color-focus: #1f6f4a;
+
+  --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 15px;
+  --text-md: 16px;
+  --text-lg: 20px;
+  --text-xl: 26px;
+  --text-num: 36px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+
+  --r-control: 12px;
+  --r-card: 18px;
+  --r-sheet: 24px;
+  --r-pill: 999px;
+
+  --tap: 48px;
+  --bar-height: 64px;
+  --content-max: 680px;
+  --rail-width: 232px;
+
+  --elev-sheet: 0 -8px 32px rgba(16, 36, 27, 0.18);
+  --elev-pop: 0 12px 32px rgba(16, 36, 27, 0.16);
+  --dur-fast: 150ms;
+  --dur: 220ms;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}

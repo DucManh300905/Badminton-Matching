@@ -1,21 +1,20 @@
 import { Link, Outlet } from 'react-router';
 import { useAuth } from '../context/AuthContext';
-import { APP_VERSION } from '../utils/constants';
-import Navbar from './Navbar';
+import SideRail from './SideRail';
 import TabBar from './TabBar';
 import { Alert } from './ui';
 
 /**
- * Khung chung.
- * Máy tính (từ 1024px): thanh điều hướng trên cùng + nội dung + chân trang (kiểu web).
- * Điện thoại, máy tính bảng: nội dung + thanh tab đáy (kiểu app); Navbar và chân trang ẩn bằng CSS.
+ * Khung chung, cùng một bộ màn hình cho điện thoại và máy tính (để sau này chuyển sang app gần như giữ nguyên).
+ * - Dưới 1024px: nội dung + thanh tab đáy.
+ * - Từ 1024px: thanh điều hướng bên trái (SideRail) + nội dung trong một cột ở giữa; thanh tab đáy ẩn.
  */
 export default function Layout() {
   const { notice, clearNotice } = useAuth();
 
   return (
-    <div className="app">
-      <Navbar />
+    <div className="shell">
+      <SideRail />
       <main className="main">
         <div className="container">
           {notice && (
@@ -31,12 +30,6 @@ export default function Layout() {
           <Outlet />
         </div>
       </main>
-      <footer className="footer">
-        <div className="container footer__inner">
-          <span>Badminton Matching · Đồ án An Đức Mạnh (MSSV 23110310)</span>
-          <span>Phiên bản {APP_VERSION}</span>
-        </div>
-      </footer>
       <TabBar />
     </div>
   );

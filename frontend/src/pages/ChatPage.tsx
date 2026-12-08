@@ -231,7 +231,7 @@ export default function ChatPage() {
               return (
                 <div key={m.id}>
                   {newDay && <p className="chat__day">{dayOf(m.at)}</p>}
-                  <p className="chat__system">
+                  <p data-testid="chat-system" className="chat__system">
                     <Icon name="info" size={14} />
                     <span>{m.text}</span>
                   </p>
@@ -261,7 +261,7 @@ export default function ChatPage() {
         </div>
 
         {c.canSend ? (
-          <form className="chat__composer" onSubmit={handleSend}>
+          <form data-testid="chat-composer" className="chat__composer" onSubmit={handleSend}>
             {sendError && <Alert>{sendError}</Alert>}
             <div className="chat__composer-row">
               <textarea
@@ -282,7 +282,7 @@ export default function ChatPage() {
               />
               <button
                 type="submit"
-                className="btn btn--primary chat__send"
+                className="btn btn--accent chat__send"
                 disabled={busy || !text.trim()}
                 aria-label="Gửi"
               >

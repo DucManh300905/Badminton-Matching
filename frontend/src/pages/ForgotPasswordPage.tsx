@@ -87,7 +87,7 @@ export default function ForgotPasswordPage() {
               onChange={(e) => setEmail(e.target.value)}
             />
           </div>
-          <button type="submit" className="btn btn--primary btn--block" disabled={busy}>
+          <button type="submit" className="btn btn--accent btn--block btn--lg" disabled={busy}>
             {busy ? 'Đang gửi…' : 'Gửi mã'}
           </button>
           <p className="hint text-center">
@@ -154,11 +154,11 @@ export default function ForgotPasswordPage() {
             />
             <FieldError message={fields.confirm} />
           </div>
-          <button type="submit" className="btn btn--primary btn--block" disabled={busy || code.length !== 4}>
+          <button type="submit" className="btn btn--accent btn--block btn--lg" disabled={busy || code.length !== 4}>
             {busy ? 'Đang lưu…' : 'Đặt mật khẩu mới'}
           </button>
-          <div className="otp-actions">
-            <button type="button" className="btn btn--link" disabled={busy || wait > 0} onClick={() => sendCode()}>
+          <div data-testid="otp-actions" className="otp-actions">
+            <button type="button" data-testid="otp-resend" className="btn btn--link" disabled={busy || wait > 0} onClick={() => sendCode()}>
               {wait > 0 ? `Gửi lại mã sau ${wait} giây` : 'Gửi lại mã'}
             </button>
             <button

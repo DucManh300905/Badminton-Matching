@@ -135,7 +135,7 @@ function TabBarCard() {
             <li key={k} className={`tab-picker__row${on ? ' tab-picker__row--on' : ''}`}>
               <button
                 type="button"
-                className="tab-picker__toggle"
+                data-testid="tab-picker-toggle" className="tab-picker__toggle"
                 role="checkbox"
                 aria-checked={on}
                 disabled={!on && full}

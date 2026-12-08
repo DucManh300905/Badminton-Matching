@@ -54,6 +54,8 @@ const tokenOf = async (n) => (await call('POST', '/auth/login', { email: `${n}@e
   const fillPost = async (p, court) => {
     await p.type('#courtName', court);
     await p.select('#district', 'Ba Đình');
+    // Cuộn ô ra giữa màn hình để thanh nút dính ở đáy form không che
+    await p.$eval('#slotsAny', (e) => e.scrollIntoView({ block: 'center' }));
     await p.click('#slotsAny', { clickCount: 3 });
     await p.type('#slotsAny', '3');
     const d = new Date(Date.now() + 2 * 86400e3);
@@ -154,13 +156,15 @@ const tokenOf = async (n) => (await call('POST', '/auth/login', { email: `${n}@e
 
     // 5. Chat riêng Thu → Minh: thấy số liên hệ của kèo chung
     await thu.goto(`${URL}/keo/${postId}`, { waitUntil: 'networkidle0' });
+    await thu.$eval('button[aria-label^="Nhắn riêng cho"]', (e) => e.scrollIntoView({ block: 'center' }));
     await thu.click('button[aria-label^="Nhắn riêng cho"]');
     await thu.waitForFunction(() => location.pathname.startsWith('/lich-su/tin-nhan/d-'));
     await waitText(thu, '0901 234 567');
     ok(!!(await thu.$('.chat__call a[href="tel:0901234567"]')), 'Chat riêng: nút gọi số liên hệ của kèo chung');
     await shot(thu, '6-chat-rieng');
     // Minh nhắn riêng Thu: thấy số hồ sơ vừa lưu của Thu
-    await minh.goto(`${URL}/keo/${postId}`, { waitUntil: 'networkidle0' });
+    await minh.goto(`${URL}/keo/${postId}?muc=nhom`, { waitUntil: 'networkidle0' });
+    await minh.$eval('button[aria-label="Nhắn riêng cho Thu"]', (e) => e.scrollIntoView({ block: 'center' }));
     await minh.click('button[aria-label="Nhắn riêng cho Thu"]');
     await minh.waitForFunction(() => location.pathname.startsWith('/lich-su/tin-nhan/d-'));
     await waitText(minh, '0933 444 555');
@@ -170,14 +174,14 @@ const tokenOf = async (n) => (await call('POST', '/auth/login', { email: `${n}@e
     await call('PUT', `/posts/${postId}/costs`, { guests: [], expenses: [{ kind: 'court', amount: 200000, everyone: true }] }, await tokenOf('minh'));
     await thu.goto(`${URL}/keo/${postId}/hoa-don`, { waitUntil: 'networkidle0' });
     await waitText(thu, 'Hóa đơn kèo cầu lông');
-    ok((await thu.$eval('.invoice__info', (e) => e.innerText)).includes('0901 234 567'), 'Hóa đơn: có số liên hệ của chủ kèo');
+    ok((await thu.$eval('[data-testid=invoice-info]', (e) => e.innerText)).includes('0901 234 567'), 'Hóa đơn: có số liên hệ của chủ kèo');
     await shot(thu, '7-hoa-don');
 
     // 7. Tổng quan: gõ "so dien thoai" ra Hồ sơ cá nhân; chế độ tối
     await lan.goto(URL + '/tong-quan', { waitUntil: 'networkidle0' });
     await lan.type('input.input', 'so dien thoai');
     await sleep(300);
-    const found = await text(lan);
+    const found = await lan.$eval('main', (e) => e.innerText);
     ok(found.includes('Hồ sơ cá nhân') && !found.includes('Kho cầu'), 'Tổng quan: tìm "so dien thoai" ra Hồ sơ cá nhân');
     await shot(lan, '8-tong-quan');
     await minh.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));

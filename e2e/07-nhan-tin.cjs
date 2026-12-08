@@ -80,7 +80,7 @@ const tokenOf = async (n) => (await call('POST', '/auth/login', { email: `${n}@e
     await el.click();
   };
   const sendMsg = async (p, text) => {
-    await p.type('.chat__composer textarea', text);
+    await p.type('[data-testid=chat-composer] textarea', text);
     await p.keyboard.press('Enter');
     await waitText(p, text);
   };
@@ -93,16 +93,16 @@ const tokenOf = async (n) => (await call('POST', '/auth/login', { email: `${n}@e
   ok(clip.startsWith('[Kèo cầu lông]') && clip.includes('Sân thử nhắn tin (Đống Đa)') && clip.includes(`/keo/${post.id}`), 'Chia sẻ kèo: chép tin tuyển người có giờ, sân, link');
 
   // 2. Lịch sử thay cho "Kèo của tôi"; đường dẫn cũ vẫn vào được
-  ok((await B.$$eval('.tabbar .tab__label', (x) => x.map((e) => e.textContent))).includes('Lịch sử'), 'Thanh dưới: "Kèo của tôi" đổi thành "Lịch sử"');
+  ok((await B.$$eval('[data-testid=tabbar] [data-testid=tab-label]', (x) => x.map((e) => e.textContent))).includes('Lịch sử'), 'Thanh dưới: "Kèo của tôi" đổi thành "Lịch sử"');
   await B.goto(URL + '/keo-cua-toi?tab=authored', { waitUntil: 'networkidle0' });
   ok(B.url().endsWith('/lich-su?tab=authored'), 'Đường dẫn cũ /keo-cua-toi → /lich-su (giữ ?tab)');
 
   // 3. Nhóm chat: Minh mở sẵn, Lan gửi → Minh nhận ngay (WebSocket)
   await A.goto(`${URL}/lich-su/tin-nhan/${groupKey}`, { waitUntil: 'networkidle0' });
-  await B.goto(postUrl, { waitUntil: 'networkidle0' });
+  await B.goto(postUrl + '?muc=nhom', { waitUntil: 'networkidle0' });
   await clickText(B, 'a', 'Nhắn nhóm');
-  await B.waitForSelector('.chat__composer textarea');
-  ok(!(await B.$('.tabbar')), 'Điện thoại: trang trò chuyện ẩn thanh dưới, khung nhập ở đáy');
+  await B.waitForSelector('[data-testid=chat-composer] textarea');
+  ok(!(await B.$('[data-testid=tabbar]')), 'Điện thoại: trang trò chuyện ẩn thanh dưới, khung nhập ở đáy');
   const t0 = Date.now();
   await sendMsg(B, 'Mình đến muộn 10 phút nhé');
   await waitText(A, 'Mình đến muộn 10 phút nhé', 3000);
@@ -115,58 +115,60 @@ const tokenOf = async (n) => (await call('POST', '/auth/login', { email: `${n}@e
 
   // 4. Tin chưa đọc: Minh rời trang chat, Lan gửi tiếp
   await A.goto(URL + '/tong-quan', { waitUntil: 'networkidle0' });
-  const navCount = () => A.$eval('.navbar__link .count-dot', (e) => e.textContent).catch(() => null);
+  const navCount = () => A.$eval('[data-testid=rail-link] [data-testid=unread-count]', (e) => e.textContent).catch(() => null);
   await sendMsg(B, 'Tới sân chưa?');
-  await A.waitForFunction(() => document.querySelector('.navbar__link .count-dot')?.textContent === '1', { timeout: 4000 });
+  await A.waitForFunction(() => document.querySelector('[data-testid=rail-link] [data-testid=unread-count]')?.textContent === '1', { timeout: 4000 });
   await sendMsg(B, 'Ai mang cầu không?');
-  await A.waitForFunction(() => document.querySelector('.navbar__link .count-dot')?.textContent === '2', { timeout: 4000 });
-  ok((await navCount()) === '2', 'Thanh trên: số tin chưa xem ở "Lịch sử" tăng ngay 1 → 2');
+  await A.waitForFunction(() => document.querySelector('[data-testid=rail-link] [data-testid=unread-count]')?.textContent === '2', { timeout: 4000 });
+  ok((await navCount()) === '2', 'Thanh trái: số tin chưa xem ở "Lịch sử" tăng ngay 1 → 2');
   await A.waitForFunction(() => document.body.innerText.includes('2 tin chưa xem'), { timeout: 4000 });
   ok(true, 'Tổng quan: ô "Lịch sử" ghi "2 tin chưa xem"');
   await B.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
   await A.goto(URL + '/lich-su?tab=messages', { waitUntil: 'networkidle0' });
-  const unreadItem = await A.$eval('.chat-item--unread .chat-item__last', (e) => e.textContent);
-  const itemCount = await A.$eval('.chat-item--unread .count-dot', (e) => e.textContent);
-  const tabCount = await A.$eval('.tabs .count-dot', (e) => e.textContent);
+  const unreadItem = await A.$eval('[data-testid=chat-item][data-unread] [data-testid=chat-item-last]', (e) => e.textContent);
+  const itemCount = await A.$eval('[data-testid=chat-item][data-unread] [data-testid=unread-count]', (e) => e.textContent);
+  const tabCount = await A.$eval('[data-testid=history-tabs] [data-testid=unread-count]', (e) => e.textContent);
   ok(unreadItem.includes('Ai mang cầu không?') && itemCount === '2' && tabCount === '2', `Tab Tin nhắn: số "${tabCount}"; cuộc trò chuyện in đậm, số "${itemCount}", tin cuối "${unreadItem}"`);
   await shot(A, 'd-lich-su-tin-nhan');
-  await A.click('.chat-item--unread');
+  await A.click('[data-testid=chat-item][data-unread]');
   await waitText(A, 'Ai mang cầu không?');
   await A.goto(URL + '/tong-quan', { waitUntil: 'networkidle0' });
-  ok(!(await A.$('.navbar__link .count-dot')), 'Mở cuộc trò chuyện xong → hết số tin chưa xem');
+  ok(!(await A.$('[data-testid=rail-link] [data-testid=unread-count]')), 'Mở cuộc trò chuyện xong → hết số tin chưa xem');
 
   // 5. Nhắn riêng: Lan bấm biểu tượng tin nhắn cạnh Minh trong trang kèo
   await B.goto(postUrl, { waitUntil: 'networkidle0' });
+  // Cuộn nút ra giữa màn hình để thanh hành động dính ở đáy không che
+  await B.$eval('button[aria-label="Nhắn riêng cho Minh"]', (e) => e.scrollIntoView({ block: 'center' }));
   await B.click('button[aria-label="Nhắn riêng cho Minh"]');
-  await B.waitForSelector('.chat__composer textarea');
+  await B.waitForSelector('[data-testid=chat-composer] textarea');
   ok(B.url().includes('/lich-su/tin-nhan/d-'), 'Lan mở nhắn riêng với Minh từ trang kèo');
   await sendMsg(B, 'Anh ơi em chuyển khoản rồi nhé');
   const dKey = B.url().split('/').pop();
   await A.goto(`${URL}/lich-su/tin-nhan/${dKey}`, { waitUntil: 'networkidle0' });
   await waitText(A, 'Anh ơi em chuyển khoản rồi nhé');
-  ok((await A.$eval('.page-header__title', (e) => e.textContent)) === 'Lan', 'Minh thấy tin riêng của Lan');
+  ok((await A.$eval('[data-testid=page-title]', (e) => e.textContent)) === 'Lan', 'Minh thấy tin riêng của Lan');
 
   // Số trên thanh dưới (điện thoại): Minh trả lời riêng, Lan đang ở trang chủ
   await B.goto(URL + '/', { waitUntil: 'networkidle0' });
   await sendMsg(A, 'Anh nhận rồi, cảm ơn em');
-  await B.waitForFunction(() => document.querySelector('.tabbar .count-dot')?.textContent === '1', { timeout: 4000 });
+  await B.waitForFunction(() => document.querySelector('[data-testid=tabbar] [data-testid=unread-count]')?.textContent === '1', { timeout: 4000 });
   ok(true, 'Điện thoại: số "1" trên ô "Lịch sử" của thanh dưới');
   await shot(B, 'm-so-tin');
   await B.goto(`${URL}/lich-su/tin-nhan/${dKey}`, { waitUntil: 'networkidle0' });
   await B.goto(URL + '/', { waitUntil: 'networkidle0' });
-  ok(!(await B.$('.tabbar .count-dot')), 'Mở tin xong → hết số trên thanh dưới');
+  ok(!(await B.$('[data-testid=tabbar] [data-testid=unread-count]')), 'Mở tin xong → hết số trên thanh dưới');
   await B.goto(`${URL}/lich-su/tin-nhan/${dKey}`, { waitUntil: 'networkidle0' });
-  await B.waitForSelector('.chat__composer textarea');
+  await B.waitForSelector('[data-testid=chat-composer] textarea');
 
   // 6. Chặn → Lan không gửi được; bỏ chặn → gửi lại được
   await clickText(A, 'button', 'Chặn');
   await waitText(A, 'Bạn đã chặn người này');
-  await B.type('.chat__composer textarea', 'Anh ơi?');
+  await B.type('[data-testid=chat-composer] textarea', 'Anh ơi?');
   await B.keyboard.press('Enter');
   await waitText(B, 'Không thể nhắn cho người này');
   ok(true, 'Minh chặn → Lan gửi bị từ chối, có thông báo');
   await clickText(A, 'button', 'Bỏ chặn');
-  await A.waitForSelector('.chat__composer textarea');
+  await A.waitForSelector('[data-testid=chat-composer] textarea');
   await B.reload({ waitUntil: 'networkidle0' });
   await sendMsg(B, 'Anh ơi?');
   await waitText(A, 'Anh ơi?', 3000);
@@ -176,7 +178,7 @@ const tokenOf = async (n) => (await call('POST', '/auth/login', { email: `${n}@e
   const thu = await open('thu', { width: 390, height: 844, isMobile: true, hasTouch: true });
   await thu.goto(`${URL}/lich-su/tin-nhan/${groupKey}`, { waitUntil: 'networkidle0' });
   await waitText(thu, 'Bạn không ở trong kèo này');
-  ok(!(await thu.$('.chat__composer')), 'Người ngoài kèo mở link nhóm → báo không có quyền');
+  ok(!(await thu.$('[data-testid=chat-composer]')), 'Người ngoài kèo mở link nhóm → báo không có quyền');
   const thuDetail = await thu.goto(postUrl, { waitUntil: 'networkidle0' });
   ok(thuDetail.ok() && !(await thu.$('a[href$="/tin-nhan/' + groupKey + '"]')) && !(await thu.$('button[aria-label^="Nhắn riêng"]')), 'Người ngoài: trang kèo không có nút nhắn');
 

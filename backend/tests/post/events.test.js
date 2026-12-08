@@ -29,13 +29,17 @@ const createPost = async (token, slots = { any: 2 }) =>
             .expect(201)
     ).body.data;
 
+// Sự kiện của cả kèo (đủ người, mở lại, hủy) được ghi cùng lượt và cùng thời điểm với sự kiện của người
+// (tham gia, rời), sau chúng. Không dùng _id để phân thứ tự khi trùng thời điểm: bộ đếm trong ObjectId
+// (3 byte, bắt đầu từ số ngẫu nhiên) có thể quay vòng ffffff → 000000 giữa hai bản ghi của cùng một lượt,
+// làm bản ghi sau có _id nhỏ hơn, test thỉnh thoảng sai thứ tự.
+const STATUS_EVENTS = new Set(['full', 'reopen', 'cancel']);
+
 /** Danh sách sự kiện của kèo, gọn để so sánh: [loại, mã người hoặc null, meta] */
 const eventsOf = async (postId) =>
-    (await PostEvent.find({ post: postId }).sort({ at: 1, _id: 1 }).lean()).map((e) => [
-        e.type,
-        e.user ? String(e.user) : null,
-        e.meta ?? null
-    ]);
+    (await PostEvent.find({ post: postId }).lean())
+        .sort((x, y) => x.at - y.at || Number(STATUS_EVENTS.has(x.type)) - Number(STATUS_EVENTS.has(y.type)))
+        .map((e) => [e.type, e.user ? String(e.user) : null, e.meta ?? null]);
 
 describe('Nhật ký sự kiện của kèo', () => {
     test('đăng → tham gia → đủ người → rời → mở lại → hủy', async () => {
