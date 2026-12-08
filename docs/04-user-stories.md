@@ -1,13 +1,13 @@
 # User stories và use case — Badminton Matching
 
 **Sinh viên thực hiện:** An Đức Mạnh – MSSV 23110310 · Đồ án cá nhân
-Phiên bản 2.0 – 24/11/2026 (theo Charter 2.0) · Mã WBS: **2.4.1** (product backlog). Phạm vi và mức ưu tiên lấy từ [Charter](01-project-charter.md) mục 5; quy tắc nghiệp vụ BR-xx và chức năng F-xx ở [project.md](project.md).
+Phiên bản 2.8 – 08/12/2026 (theo Charter 2.0) · Mã WBS: **2.4.1** (product backlog). Phạm vi và mức ưu tiên lấy từ [Charter](01-project-charter.md) mục 5; quy tắc nghiệp vụ BR-xx và chức năng F-xx ở [project.md](project.md).
 
 ## 1. Cách đọc
 
 - **Tiêu chí chấp nhận (AC):** điều kiện kiểm tra được; story chỉ "Xong" khi mọi AC đạt và có test hoặc ca kiểm tra trong [QUALITY.md](QUALITY.md).
 - **Mức ưu tiên (MoSCoW):** **M**ust: thiếu thì đồ án không đạt · **S**hould: nên có, cắt khi trễ · **C**ould: chỉ làm khi dư thời gian · **W**on't: không làm trong đồ án.
-- **Trạng thái:** Xong · Đang làm · Chưa. Khi kết quả khảo sát (WBS 2.1.3) cho thấy nhu cầu khác, cập nhật mức ưu tiên tại đây và ghi vào mục 6.
+- **Trạng thái:** Xong · Đang làm · Chưa · Bỏ (đã quyết định không làm trong đồ án, ghi lý do và ngày). Khi kết quả khảo sát (WBS 2.1.3) cho thấy nhu cầu khác, cập nhật mức ưu tiên tại đây và ghi vào mục 6.
 
 ## 2. Vai trò
 
@@ -59,10 +59,12 @@ Phiên bản 2.0 – 24/11/2026 (theo Charter 2.0) · Mã WBS: **2.4.1** (produc
 
 ### E5 — Thông báo
 
+Ngày 28/11/2026 bỏ thông báo email ([PLAN.md](PLAN.md) mục 4): dự án sẽ phát triển thành ứng dụng di động, thông báo đi qua app. Email chỉ còn dùng cho mã OTP quên mật khẩu và báo ảnh chuyển khoản (US-41, US-42).
+
 | Mã | User story | AC | Mức | Liên kết | Trạng thái |
 |---|---|---|:-:|---|---|
-| US-19 | Là **chủ kèo**, tôi muốn nhận email khi có người tham gia hoặc rời kèo để không phải mở trang liên tục. | Gửi trong vòng 1 phút; lỗi gửi email không làm hỏng thao tác tham gia. | S | F8, WBS 4.6 | Chưa |
-| US-20 | Là **người chơi**, tôi muốn nhận email nhắc trước giờ chơi để không quên kèo. | Gửi khoảng 2 giờ trước giờ bắt đầu, chỉ cho kèo chưa hủy. | S | F8, WBS 4.6 | Chưa |
+| US-19 | Là **chủ kèo**, tôi muốn nhận email khi có người tham gia hoặc rời kèo để không phải mở trang liên tục. | Gửi trong vòng 1 phút; lỗi gửi email không làm hỏng thao tác tham gia. | W | F8, WBS 4.6 | Bỏ (28/11/2026: thông báo sẽ đi qua ứng dụng di động, giai đoạn 2) |
+| US-20 | Là **người chơi**, tôi muốn nhận email nhắc trước giờ chơi để không quên kèo. | Gửi khoảng 2 giờ trước giờ bắt đầu, chỉ cho kèo chưa hủy. | W | F8, WBS 4.6 | Bỏ (28/11/2026: như US-19) |
 
 ### E6 — Uy tín
 
@@ -98,7 +100,7 @@ Nền tảng mở cho mọi người đăng kèo nên có thể bị: đăng hà
 | US-30 | Là **chủ kèo**, tôi muốn người hay bùng kèo bị hạn chế để kèo của tôi ít bị thiếu người phút chót. | **2 lần "Không đến" trong 30 ngày** thì tạm không tham gia kèo mới trong **7 ngày**; khi bấm tham gia thấy rõ lý do và ngày được mở lại; lần đánh dấu đã được quản trị viên gỡ (US-28 phản hồi) thì không tính. | C | Quy tắc mới (BR-21) | Chưa |
 | US-31 | Là **chủ kèo**, tôi muốn biết khi có người rời kèo sát giờ để kịp tìm người thay. | Rời trong vòng **2 giờ trước giờ bắt đầu** được ghi là "rời sát giờ" (tính vào độ tin cậy như nửa lần không đến); chủ kèo nhận email ngay (cùng cơ chế US-19); kèo mở lại chỗ như bình thường (BR-12). | C | F8, BR-12 | Xong (03/12/2026; thay email bằng tin tự động trong nhóm chat của kèo vì thông báo email đã bỏ; phần độ tin cậy chờ US-29) |
 
-Biện pháp **đã có hoặc đã lên kế hoạch** cũng giúp giảm bùng kèo: email nhắc trước giờ chơi (US-20), rời kèo dễ dàng để trả chỗ sớm thay vì im lặng không đến (US-16).
+Biện pháp **đã có hoặc đã lên kế hoạch** cũng giúp giảm bùng kèo: tin tự động khi rời kèo sát giờ (US-31), rời kèo dễ dàng để trả chỗ sớm thay vì im lặng không đến (US-16).
 
 **Quy tắc nghiệp vụ mới đề xuất** (thêm vào [project.md](project.md) mục 6 khi làm): **BR-19** giới hạn và chống trùng khi đăng kèo (US-24) · **BR-20** kèo bị 3 người báo cáo thì tạm ẩn (US-25) · **BR-21** tạm hạn chế tham gia sau 2 lần không đến trong 30 ngày (US-30). BR-14 → BR-18 đã dùng cho thu tiền và chi phí theo từng khoản ([project.md](project.md)).
 
@@ -113,31 +115,32 @@ Chủ kèo vãng lai thường phải tự thu tiền người lạ, nhắc nợ
 | US-34 | Là **người chơi**, tôi muốn thêm trang web vào màn hình chính điện thoại để mở nhanh như một ứng dụng. | Trình duyệt hiện gợi ý "Thêm vào màn hình chính" (Android Chrome); mở lên không có thanh địa chỉ, có biểu tượng và tên riêng của Badminton Matching. | S | WBS 4.8.3, 4.5.4 | Xong |
 | US-35 | Là **chủ kèo**, tôi muốn sao chép một tin nhắn tổng kết kèo để gửi vào nhóm Zalo / Messenger. | Nút "Sao chép" tạo đoạn tin gồm giờ, sân, danh sách người tham gia, số tiền mỗi người và link kèo; trước buổi chơi dùng làm tin tuyển người (cùng US-14), sau buổi chơi dùng làm tin thu tiền. | S | WBS 4.8.4 | Xong (nút "Chia sẻ kèo", "Gửi tin thu tiền"; điện thoại mở bảng chia sẻ của máy) |
 | US-37 | Là **người chơi hay làm chủ kèo**, tôi muốn lưu số cầu mình đang có để tiền cầu trong kèo tự tính theo số quả và biết lúc nào sắp hết. | Trang "Kho cầu": nhiều loại cầu, mỗi loại có tên, số quả, giá mỗi quả; nhập cầu bằng nút **12 / 24 / 36 quả** hoặc tự nhập, kèm tổng tiền, hệ thống tự chia ra giá mỗi quả (nhập thêm thì giá bình quân); **thanh mức cầu** giảm dần khi dùng; khoản "Cầu" trong kèo chọn loại cầu và số quả, tiền = số quả × giá (làm tròn lên 1.000đ), kho **tự trừ / hoàn**; kho không đủ chỉ cảnh báo nhỏ, vẫn lưu; thống kê số quả đã dùng **theo tuần / tháng**. | S | WBS 4.10 | Xong |
-| US-38 | Là **người trong kèo**, tôi muốn xem ảnh bill và tải hóa đơn của kèo để đối chiếu và lưu lại. | Chủ kèo tải tối đa **7 ảnh bill** (ảnh được thu nhỏ, xóa vị trí GPS), mọi người trong kèo bấm để xem lớn, khách không thấy; nút **"Xuất hóa đơn"** ngay dưới chi phí kèo mở trang hóa đơn (thông tin kèo, từng khoản, mỗi người phải trả, trạng thái đã trả, ảnh bill) và **lưu PDF** bằng chức năng in của trình duyệt. | S | WBS 4.11 | Xong |
-| US-39 | Là **người dùng điện thoại**, tôi muốn mọi tính năng nằm ở một chỗ có tìm kiếm, tự chọn tiện ích ở thanh dưới và dùng được chế độ tối. | Thanh dưới: Tìm kèo, Hôm nay, (+) Đăng kèo, Kèo của tôi, **Tổng quan**; Tổng quan liệt kê mọi tính năng theo nhóm, ô tìm kiếm gõ không dấu vẫn ra, đầu trang có số liệu nhỏ; **nút Tài khoản góc phải trên cùng** (Cài đặt, Đăng xuất); Cài đặt gồm Hồ sơ cá nhân, Đổi mật khẩu, Giao diện **Sáng / Tối / Theo máy** (không nháy trắng khi mở), chọn 3 tiện ích cho thanh dưới, sắp thứ tự, khôi phục mặc định, **lưu theo tài khoản**. | S | WBS 4.12 | Xong |
-| US-36 | Là **người chơi**, tôi muốn xem tổng tiền đã chi cho cầu lông theo từng tháng. | Trong "Kèo của tôi": tổng chi theo tháng, tính theo số tiền đã chốt (US-33), nếu chưa chốt thì theo giá mỗi người. | C | WBS 4.8.5 | Xong (03/12/2026; thẻ ở đầu trang Lịch sử) |
+| US-38 | Là **người trong kèo**, tôi muốn xem ảnh bill và tải hóa đơn của kèo để đối chiếu và lưu lại. | Chủ kèo tải tối đa **7 ảnh bill** (ảnh được thu nhỏ, xóa vị trí GPS), mọi người trong kèo bấm để xem lớn, khách không thấy; nút **"Xuất hóa đơn"** ngay dưới chi phí kèo mở trang hóa đơn (thông tin kèo, từng khoản, mỗi người phải trả, trạng thái đã trả, ảnh bill) và **lưu PDF** bằng chức năng in của trình duyệt. **Từ 29/11/2026 (WBS 4.14):** nút **"Tải PDF"** tạo file ngay trong trình duyệt (dùng được cả khi mở như ứng dụng trên điện thoại, điện thoại mở bảng chia sẻ); nút "In" chỉ còn trên máy tính; hóa đơn có mã QR chuyển khoản và số liên hệ của chủ kèo. | S | WBS 4.11 | Xong |
+| US-39 | Là **người dùng điện thoại**, tôi muốn mọi tính năng nằm ở một chỗ có tìm kiếm, tự chọn tiện ích ở thanh dưới và dùng được chế độ tối. | Thanh dưới: Tìm kèo, Hôm nay, (+) Đăng kèo, Kèo của tôi, **Tổng quan**; Tổng quan liệt kê mọi tính năng theo nhóm, ô tìm kiếm gõ không dấu vẫn ra, đầu trang có số liệu nhỏ; **nút Tài khoản góc phải trên cùng** (Cài đặt, Đăng xuất); Cài đặt gồm Hồ sơ cá nhân, Đổi mật khẩu, Giao diện **Sáng / Tối / Theo máy** (không nháy trắng khi mở), chọn 3 tiện ích cho thanh dưới, sắp thứ tự, khôi phục mặc định, **lưu theo tài khoản**. **Hiện tại:** "Kèo của tôi" đổi tên "Lịch sử" (25/11/2026), "Hôm nay" thành bộ lọc của Tìm kèo (27/11/2026); thanh dưới mặc định là Tìm kèo · Lịch sử · (+) Đăng kèo · Kho cầu · Tổng quan (Đăng kèo và Tổng quan cố định, 3 ô còn lại tự chọn); từ 1024 px thay bằng thanh điều hướng bên trái. | S | WBS 4.12 | Xong |
+| US-36 | Là **người chơi**, tôi muốn xem tổng tiền đã chi cho cầu lông theo từng tháng. | Trong "Lịch sử" (trước là "Kèo của tôi"): tổng chi theo tháng, tính theo số tiền đã chốt (US-33), nếu chưa chốt thì theo giá mỗi người. | C | WBS 4.8.5 | Xong (03/12/2026; thẻ ở đầu trang Lịch sử) |
 
 ### Ngoài phạm vi (Won't)
 
-Theo [Charter](01-project-charter.md) mục 5.2: tự động thu thập bài từ Facebook; thanh toán trực tuyến (cổng thanh toán, ví, thu hộ) và đặt sân với chủ sân; thông báo đẩy trên trình duyệt; app di động (giai đoạn 2); **bộ trích xuất bài đăng** ("dán bài → tự điền", cả luật lẫn LLM, bỏ ngày 24/11/2026 theo Charter 2.0; các story US-12, US-13, US-23 đã xóa); quỹ nhóm, gộp nợ chéo giữa nhiều người ứng tiền, chia tiền theo số trận (kho cầu chuyển vào phạm vi ngày 25/11/2026: US-37).
+Theo [Charter](01-project-charter.md) mục 5.2: tự động thu thập bài từ Facebook; thông báo qua email (US-19, US-20, bỏ 28/11/2026); thanh toán trực tuyến (cổng thanh toán, ví, thu hộ) và đặt sân với chủ sân; thông báo đẩy trên trình duyệt; app di động (giai đoạn 2); **bộ trích xuất bài đăng** ("dán bài → tự điền", cả luật lẫn LLM, bỏ ngày 24/11/2026 theo Charter 2.0; các story US-12, US-13, US-23 đã xóa); quỹ nhóm, gộp nợ chéo giữa nhiều người ứng tiền, chia tiền theo số trận (kho cầu chuyển vào phạm vi ngày 25/11/2026: US-37).
 
 ## 4. Tổng hợp
 
 | Mức | Số story | Xong | Đang làm | Chưa |
 |---|:-:|:-:|:-:|:-:|
 | Must | 12 | 12 | 0 | 0 |
-| Should | 16 | 11 | 1 (US-28) | 4 (US-19, US-20, US-25, US-26) |
+| Should | 14 | 11 | 1 (US-28) | 2 (US-25, US-26) |
 | Could | 7 | 2 (US-31, US-36) | 0 | 5 (US-10, US-21, US-27, US-29, US-30) |
-| **Tổng** | **35** | **25** | **1** | **9** |
+| Won't (đã bỏ) | 2 | — | — | — (US-19, US-20) |
+| **Tổng** | **35** | **25** | **1** | **7** |
 
-Mọi story **Must** đã xong (US-22 xong 29/11/2026). Việc còn lại trên đường găng là thử nghiệm với người dùng thật và phân tích số liệu (6.2, 6.3).
+Mọi story **Must** đã xong (US-22 xong 29/11/2026). US-19, US-20 chuyển sang Won't ngày 28/11/2026 (bỏ thông báo email).
 
 Nhóm **E10 (thu tiền và chi phí kèo)** là **trọng tâm nghiên cứu** từ Charter 2.0 (24/11/2026), thay cho bộ trích xuất bài đăng đã bỏ.
 
 Nhóm E8, E9 (chống spam, bùng kèo) **chưa có trong phạm vi Charter** ngoài mục "Đánh giá uy tín" (Could). Để không phình phạm vi ([RISKS.md](RISKS.md) R3), thứ tự làm đề xuất:
-1. **Trước khi mở thử nghiệm rộng:** US-24 (giới hạn đăng kèo, chống trùng): ít công, chặn được phần lớn kèo rác.
-2. **Trong tuần đầu thử nghiệm:** US-28 (điểm danh) và bản tối thiểu của US-25, US-26 (báo cáo + lệnh quản trị): vừa xử lý vi phạm, vừa cho biết kèo có thật sự diễn ra, làm số liệu RQ3 chính xác hơn.
-3. **Chỉ khi dư thời gian:** US-27, US-29, US-30, US-31 (cùng gói WBS 4.7, cắt đầu tiên khi trễ).
+1. **Trước khi mở thử nghiệm rộng:** US-24 (giới hạn đăng kèo, chống trùng): ít công, chặn được phần lớn kèo rác. **Đã xong** 03/12/2026.
+2. **Tiếp theo:** hoàn thành US-28 (phản hồi khi bị đánh dấu "Không đến", báo "Kèo không diễn ra"), rồi bản tối thiểu của US-25, US-26 (báo cáo + lệnh quản trị): vừa xử lý vi phạm, vừa cho biết kèo có thật sự diễn ra, làm số liệu RQ3 chính xác hơn.
+3. **Chỉ khi dư thời gian:** US-27, US-29, US-30 (cùng gói WBS 4.7, cắt đầu tiên khi trễ). US-31 đã xong 03/12/2026.
 
 ## 5. Use case
 
@@ -236,3 +239,6 @@ flowchart LR
 | 25/11/2026 | 2.3: thêm US-39 Tổng quan, Cài đặt, chế độ tối, tùy chọn thanh dưới (đã xong) |
 | 25/11/2026 | 2.4: US-14, US-35 xong (chia sẻ kèo, tin thu tiền); thêm US-40 nhắn tin trong app (đã xong); "Kèo của tôi" đổi tên thành "Lịch sử" |
 | 27/11/2026 | 2.5: thêm US-41 ảnh chuyển khoản, US-42 quên mật khẩu, US-43 số điện thoại (đã xong); "Hôm nay" thành bộ lọc của Tìm kèo |
+| 29/11/2026 | 2.6: US-22 xong (lệnh xuất số liệu ẩn danh); US-07 gom bộ lọc vào nút "Bộ lọc" (WBS 4.17); US-43 thêm số liên hệ riêng của kèo (WBS 4.16) |
+| 03/12/2026 | 2.7: US-24 (BR-19), US-31 (tin tự động thay cho email), US-36 (thẻ chi tiêu ở Lịch sử) xong |
+| 08/12/2026 | 2.8: US-19, US-20 chuyển sang Won't (bỏ thông báo email từ 28/11/2026), thêm trạng thái "Bỏ"; AC của US-36, US-38, US-39 ghi theo giao diện hiện tại; cập nhật bảng tổng hợp và thứ tự làm |
