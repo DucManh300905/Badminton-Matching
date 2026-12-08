@@ -357,11 +357,7 @@ export default function PostDetailPage() {
             ) : started ? (
               <p className="hint">Kèo đã bắt đầu.</p>
             ) : (
-              <>
-                {isAuthor && <p className="hint">Đây là kèo của bạn.</p>}
-                {/* Điện thoại: nút này chuyển xuống thanh hành động dính ở đáy (bên dưới) */}
-                <div className="action-card__buttons">{actionButton}</div>
-              </>
+              isAuthor && <p className="hint">Đây là kèo của bạn.</p>
             )}
             <ShareButtons post={post} />
           </aside>
@@ -380,7 +376,7 @@ export default function PostDetailPage() {
         />
       )}
 
-      {/* Điện thoại: thanh hành động dính ở đáy, ngay trên thanh tab */}
+      {/* Nút chính (Tham gia / Rời / Hủy kèo) dính ở đáy: trên thanh tab (điện thoại) hoặc theo cột nội dung (máy tính) */}
       {post.status !== 'closed' && !started && (
         <div className="action-bar">
           <div className="action-bar__info">

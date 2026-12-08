@@ -165,7 +165,7 @@ const tokenOf = async (name) =>
   await page.emulateMediaType('print');
   await page.screenshot({ path: path.join(OUT, 'stock-6-ban-in.png'), fullPage: true });
   const hidden = await page.evaluate(() =>
-    ['.navbar', '[data-testid=invoice-toolbar]', '.page-header'].every((s) => !document.querySelector(s) || getComputedStyle(document.querySelector(s)).display === 'none'),
+    ['[data-testid=side-rail]', '[data-testid=invoice-toolbar]', '.page-header'].every((s) => !document.querySelector(s) || getComputedStyle(document.querySelector(s)).display === 'none'),
   );
   ok(hidden, 'Bản in chỉ còn tờ hóa đơn (ẩn thanh điều hướng, nút)');
   const pdf = path.join(OUT, 'hoa-don.pdf');

@@ -271,8 +271,7 @@
     background: var(--card);
   }
 
-  .navbar,
-  .footer,
+  .rail,
   .tabbar,
   .page-header,
   .invoice-toolbar,

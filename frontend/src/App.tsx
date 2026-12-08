@@ -1,6 +1,5 @@
 import { lazy, Suspense, type ComponentType, type ReactNode } from 'react';
-import { Navigate, Route, Routes, useLocation } from 'react-router';
-import AccountLayout from './components/AccountLayout';
+import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router';
 import Layout from './components/Layout';
 import RequireAuth from './components/RequireAuth';
 import { Spinner } from './components/ui';
@@ -45,8 +44,8 @@ export default function App() {
         {/* Tổng quan: mọi tính năng, khách cũng xem được (WBS 4.12) */}
         <Route path="tong-quan" element={<OverviewPage />} />
         <Route path="tai-khoan" element={<Navigate to="/tong-quan" replace />} />
-        {/* Khu tài khoản: dùng chung menu dọc bên trái */}
-        <Route element={authed(<AccountLayout />)}>
+        {/* Trang cần đăng nhập */}
+        <Route element={authed(<Outlet />)}>
           <Route path="tai-khoan/cai-dat" element={later(SettingsPage)} />
           <Route path="tai-khoan/ho-so" element={<ProfilePage />} />
           <Route path="tai-khoan/doi-mat-khau" element={later(ChangePasswordPage)} />

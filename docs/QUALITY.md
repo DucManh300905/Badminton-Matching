@@ -102,7 +102,7 @@
 ## Q4 — Dễ dùng
 
 **Biện pháp QA:**
-- Giao diện theo thiết bị: **máy tính** (từ 1024 px) dùng bố cục web (thanh điều hướng trên cùng, nội dung rộng tối đa 1200 px, nhiều cột); **điện thoại / máy tính bảng** dùng giao diện kiểu app: thanh tab đáy 5 mục, thanh tiêu đề gọn có nút quay lại, chip lọc nhanh cuộn ngang (chọn ngày / khu vực bằng bộ chọn của điện thoại), nút hành động chính dính ở đáy; vùng bấm ≥ 44 px; chừa vùng tai thỏ / thanh home (safe-area).
+- Giao diện theo thiết bị: **cùng một bộ màn hình kiểu app** cho mọi cỡ, nội dung một cột rộng tối đa 680 px; **máy tính** (từ 1024 px) có thanh điều hướng bên trái thay cho thanh tab đáy; **điện thoại / máy tính bảng**: thanh tab đáy 5 mục, thanh tiêu đề gọn có nút quay lại, chip lọc nhanh cuộn ngang (chọn ngày / khu vực bằng bộ chọn của điện thoại), nút hành động chính dính ở đáy; vùng bấm ≥ 44 px; chừa vùng tai thỏ / thanh home (safe-area).
 - Cài lên màn hình chính như một app (PWA): manifest, biểu tượng 192 / 512 px (có bản maskable), chế độ `standalone`. Không dùng service worker để tránh người dùng bị kẹt ở bản cũ khi cập nhật.
 - Mọi lỗi hiển thị bằng tiếng Việt theo `code` (bảng ở [API.md](API.md) mục 4).
 - Chi phí theo từng khoản: xem trước số tiền của từng người ngay khi chủ kèo sửa; người tham gia thấy toàn bộ khoản chi và phần của mình.

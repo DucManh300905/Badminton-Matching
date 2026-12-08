@@ -115,12 +115,12 @@ const tokenOf = async (n) => (await call('POST', '/auth/login', { email: `${n}@e
 
   // 4. Tin chưa đọc: Minh rời trang chat, Lan gửi tiếp
   await A.goto(URL + '/tong-quan', { waitUntil: 'networkidle0' });
-  const navCount = () => A.$eval('.navbar__link [data-testid=unread-count]', (e) => e.textContent).catch(() => null);
+  const navCount = () => A.$eval('[data-testid=rail-link] [data-testid=unread-count]', (e) => e.textContent).catch(() => null);
   await sendMsg(B, 'Tới sân chưa?');
-  await A.waitForFunction(() => document.querySelector('.navbar__link [data-testid=unread-count]')?.textContent === '1', { timeout: 4000 });
+  await A.waitForFunction(() => document.querySelector('[data-testid=rail-link] [data-testid=unread-count]')?.textContent === '1', { timeout: 4000 });
   await sendMsg(B, 'Ai mang cầu không?');
-  await A.waitForFunction(() => document.querySelector('.navbar__link [data-testid=unread-count]')?.textContent === '2', { timeout: 4000 });
-  ok((await navCount()) === '2', 'Thanh trên: số tin chưa xem ở "Lịch sử" tăng ngay 1 → 2');
+  await A.waitForFunction(() => document.querySelector('[data-testid=rail-link] [data-testid=unread-count]')?.textContent === '2', { timeout: 4000 });
+  ok((await navCount()) === '2', 'Thanh trái: số tin chưa xem ở "Lịch sử" tăng ngay 1 → 2');
   await A.waitForFunction(() => document.body.innerText.includes('2 tin chưa xem'), { timeout: 4000 });
   ok(true, 'Tổng quan: ô "Lịch sử" ghi "2 tin chưa xem"');
   await B.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
@@ -133,7 +133,7 @@ const tokenOf = async (n) => (await call('POST', '/auth/login', { email: `${n}@e
   await A.click('[data-testid=chat-item][data-unread]');
   await waitText(A, 'Ai mang cầu không?');
   await A.goto(URL + '/tong-quan', { waitUntil: 'networkidle0' });
-  ok(!(await A.$('.navbar__link [data-testid=unread-count]')), 'Mở cuộc trò chuyện xong → hết số tin chưa xem');
+  ok(!(await A.$('[data-testid=rail-link] [data-testid=unread-count]')), 'Mở cuộc trò chuyện xong → hết số tin chưa xem');
 
   // 5. Nhắn riêng: Lan bấm biểu tượng tin nhắn cạnh Minh trong trang kèo
   await B.goto(postUrl, { waitUntil: 'networkidle0' });
@@ -144,7 +144,7 @@ const tokenOf = async (n) => (await call('POST', '/auth/login', { email: `${n}@e
   const dKey = B.url().split('/').pop();
   await A.goto(`${URL}/lich-su/tin-nhan/${dKey}`, { waitUntil: 'networkidle0' });
   await waitText(A, 'Anh ơi em chuyển khoản rồi nhé');
-  ok((await A.$eval('.page-header__title', (e) => e.textContent)) === 'Lan', 'Minh thấy tin riêng của Lan');
+  ok((await A.$eval('[data-testid=page-title]', (e) => e.textContent)) === 'Lan', 'Minh thấy tin riêng của Lan');
 
   // Số trên thanh dưới (điện thoại): Minh trả lời riêng, Lan đang ở trang chủ
   await B.goto(URL + '/', { waitUntil: 'networkidle0' });
