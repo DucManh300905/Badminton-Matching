@@ -2,11 +2,11 @@
 
 > Cập nhật: 06/12/2026. Địa chỉ gốc khi chạy trên máy: `http://localhost:8080/api`.
 > Tài liệu liên quan: [project.md](project.md) (quy tắc BR-xx) · [database.md](database.md)
-> Sơ đồ API (4 trang: kiến trúc, danh sách endpoint, luồng ghép kèo, luồng chi phí và thu tiền): [diagrams/api.drawio](diagrams/api.drawio), mở bằng https://app.diagrams.net hoặc extension Draw.io Integration trong VS Code.
+> Sơ đồ API (5 trang: kiến trúc, danh sách endpoint, luồng ghép kèo, luồng chi phí và thu tiền, luồng báo cáo và quản trị): [diagrams/api.drawio](diagrams/api.drawio), mở bằng https://app.diagrams.net hoặc extension Draw.io Integration trong VS Code.
 
-![Hình 1. Kiến trúc phân lớp của Badminton Matching: trình duyệt, Cloudflare, Nginx, Express, 5 module nghiệp vụ, MongoDB, thư mục ảnh, Gmail SMTP](diagrams/API.drawio.png)
+![Hình 1. Kiến trúc phân lớp của Badminton Matching: trình duyệt, Cloudflare, Nginx, Express, module nghiệp vụ, MongoDB, lệnh trên máy chủ, thư mục ảnh, Gmail SMTP](diagrams/API.drawio.png)
 
-*Hình 1. Kiến trúc phân lớp. Request đi từ trái sang phải: trình duyệt / PWA → Cloudflare → Nginx → Express (chuỗi middleware) → 5 module nghiệp vụ → MongoDB; module ghi ảnh vào thư mục ảnh (Nginx đọc thẳng) và gửi thư qua Gmail SMTP. Danh sách 45 endpoint REST + 1 WebSocket ở trang 2, hai sơ đồ tuần tự ở trang 3 và 4 của file draw.io.*
+*Hình 1. Kiến trúc phân lớp. Request đi từ trái sang phải: trình duyệt / PWA → Cloudflare → Nginx → Express (chuỗi middleware) → module nghiệp vụ → MongoDB; module ghi ảnh vào thư mục ảnh (Nginx đọc thẳng) và gửi thư qua Gmail SMTP. Lệnh quản trị và xuất số liệu nghiên cứu chạy trên máy chủ, đọc ghi thẳng MongoDB, không qua API. Danh sách 50 endpoint REST + 1 WebSocket ở trang 2, ba sơ đồ tuần tự ở trang 3, 4 và 5 của file draw.io.*
 
 ## 1. Quy ước chung
 
