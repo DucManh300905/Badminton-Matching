@@ -137,14 +137,14 @@
   align-items: center;
   gap: 6px;
   padding: 3px 10px 3px 4px;
-  border-radius: 999px;
-  font-size: 13px;
-  background: var(--bg);
+  border-radius: var(--r-pill);
+  font-size: var(--text-sm);
+  background: var(--color-surface-2);
 }
 
 .chat__host {
   font-size: 11px;
-  color: var(--green-700);
+  color: var(--color-primary);
 }
 
 .chat__list {
@@ -222,23 +222,23 @@
   display: flex;
   flex-direction: column;
   max-width: min(78%, 520px);
-  padding: 7px 12px 5px;
-  border-radius: 16px 16px 16px 6px;
-  background: var(--bg);
-  border: 1px solid var(--line);
+  padding: 8px 12px 6px;
+  border-radius: 18px 18px 18px 6px;
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-line);
 }
 
 .bubble-row--mine .bubble {
   border-color: transparent;
-  border-radius: 16px 16px 6px 16px;
-  color: var(--color-on-primary);
-  background: var(--green-600);
+  border-radius: 18px 18px 6px 18px;
+  color: var(--color-on-strong);
+  background: var(--color-strong);
 }
 
 .bubble__name {
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 700;
-  color: var(--green-700);
+  color: var(--color-primary);
 }
 
 .bubble__text {
@@ -296,14 +296,26 @@
   color: var(--muted);
 }
 
-/* Trang trò chuyện: không có thanh tab, khung chat chiếm trọn chiều cao còn lại */
+/* Trang trò chuyện: không có thanh tab, khung chat chiếm trọn chiều cao còn lại dưới thanh đầu */
 .main:has(.chat-page) {
   padding-bottom: 0;
 }
 
+.chat-page {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+.chat-page .page-header--sub {
+  margin-bottom: 0;
+}
+
 .chat-page .chat {
-  height: calc(100dvh - 72px - env(safe-area-inset-top));
-  margin: 0 -16px;
+  flex: 1;
+  min-height: 0;
+  height: auto;
+  margin: 0 calc(-1 * var(--space-4));
   border: 0;
   border-radius: 0;
   box-shadow: none;

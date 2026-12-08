@@ -1,7 +1,7 @@
 # Giao diện các màn hình chính
 
 **Sinh viên thực hiện:** An Đức Mạnh – MSSV 23110310 · Đồ án cá nhân
-> Cập nhật: 03/12/2026, bản `v1.1.0`. WBS 3.4: dùng ảnh chụp giao diện thật thay cho wireframe vẽ tay.
+> Cập nhật: 08/12/2026, bản `v1.2.0`. WBS 3.4: dùng ảnh chụp giao diện thật thay cho wireframe vẽ tay.
 > Ảnh chụp tự động trên dữ liệu mẫu (tài khoản demo, tên và số tài khoản giả) bằng `cd e2e && npm run chup`; giao diện đổi thì chạy lại để có ảnh mới. Ảnh nằm ở [`docs/ui/`](ui).
 
 ## 1. Quy ước giao diện
@@ -89,7 +89,7 @@ Chủ kèo tích người có chơi (gồm bạn không dùng app), bấm loại
 
 ### 3.6 Hóa đơn
 
-Thông tin kèo, từng khoản chi, mỗi người phải trả và trạng thái, mã QR chuyển khoản cho chủ kèo, ảnh bill. Nút "Tải PDF" tạo file ngay trong trình duyệt; trên điện thoại mở bảng chia sẻ (lưu máy, gửi Zalo). User story: US-38.
+Phần đầu nền tối có mã kèo, ngày xuất và tổng chi phí; thông tin kèo, từng khoản chi, mỗi người phải trả (loại người ghi dưới tên, trạng thái trả tiền là nhãn màu), mã QR chuyển khoản cho chủ kèo, ảnh bill. Nút "Tải PDF" (màu chanh) tạo file ngay trong trình duyệt; trên điện thoại mở bảng chia sẻ (lưu máy, gửi Zalo). Bản in và file PDF giữ màu phần đầu, luôn nền sáng kể cả khi đang ở chế độ tối. User story: US-38.
 
 <table>
 <tr><th>Điện thoại</th><th>Máy tính</th></tr>
@@ -100,7 +100,7 @@ Thông tin kèo, từng khoản chi, mỗi người phải trả và trạng th�
 
 - **Kho cầu:** số quả đã dùng theo tuần / tháng (biểu đồ thu gọn khi chưa có số liệu), các loại cầu với giá mỗi quả và thanh mức cầu, nhập thêm (12 / 24 / 36 quả), kiểm kê, nút thùng rác để xóa loại cầu. Là một mục chính nên không có nút quay lại. User story: US-37.
 - **Lịch sử:** thẻ "Chi tiêu theo tháng" nền tối (số tiền tháng này, cột 6 tháng, tháng này màu chanh; phần của mình theo từng khoản), kèo đã tham gia / đã đăng chia hai nhóm "Sắp diễn ra" (gần nhất trước) và "Đã diễn ra" (mới nhất trước), nút gọi nhanh chủ kèo với kèo sắp diễn ra, tab Tin nhắn có số tin chưa đọc. User story: US-18, US-36, US-43.
-- **Tin nhắn:** nhóm của kèo và nhắn riêng, tin đến ngay không cần tải lại, gửi được tới 2 giờ sau giờ kết thúc; có tin tự động khi ai đó rời kèo sát giờ. User story: US-31, US-40.
+- **Tin nhắn:** nhóm của kèo và nhắn riêng, khung chat chiếm trọn chiều cao dưới thanh đầu, tin của mình nền tối, nút gửi màu chanh; tin đến ngay không cần tải lại, gửi được tới 2 giờ sau giờ kết thúc; có tin tự động khi ai đó rời kèo sát giờ. User story: US-31, US-40.
 
 <table>
 <tr><th>Kho cầu</th><th>Lịch sử</th><th>Tin nhắn nhóm</th></tr>

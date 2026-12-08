@@ -1,6 +1,6 @@
 # Tổng quan dự án — Badminton Matching
 
-> Đồ án cá nhân: An Đức Mạnh (MSSV 23110310). Cập nhật: 03/12/2026 (bản `v1.1.0`).
+> Đồ án cá nhân: An Đức Mạnh (MSSV 23110310). Cập nhật: 08/12/2026 (bản `v1.2.0`).
 > Tài liệu liên quan: [Charter](01-project-charter.md) · [API.md](API.md) · [database.md](database.md) · [QUALITY.md](QUALITY.md) · [TEST-REPORT.md](TEST-REPORT.md) · [RISKS.md](RISKS.md) · [GIT.md](GIT.md)
 
 ## 1. Mục tiêu và phạm vi

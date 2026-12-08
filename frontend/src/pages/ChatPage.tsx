@@ -282,7 +282,7 @@ export default function ChatPage() {
               />
               <button
                 type="submit"
-                className="btn btn--primary chat__send"
+                className="btn btn--accent chat__send"
                 disabled={busy || !text.trim()}
                 aria-label="Gửi"
               >
