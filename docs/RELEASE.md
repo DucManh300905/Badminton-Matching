@@ -13,6 +13,7 @@
 | `v1.0.0` | 03/12/2026 | M5 | Lệnh xuất số liệu nghiên cứu, số liên hệ của kèo, trang Tìm kèo gọn hơn, sửa lỗi PDF, E2E trong repo (mục 4, 5) |
 | `v1.1.0` | 03/12/2026 | — | Chống đăng kèo hàng loạt, chi tiêu theo tháng, báo rời kèo sát giờ (mục 6) |
 | `v1.2.0` | 08/12/2026 | — | Giao diện mới cho mọi màn hình, cùng luồng và dữ liệu (mục 7) |
+| `v1.3.0` | 09/12/2026 | — | Phản hồi điểm danh, báo cáo kèo giả, lệnh quản trị, độ tin cậy, hạn chế tham gia, đánh giá trình độ (mục 8) |
 
 ## 2. Ghi chú phát hành v0.9.0
 
@@ -294,3 +295,53 @@ Kết quả chỉ ghi sau khi sinh viên tự làm trên thiết bị.
 | K17 | Tài khoản B tham gia kèo của A, mở chi tiết kèo, chuyển qua bốn mục, quét mã QR ở mục Thanh toán bằng ứng dụng ngân hàng | Bốn mục chuyển được, nút Rời kèo không che nội dung; ứng dụng ngân hàng điền đúng số tiền và nội dung | | |
 | K18 | A mở hóa đơn của kèo đã có chi phí, bấm "Tải PDF" | File PDF có phần đầu nền tối với tổng chi phí, nhãn trạng thái, mã QR quét được | | |
 | K19 | Bật chế độ tối; mở Tìm kèo, Chi tiết kèo, Đăng kèo, Tin nhắn; với bản đã cài lên màn hình chính thì mở lại sau khi deploy | Chữ đọc rõ trên mọi nền; bản đã cài hiện giao diện mới, không lẫn giao diện cũ | | |
+
+## 8. Ghi chú phát hành và tự nghiệm thu v1.3.0
+
+### 8.1 Tính năng mới (PR #73 – #76)
+
+- **Phản hồi điểm danh (US-28):** người bị chủ kèo ghi "Không đến" gửi phản hồi kèm lý do; người tham gia báo "Kèo không diễn ra". Chủ kèo chỉ thấy nhãn "Có phản hồi", không thấy nội dung và người báo. Phản hồi đang chờ thì lần vắng đó chưa tính vào độ tin cậy.
+- **Báo cáo kèo giả (US-25, BR-20):** người dùng báo kèo kèm lý do (kèo giả, sai thông tin, quảng cáo, lừa đảo). Đủ 3 người khác nhau báo (tính cả báo "Kèo không diễn ra") thì kèo tự tạm ẩn: không hiện ở danh sách, không tham gia được (`409 POST_HIDDEN`).
+- **Lệnh quản trị (US-26):** quản trị viên xử lý trên máy chủ bằng `npm run admin` ([DEPLOY.md](DEPLOY.md) mục 10): xem báo cáo, khôi phục / ẩn hẳn kèo, khóa / mở khóa tài khoản, chấp nhận / bác bỏ phản hồi điểm danh. Mỗi thao tác ghi vào `adminactions`. Tài khoản bị khóa không đăng nhập được, mọi phiên cũ hết hiệu lực.
+- **Độ tin cậy (US-29):** tỷ lệ có mặt của người chơi, hiện ở trang Hồ sơ và danh sách người trong kèo khi đã được điểm danh từ 3 kèo.
+- **Hạn chế tham gia (US-30, BR-21):** vắng 2 lần trong 30 ngày thì 7 ngày không tham gia kèo mới (`409 JOIN_RESTRICTED`, báo giờ mở lại).
+- **Đánh giá trình độ (US-21):** sau giờ kết thúc, người cùng kèo chấm trình độ nhau (đúng / cao hơn / thấp hơn); đủ 3 lượt mới hiện kết quả.
+
+### 8.2 Thay đổi có thể ảnh hưởng người dùng và máy chủ
+
+- Thêm 3 collection `reports`, `adminactions`, `levelratings` (Mongoose tự tạo, không cần lệnh chuyển dữ liệu); `users` thêm `lockedAt`, `posts` thêm `hiddenAt`, `hiddenBy`.
+- Nâng `mongoose` 9.12.1 → 9.13.3 vì lỗ hổng mức cao mới công bố (GHSA-25v4-hrwm-qj9f, GHSA-xfcm-rmv3-crmq); cập nhật bằng `deploy.sh` như thường lệ (có cài lại thư viện).
+- `.env` thêm biến không bắt buộc `ADMIN_NAME` (tên người vận hành ghi vào nhật ký quản trị).
+- Từ 08/12/2026 bản chạy thật ở https://sv26.bcse-vju.com (máy sv22 sập, [RISKS.md](RISKS.md) R15).
+
+### 8.3 Kết quả test tự động (09/12/2026)
+
+| Phần | Kết quả |
+|---|---|
+| Backend | 39 / 39 bộ, **330 / 330 test đạt**, coverage dòng 97,9% |
+| Frontend | 17 / 17 file, **106 / 106 test đạt** |
+| E2E | 14 / 14 luồng, **244 / 244 bước đạt** |
+| Thư viện | 0 lỗ hổng (`npm audit --omit=dev`, backend và frontend) |
+| Gói JS chính | 107,7 KB gzip (ngưỡng ≤ 150 KB) |
+
+### 8.4 Tự nghiệm thu theo user story
+
+| Story | Mức | Test tự động | E2E | Kết quả |
+|---|---|---|---|---|
+| US-28 Phản hồi điểm danh | S | `post/attendance-report.test.js`, `AfterGameCard.test.tsx` | 12 (10 bước) | **Đạt** (tự động) |
+| US-25 Báo cáo kèo giả | S | `post/post-report.test.js`, `ReportPostCard.test.tsx` | 13 (9 bước) | **Đạt** (tự động) |
+| US-26 Quản trị | S | `admin/admin.test.js` | — (lệnh trên máy chủ, kiểm tra tay K21) | **Đạt** (tự động) |
+| US-29 Độ tin cậy | C | `user/reliability.test.js`, `ReliabilityCard.test.tsx` | — (dữ liệu mẫu chưa có đủ 3 kèo đã điểm danh) | **Đạt** (tự động) |
+| US-30 Hạn chế tham gia | C | `user/join-restriction.test.js`, `ReliabilityCard.test.tsx` | — | **Đạt** (tự động) |
+| US-21 Đánh giá trình độ | C | `post/level-rating.test.js`, `LevelRatingCard.test.tsx` | 14 (8 bước) | **Đạt** (tự động) |
+
+### 8.5 Kiểm tra tay (trên production, sau khi deploy v1.3.0)
+
+Kết quả chỉ ghi sau khi sinh viên tự làm trên thiết bị.
+
+| Mã | Bước | Kết quả mong đợi | Điện thoại | Máy tính |
+|---|---|---|---|---|
+| K20 | A ghi B "Không đến" ở kèo đã diễn ra; B mở kèo, gửi phản hồi | B thấy "Bạn đã phản hồi lúc …"; A thấy nhãn "Có phản hồi", không thấy nội dung | | |
+| K21 | Ba tài khoản báo cáo một kèo; trên máy chủ chạy `npm run admin -- reports` rồi `restore <mã kèo> --reason "..."` | Kèo bị ẩn sau người thứ 3; lệnh liệt kê đúng kèo; khôi phục xong kèo hiện lại ở danh sách; `npm run admin -- log` có dòng vừa làm | | |
+| K22 | Trên máy chủ khóa tài khoản C (`lock`), rồi C tải lại trang và đăng nhập lại | C bị đăng xuất; đăng nhập báo tài khoản bị khóa; `unlock` xong đăng nhập được | | |
+| K23 | Sau giờ kết thúc một kèo, B chấm trình độ A và người khác, lưu, mở lại | Lựa chọn được giữ; sửa được; không ai thấy B chấm gì | | |
