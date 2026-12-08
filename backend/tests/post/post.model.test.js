@@ -69,7 +69,8 @@ describe('Post model', () => {
             pricePerPerson: 50_000,
             slots: { male: 1, female: 1, any: 0 },
             participants: [{ playerId: String(userId), slot: 'female' }],
-            status: 'open'
+            status: 'open',
+            hidden: false
         });
 
         const next = joinPost(rules, { id: 'nguoi-moi', gender: 'male', level: 'TB' }, new Date('2027-01-05T10:00:00+07:00'));

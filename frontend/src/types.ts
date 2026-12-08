@@ -70,6 +70,8 @@ export interface PostSummary {
   remaining: SlotNeed;
   participantCount: number;
   status: PostStatus;
+  /** Tạm ẩn khỏi danh sách vì đủ 3 người báo cáo (BR-20), chờ quản trị viên kiểm tra */
+  hidden?: boolean;
   note: string | null;
   /** Ảnh bìa (null = dải màu mặc định) */
   coverUrl?: string | null;
@@ -223,6 +225,9 @@ export interface PostPayment {
   myProofs?: UploadedImage[];
 }
 
+/** Lý do báo cáo kèo (US-25) */
+export type ReportReason = 'fake' | 'wrong_info' | 'spam' | 'scam';
+
 /** Kèo ở trang chi tiết */
 export interface PostDetail extends PostSummary {
   participants: Participant[];
@@ -233,6 +238,8 @@ export interface PostDetail extends PostSummary {
   payment?: PostPayment;
   /** Chỉ chủ kèo: người đã rời trong vòng 2 giờ trước giờ chơi (US-31) */
   lateLeaves?: { userId: string; displayName: string; slot: SlotKind | null; at: string }[];
+  /** Người đã đăng nhập, không phải chủ kèo: báo cáo kèo của chính mình (null = chưa báo cáo) (US-25) */
+  myReport?: { reason: ReportReason; note: string; at: string } | null;
 }
 
 export interface PostFilter {

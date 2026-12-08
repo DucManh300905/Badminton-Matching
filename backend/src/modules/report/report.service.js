@@ -3,9 +3,9 @@ const mongoose = require('mongoose');
 const Post = require('../post/post.model');
 const AppError = require('../../utils/AppError');
 const { logEvents } = require('../post/postEvent.model');
-const { Report, MAX_REPORT_NOTE } = require('./report.model');
+const { Report, REPORT_REASONS, FAKE_REPORT_TYPES, HIDE_THRESHOLD, MAX_REPORT_NOTE } = require('./report.model');
 
-// ── Phản hồi điểm danh và báo "Kèo không diễn ra" (US-28) ──
+// ── Phản hồi điểm danh, báo "Kèo không diễn ra" (US-28) và báo cáo kèo giả (US-25) ──
 
 const notFound = () => new AppError(404, 'NOT_FOUND', 'Không tìm thấy kèo');
 const alreadySent = (msg) => new AppError(409, 'ALREADY_REPORTED', msg);
@@ -31,8 +31,23 @@ const participantOf = (post, userId) => {
 };
 
 /**
+ * BR-20: kèo có từ HIDE_THRESHOLD người khác nhau báo cáo (chưa được quản trị viên xử lý) thì tạm ẩn khỏi danh sách.
+ * Chạy trong transaction của báo cáo vừa lưu; hai báo cáo cùng lúc cùng ghi vào kèo nên MongoDB cho một bên chạy lại.
+ */
+const hideIfReported = async (postId, now, session) => {
+    const reporters = await Report.distinct('reporter', { post: postId, status: 'open', type: { $in: FAKE_REPORT_TYPES } }).session(
+        session
+    );
+    if (reporters.length < HIDE_THRESHOLD) return;
+    const res = await Post.updateOne({ _id: postId, hiddenAt: null }, { $set: { hiddenAt: now } }, { session });
+    if (res.modifiedCount > 0) {
+        await logEvents([{ post: postId, user: null, type: 'hidden', at: now, meta: { reporters: reporters.length } }], session);
+    }
+};
+
+/**
  * Lưu báo cáo + nhật ký trong một transaction. Trùng (đã gửi trước đó, kể cả hai yêu cầu cùng lúc) → 409.
- * Nhật ký chỉ ghi loại và thời điểm, không ghi nội dung ghi chú (US-22).
+ * Nhật ký chỉ ghi loại, mã lý do và thời điểm, không ghi nội dung ghi chú (US-22).
  */
 const saveReport = async (doc, event, duplicateMsg) => {
     const session = await mongoose.startSession();
@@ -40,6 +55,7 @@ const saveReport = async (doc, event, duplicateMsg) => {
         await session.withTransaction(async () => {
             await Report.create([doc], { session });
             await logEvents([event], session);
+            if (FAKE_REPORT_TYPES.includes(doc.type)) await hideIfReported(doc.post, event.at, session);
         });
     } catch (err) {
         if (err?.code === 11000) throw alreadySent(duplicateMsg);
@@ -96,13 +112,42 @@ const reportNotHappened = async (postId, userId, note, now) => {
 };
 
 /**
- * Báo cáo của một kèo, để trang chi tiết hiện đúng phần của từng người xem.
- * @param {unknown} postId
- * @returns {Promise<{ type: string, reporter: string, note: string, at: Date }[]>}
+ * Báo cáo kèo có dấu hiệu giả (US-25): ai đã đăng nhập cũng báo được, trừ chủ kèo; mỗi kèo một lần.
+ * Chủ kèo không biết ai đã báo; đủ 3 người khác nhau thì kèo tạm ẩn (BR-20).
+ * @param {string} postId
+ * @param {string} userId
+ * @param {{ reason?: unknown, note?: unknown }} input
+ * @param {Date} now
  */
-const reportsOfPost = async (postId) => {
-    const rows = await Report.find({ post: postId }).select('type reporter note createdAt').lean();
-    return rows.map((r) => ({ type: r.type, reporter: String(r.reporter), note: r.note ?? '', at: r.createdAt }));
+const reportPost = async (postId, userId, { reason, note }, now) => {
+    const post = await Post.findById(postId).select('author');
+    if (!post) throw notFound();
+    if (String(post.author) === userId) throw new AppError(403, 'IS_AUTHOR', 'Bạn không thể báo cáo kèo của mình');
+    if (!REPORT_REASONS.includes(/** @type {any} */ (reason))) {
+        throw new AppError(400, 'VALIDATION_ERROR', 'Hãy chọn lý do', [{ field: 'reason', msg: 'Hãy chọn lý do' }]);
+    }
+    const text = cleanNote(note, false);
+    await saveReport(
+        { post: postId, reporter: userId, type: 'post_report', reason, note: text },
+        { post: postId, user: userId, type: 'post_report', at: now, meta: { reason } },
+        'Bạn đã báo cáo kèo này'
+    );
 };
 
-module.exports = { disputeAttendance, reportNotHappened, reportsOfPost };
+/**
+ * Báo cáo của một kèo, để trang chi tiết hiện đúng phần của từng người xem.
+ * @param {unknown} postId
+ * @returns {Promise<{ type: string, reporter: string, reason: string | null, note: string, at: Date }[]>}
+ */
+const reportsOfPost = async (postId) => {
+    const rows = await Report.find({ post: postId }).select('type reporter reason note createdAt').lean();
+    return rows.map((r) => ({
+        type: r.type,
+        reporter: String(r.reporter),
+        reason: r.reason ?? null,
+        note: r.note ?? '',
+        at: r.createdAt
+    }));
+};
+
+module.exports = { disputeAttendance, reportNotHappened, reportPost, reportsOfPost };

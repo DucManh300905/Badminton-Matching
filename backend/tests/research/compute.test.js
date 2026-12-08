@@ -63,7 +63,10 @@ const eventsA = [
     { post: 'a', user: 'u2', type: 'paid', at: at(endA, 1800), meta: { amount: 100_000 } },
     // US-28: u2 bị ghi vắng và phản hồi; u1 báo kèo không diễn ra
     { post: 'a', user: 'u2', type: 'attendance_dispute', at: at(endA, 1900) },
-    { post: 'a', user: 'u1', type: 'not_happened', at: at(endA, 1950) }
+    { post: 'a', user: 'u1', type: 'not_happened', at: at(endA, 1950) },
+    // US-25: u2 báo cáo kèo giả, đủ người báo nên kèo tạm ẩn
+    { post: 'a', user: 'u2', type: 'post_report', at: at(endA, 2000), meta: { reason: 'fake' } },
+    { post: 'a', user: null, type: 'hidden', at: at(endA, 2000), meta: { reporters: 3 } }
 ];
 
 // Kèo B: thiếu người; kèo C: bị hủy; kèo D: chưa tới giờ chơi; kèo E: kèo cũ không có nhật ký, chia đều
@@ -142,12 +145,14 @@ describe('Các file CSV', () => {
             expenses: '2',
             costs_total: '400000',
             costs_saves: '1',
-            not_happened_reports: '1'
+            not_happened_reports: '1',
+            post_reports: '1',
+            hidden_by_reports: '1'
         });
-        expect(b).toMatchObject({ full_before_start: '0', min_to_first_full: '', leaves: '0', has_costs: '0', costs_total: '', not_happened_reports: '0' });
+        expect(b).toMatchObject({ full_before_start: '0', min_to_first_full: '', leaves: '0', has_costs: '0', costs_total: '', not_happened_reports: '0', post_reports: '0', hidden_by_reports: '0' });
         expect(c).toMatchObject({ status: 'closed', full_before_start: '0', has_log: '0' });
         expect(d).toMatchObject({ started: '0' });
-        expect(e).toMatchObject({ has_log: '0', full_before_start: '1', min_to_first_full: '', leaves: '', costs_saves: '', not_happened_reports: '' });
+        expect(e).toMatchObject({ has_log: '0', full_before_start: '1', min_to_first_full: '', leaves: '', costs_saves: '', not_happened_reports: '', post_reports: '', hidden_by_reports: '' });
     });
 
     test('participants.csv: thời điểm tham gia, giới tính, trình độ, điểm danh, phản hồi khi bị ghi vắng', () => {

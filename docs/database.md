@@ -78,6 +78,7 @@ Model: `backend/src/modules/post/post.model.js`
 | `costsUpdatedAt` | Date | | Lần sửa chi phí gần nhất (số liệu RQ1, RQ2) |
 | `cover` | String | mặc định `null`; dạng `<32 hex>.webp` | Ảnh bìa (WBS 4.9); API trả `coverUrl = /uploads/covers/<tên>` |
 | `bills[]` | [String] | tối đa 7, dạng `<32 hex>.webp` | Ảnh bill (WBS 4.11); chỉ người trong kèo thấy, file ở `UPLOAD_DIR/bills/` |
+| `hiddenAt` | Date | mặc định `null` | Lúc kèo tự tạm ẩn vì đủ 3 người báo cáo (BR-20); `null` = đang hiện. Quản trị viên khôi phục (US-26) |
 | `createdAt`, `updatedAt` | Date | tự động | |
 
 **Ảnh không nằm trong CSDL.** File WebP nằm ở thư mục `UPLOAD_DIR` (`avatars/`, `covers/`), CSDL chỉ giữ tên file. Đổi hoặc xóa ảnh thì server xóa luôn file cũ; sao lưu phải gồm cả thư mục này ([DEPLOY.md](DEPLOY.md) mục 6).
@@ -148,13 +149,13 @@ Model: `backend/src/modules/post/postEvent.model.js`. Mỗi dòng là **một s�
 |---|---|---|
 | `post` | ObjectId → `posts` | |
 | `user` | ObjectId → `users` \| null | Người liên quan; `null` với `full`, `reopen` |
-| `type` | String | `created`, `join`, `leave`, `full`, `reopen`, `cancel`, `costs_saved`, `paid`, `unpaid`, `proof`, `attendance`, `attendance_dispute`, `not_happened` (US-28) |
+| `type` | String | `created`, `join`, `leave`, `full`, `reopen`, `cancel`, `costs_saved`, `paid`, `unpaid`, `proof`, `attendance`, `attendance_dispute`, `not_happened` (US-28), `post_report`, `hidden` (US-25) |
 | `at` | Date | Thời điểm |
-| `meta` | Object | Theo loại: `slots` (created), `slot` (join / leave; leave có thêm `late: true` khi rời trong vòng 2 giờ trước giờ chơi), `amount` (paid), `total` / `expenses` / `notAll` / `guests` (costs_saved), `attended` (attendance) |
+| `meta` | Object | Theo loại: `slots` (created), `slot` (join / leave; leave có thêm `late: true` khi rời trong vòng 2 giờ trước giờ chơi), `amount` (paid), `total` / `expenses` / `notAll` / `guests` (costs_saved), `attended` (attendance), `reason` (post_report), `reporters` (hidden: số người đã báo) |
 
 **Chỉ có mã và số**: không tên, email, số điện thoại, tên sân, nội dung tin nhắn. Dùng cho lệnh xuất số liệu ẩn danh (mã giả thay cho id). `npm run seed:demo` xóa luôn nhật ký của kèo mẫu cũ.
 
-### 3.8 `reports` — báo cáo về một kèo (US-28; dùng tiếp cho US-25, US-26)
+### 3.8 `reports` — báo cáo về một kèo (US-28, US-25; quản trị viên xử lý ở US-26)
 
 Model: `backend/src/modules/report/report.model.js`. Lưu cùng transaction với sự kiện tương ứng trong `postevents`.
 
@@ -162,12 +163,13 @@ Model: `backend/src/modules/report/report.model.js`. Lưu cùng transaction vớ
 |---|---|---|
 | `post` | ObjectId → `posts` | |
 | `reporter` | ObjectId → `users` | Người gửi |
-| `type` | String | `attendance_dispute` (bị ghi vắng, phản hồi là ghi sai) · `not_happened` (báo kèo không diễn ra) |
+| `type` | String | `attendance_dispute` (bị ghi vắng, phản hồi là ghi sai) · `not_happened` (báo kèo không diễn ra) · `post_report` (báo cáo kèo có dấu hiệu giả) |
+| `reason` | String | Chỉ với `post_report`: `fake` · `wrong_info` · `spam` · `scam` |
 | `note` | String | Tối đa 300 ký tự; bắt buộc với `attendance_dispute` |
 | `status` | String | `open` (chờ quản trị viên) · `resolved` (đã xử lý, US-26) |
 | `createdAt`, `updatedAt` | Date | |
 
-Mỗi người chỉ một báo cáo mỗi loại cho một kèo (index unique). Chủ kèo chỉ thấy người nào đã phản hồi, không thấy nội dung và không thấy ai báo kèo không diễn ra. Nội dung ghi chú **không** đưa vào số liệu xuất.
+Mỗi người chỉ một báo cáo mỗi loại cho một kèo (index unique). Chủ kèo chỉ thấy người nào đã phản hồi, không thấy nội dung và không thấy ai báo kèo không diễn ra hay báo cáo kèo. Số người khác nhau có `post_report` / `not_happened` đang `open` đạt 3 thì kèo tạm ẩn (BR-20). Nội dung ghi chú **không** đưa vào số liệu xuất.
 
 ## 4. Index
 
@@ -175,7 +177,7 @@ Mỗi người chỉ một báo cáo mỗi loại cho một kèo (index unique).
 |---|---|---|
 | `users` | `{ email: 1 }` unique | Đăng nhập; chặn email trùng ở mức CSDL (an toàn cả khi 2 request đăng ký đến cùng lúc) |
 | `posts` | `{ author: 1 }` | "Kèo tôi đã đăng" |
-| `posts` | `{ status: 1, startsAt: 1 }` | Danh sách kèo sắp diễn ra, chưa hủy |
+| `posts` | `{ status: 1, startsAt: 1 }` | Danh sách kèo sắp diễn ra, chưa hủy (lọc thêm `hiddenAt: null`) |
 | `posts` | `{ district: 1, startsAt: 1 }` | Lọc theo khu vực |
 | `posts` | `{ 'participants.user': 1 }` | "Kèo tôi đã tham gia" |
 | `shuttles` | `{ owner: 1 }` | Kho cầu của một người |

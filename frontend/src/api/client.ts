@@ -83,6 +83,7 @@ const CODE_MESSAGES: Record<string, string> = {
   INTERNAL_ERROR: 'Máy chủ gặp lỗi, vui lòng thử lại sau.',
   POST_NOT_OPEN: 'Kèo đã đủ người hoặc đã bị hủy.',
   POST_STARTED: 'Kèo đã bắt đầu, không thể thay đổi.',
+  POST_HIDDEN: 'Kèo đang tạm ẩn để quản trị viên kiểm tra, chưa tham gia được.',
   IS_AUTHOR: 'Bạn là chủ kèo này.',
   ALREADY_JOINED: 'Bạn đã tham gia kèo này rồi.',
   NOT_JOINED: 'Bạn chưa tham gia kèo này.',

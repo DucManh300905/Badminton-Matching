@@ -38,6 +38,8 @@ const toPostSummary = (post) => ({
     remaining: remainingSlots(post.toRules()),
     participantCount: post.participants.length,
     status: post.status,
+    // Tạm ẩn khỏi danh sách vì bị báo cáo (BR-20)
+    hidden: !!post.hiddenAt,
     note: post.note ?? null,
     coverUrl: publicUrl('covers', post.cover),
     author: toPublicUser(post.author)
@@ -196,9 +198,13 @@ const toPostDetail = (post, viewerId, now = new Date()) => {
         isAuthor ? (post.$locals?.reports ?? []).filter((r) => r.type === 'attendance_dispute').map((r) => r.reporter) : []
     );
 
+    // Báo cáo kèo của chính người xem (US-25); chủ kèo không báo cáo kèo của mình
+    const mine = viewerId && !isAuthor ? (post.$locals?.reports ?? []).find((r) => r.type === 'post_report' && r.reporter === viewerId) : null;
+
     const summary = toPostSummary(post);
     return {
         ...summary,
+        ...(viewerId && !isAuthor && { myReport: mine ? { reason: mine.reason, note: mine.note, at: mine.at } : null }),
         // Số điện thoại chỉ cho người trong kèo (WBS 4.15)
         ...(insider && { author: { ...summary.author, phone: contactPhoneOf(post) } }),
         participants: post.participants.map((p) => ({

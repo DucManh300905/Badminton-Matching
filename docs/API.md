@@ -95,6 +95,7 @@ Phản hồi của các endpoint có giới hạn kèm header chuẩn `RateLimit
   "remaining": { "male": 2, "female": 0, "any": 0 },
   "participantCount": 1,
   "status": "open",
+  "hidden": false,
   "note": null,
   "coverUrl": "/uploads/covers/8a1d…07.webp",
   "author": { "id": "665f…", "displayName": "Minh", "avatarUrl": null }
@@ -103,6 +104,7 @@ Phản hồi của các endpoint có giới hạn kèm header chuẩn `RateLimit
 - Thời gian là chuỗi ISO 8601, giờ UTC.
 - `slots`: số chỗ **cần thêm** theo loại; `remaining`: số chỗ còn trống.
 - `status`: `open` (còn chỗ) · `full` (đủ người) · `closed` (chủ kèo đã hủy).
+- `hidden`: `true` khi kèo đang **tạm ẩn** vì có từ 3 người khác nhau báo cáo (BR-20, US-25); kèo tạm ẩn không có trong `GET /posts`, vẫn mở được bằng đường dẫn nhưng không tham gia được.
 - `coverUrl`: ảnh bìa của kèo (`null` = chưa có, giao diện dùng dải màu xanh mặc định).
 
 **PostDetail** = PostSummary + danh sách người tham gia:
@@ -209,6 +211,7 @@ Phản hồi của các endpoint có giới hạn kèm header chuẩn `RateLimit
 | PUT | `/posts/:id/attendance` | Có | Điểm danh, từ giờ bắt đầu (chỉ chủ kèo) |
 | POST | `/posts/:id/attendance/dispute` | Có | Người bị ghi vắng phản hồi là ghi sai (US-28) |
 | POST | `/posts/:id/not-happened` | Có | Người tham gia báo kèo không diễn ra (US-28) |
+| POST | `/posts/:id/report` | Có | Báo cáo kèo có dấu hiệu giả (US-25) |
 | PUT | `/posts/:id/cover` | Có | Tải ảnh bìa (multipart, chỉ chủ kèo) |
 | DELETE | `/posts/:id/cover` | Có | Xóa ảnh bìa (chỉ chủ kèo) |
 | POST | `/posts/:id/bills` | Có | Thêm ảnh bill (multipart, chỉ chủ kèo, tối đa 7) |
@@ -321,7 +324,7 @@ Body: `{ "items": ["search", "shuttles", "mine"] }` hoặc `{ "items": null }` (
 | `date` | `2026-11-14` | Ngày theo **lịch Việt Nam** (UTC+7) |
 | `level` | `TB` | Trình độ người xem: chỉ lấy kèo có `levelMin ≤ level ≤ levelMax` (BR-09) |
 
-- Chỉ kèo **chưa bắt đầu** và **chưa hủy**; sắp theo giờ bắt đầu tăng dần; tối đa 100 kèo.
+- Chỉ kèo **chưa bắt đầu**, **chưa hủy** và **không bị tạm ẩn** (BR-20); sắp theo giờ bắt đầu tăng dần; tối đa 100 kèo.
 - `200` → `data: PostSummary[]` · `400 VALIDATION_ERROR` (tham số sai)
 
 #### `GET /posts/:id`
@@ -329,6 +332,7 @@ Body: `{ "items": ["search", "shuttles", "mine"] }` hoặc `{ "items": null }` (
 - `200` → `data: PostDetail` · `404 NOT_FOUND`
 
 - Chủ kèo có thêm `lateLeaves: [{ userId, displayName, slot, at }]`: người đã rời trong vòng 2 giờ trước giờ chơi (US-31).
+- Người đã đăng nhập, **không phải chủ kèo**, có thêm `myReport`: báo cáo kèo của chính mình `{ reason, note, at }` hoặc `null` (US-25). Chủ kèo và khách không có trường này; không ai thấy báo cáo của người khác.
 #### `POST /posts`
 | Trường | Bắt buộc | Ràng buộc |
 |---|:-:|---|
@@ -419,6 +423,13 @@ Body: `{ "note": "Tôi có đến, chỉ muộn 15 phút" }` (bắt buộc, tố
 Body: `{ "note": "Sân đóng cửa" }` (không bắt buộc, tối đa 300 ký tự).
 - Chỉ người tham gia (không phải chủ kèo), kèo chưa hủy, từ **giờ bắt đầu** trở đi; mỗi kèo **một lần**. Tính như một báo cáo kèo giả (US-25); chủ kèo không biết ai đã báo.
 - `201` → `data: PostDetail` (có `payment.notHappenedAt`) · `403 NOT_PARTICIPANT` · `409 NOT_STARTED` · `409 POST_NOT_OPEN` · `409 ALREADY_REPORTED` · `400 VALIDATION_ERROR` · `401` · `404 NOT_FOUND`
+
+#### `POST /posts/:id/report`
+Body: `{ "reason": "scam", "note": "Nhắn riêng đòi chuyển cọc trước" }`. `reason`: `fake` (kèo giả) · `wrong_info` (sai thông tin) · `spam` (quảng cáo) · `scam` (lừa đảo, thu tiền trước); `note` không bắt buộc, tối đa 300 ký tự.
+- Ai đã đăng nhập cũng báo được (cả khi đã tham gia hay kèo đã hủy), trừ chủ kèo; mỗi kèo **một lần**. Báo cáo lưu ở `reports` chờ quản trị viên (US-26); nhật ký ghi sự kiện `post_report` với mã lý do (không có ghi chú).
+- **BR-20:** khi số người **khác nhau** có báo cáo `post_report` hoặc `not_happened` đang chờ xử lý đạt **3**, kèo tạm ẩn (`hidden: true`, nhật ký `hidden`); một người báo cả hai loại chỉ tính một.
+- `201` → `data: PostDetail` (có `myReport`) · `403 IS_AUTHOR` · `409 ALREADY_REPORTED` · `400 VALIDATION_ERROR` (thiếu / sai `reason`, ghi chú quá dài) · `401` · `404 NOT_FOUND`
+- `POST /posts/:id/join` vào kèo đang tạm ẩn → `409 POST_HIDDEN`.
 
 #### `PUT /posts/:id/cover`
 Gửi `multipart/form-data`, một file ở trường **`image`**; ràng buộc và cách xử lý giống ảnh đại diện, nhưng cắt theo khung **1200×630**.
