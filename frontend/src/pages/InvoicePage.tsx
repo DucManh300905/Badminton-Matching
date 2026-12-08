@@ -11,13 +11,19 @@ import { expenseName } from '../utils/costs';
 import { formatMoney, formatPhone, formatTimeRange } from '../utils/format';
 import { buildPdf, deliverPdf } from '../utils/pdf';
 
-const STATUS: Record<string, (diff: number) => string> = {
-  none: () => '—',
-  unpaid: () => 'Chưa trả',
-  paid: () => 'Đã trả',
-  owe: (d) => `Còn thiếu ${formatMoney(d)}`,
-  overpaid: (d) => `Trả dư ${formatMoney(d)}`,
+const STATUS: Record<string, { tone: string; text: (diff: number) => string }> = {
+  unpaid: { tone: 'full', text: () => 'Chưa trả' },
+  paid: { tone: 'open', text: () => 'Đã trả' },
+  owe: { tone: 'closed', text: (d) => `Còn thiếu ${formatMoney(d)}` },
+  overpaid: { tone: 'info', text: (d) => `Trả dư ${formatMoney(d)}` },
 };
+
+/** Trạng thái trả tiền của một người chơi; chủ kèo và bạn không dùng app không có trạng thái */
+function PayStatus({ member }: { member: CostMember }) {
+  const s = member.type === 'user' ? STATUS[member.status ?? ''] : undefined;
+  if (!s) return <span className="invoice__dash">—</span>;
+  return <span className={`badge badge--${s.tone}`}>{s.text(member.diff ?? 0)}</span>;
+}
 
 const memberType = (m: CostMember) =>
   m.type === 'host' ? 'Chủ kèo' : m.type === 'guest' ? 'Không dùng app' : 'Người chơi';
@@ -132,12 +138,12 @@ export default function InvoicePage() {
 
       <div data-testid="invoice-toolbar" className="invoice-toolbar">
         {pdf.ready ? (
-          <button type="button" data-testid="invoice-pdf" className="btn btn--primary" onClick={sendReady}>
+          <button type="button" data-testid="invoice-pdf" className="btn btn--accent" onClick={sendReady}>
             <Icon name="share" size={18} />
             Lưu / chia sẻ PDF
           </button>
         ) : (
-          <button type="button" data-testid="invoice-pdf" className="btn btn--primary" onClick={exportPdf} disabled={pdf.busy}>
+          <button type="button" data-testid="invoice-pdf" className="btn btn--accent" onClick={exportPdf} disabled={pdf.busy}>
             <Icon name="receipt" size={18} />
             {pdf.busy ? 'Đang tạo PDF…' : 'Tải PDF'}
           </button>
@@ -148,9 +154,9 @@ export default function InvoicePage() {
         <Link to={`/keo/${post.id}`} className="btn btn--outline">
           Quay lại kèo
         </Link>
-        {pdf.ready && <p className="hint">File PDF đã sẵn sàng, bấm nút trên để lưu hoặc gửi.</p>}
+        {pdf.ready && <p className="hint invoice-toolbar__hint">File PDF đã sẵn sàng, bấm nút trên để lưu hoặc gửi.</p>}
         {pdf.note && (
-          <p className="hint" role="status">
+          <p className="hint invoice-toolbar__hint" role="status">
             {pdf.note}
           </p>
         )}
@@ -158,188 +164,199 @@ export default function InvoicePage() {
 
       <article data-testid="invoice" className="invoice" aria-label="Hóa đơn" ref={sheet}>
         <header className="invoice__head">
-          <div>
-            <p className="invoice__brand">Badminton Matching</p>
-            <h1 className="invoice__title">Hóa đơn kèo cầu lông</h1>
+          <div className="invoice__head-top">
+            <div>
+              <p className="invoice__brand">Badminton Matching</p>
+              <h1 className="invoice__title">Hóa đơn kèo cầu lông</h1>
+            </div>
+            <dl className="invoice__meta">
+              <div>
+                <dt>Mã kèo</dt>
+                <dd>{shortCode(post.id)}</dd>
+              </div>
+              <div>
+                <dt>Ngày xuất</dt>
+                <dd>{issuedAt.toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' })}</dd>
+              </div>
+            </dl>
           </div>
-          <dl className="invoice__meta">
-            <div>
-              <dt>Mã kèo</dt>
-              <dd>{shortCode(post.id)}</dd>
-            </div>
-            <div>
-              <dt>Ngày xuất</dt>
-              <dd>{issuedAt.toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' })}</dd>
-            </div>
-          </dl>
+          {costs.expenses.length > 0 && (
+            <p className="invoice__total">
+              <span>Tổng chi phí</span>
+              <strong>{formatMoney(costs.total)}</strong>
+            </p>
+          )}
         </header>
 
-        <section className="invoice__section">
-          <dl data-testid="invoice-info" className="invoice__info">
-            <div>
-              <dt>Sân</dt>
-              <dd>{post.courtName}</dd>
-            </div>
-            <div>
-              <dt>Thời gian</dt>
-              <dd>{formatTimeRange(post.startsAt, post.endsAt)}</dd>
-            </div>
-            <div>
-              <dt>Khu vực</dt>
-              <dd>{post.address ? `${post.address}, ${post.district}` : post.district}</dd>
-            </div>
-            <div>
-              <dt>Chủ kèo</dt>
-              <dd>
-                {post.author.displayName}
-                {post.author.phone && ` · ${formatPhone(post.author.phone)}`}
-              </dd>
-            </div>
-          </dl>
-        </section>
-
-        <section className="invoice__section">
-          <h2 className="invoice__h2">Các khoản chi</h2>
-          {costs.expenses.length === 0 ? (
-            <p className="hint">Chủ kèo chưa nhập khoản chi nào.</p>
-          ) : (
-            <table className="invoice__table">
-              <thead>
-                <tr>
-                  <th scope="col">#</th>
-                  <th scope="col">Khoản</th>
-                  <th scope="col">Chi tiết</th>
-                  <th scope="col" className="num">
-                    Số tiền
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {costs.expenses.map((e, i) => (
-                  <tr key={i}>
-                    <td>{i + 1}</td>
-                    <td>
-                      {expenseName(e)}
-                      {e.shuttleName && <span className="invoice__sub">{e.shuttleName}</span>}
-                    </td>
-                    <td>
-                      {e.quantity != null && e.unitPrice != null && (
-                        <span className="invoice__sub invoice__sub--first">
-                          {e.quantity} quả × {formatMoney(e.unitPrice)}
-                        </span>
-                      )}
-                      <span className="invoice__sub invoice__sub--first">
-                        {e.everyone
-                          ? `Tất cả (${e.sharers.length} người)`
-                          : e.sharers.map((r) => nameOf.get(r) ?? '?').join(', ')}{' '}
-                        · {formatMoney(e.share)}/người
-                      </span>
-                    </td>
-                    <td className="num">{formatMoney(e.amount)}</td>
-                  </tr>
-                ))}
-              </tbody>
-              <tfoot>
-                <tr>
-                  <th scope="row" colSpan={3}>
-                    Tổng cộng
-                  </th>
-                  <td className="num">
-                    <strong>{formatMoney(costs.total)}</strong>
-                  </td>
-                </tr>
-              </tfoot>
-            </table>
-          )}
-        </section>
-
-        {costs.expenses.length > 0 && (
+        <div className="invoice__body">
           <section className="invoice__section">
-            <h2 className="invoice__h2">Mỗi người phải trả</h2>
-            <table className="invoice__table">
-              <thead>
-                <tr>
-                  <th scope="col">Người</th>
-                  <th scope="col">Loại</th>
-                  <th scope="col">Trạng thái</th>
-                  <th scope="col" className="num">
-                    Phải trả
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {costs.members.map((m) => (
-                  <tr key={m.ref}>
-                    <td>{m.name}</td>
-                    <td>{memberType(m)}</td>
-                    <td>{m.type === 'user' ? STATUS[m.status ?? 'none'](m.diff ?? 0) : '—'}</td>
-                    <td className="num">{formatMoney(m.due ?? 0)}</td>
+            <dl data-testid="invoice-info" className="invoice__info">
+              <div>
+                <dt>Sân</dt>
+                <dd>{post.courtName}</dd>
+              </div>
+              <div>
+                <dt>Thời gian</dt>
+                <dd>{formatTimeRange(post.startsAt, post.endsAt)}</dd>
+              </div>
+              <div>
+                <dt>Khu vực</dt>
+                <dd>{post.address ? `${post.address}, ${post.district}` : post.district}</dd>
+              </div>
+              <div>
+                <dt>Chủ kèo</dt>
+                <dd>
+                  {post.author.displayName}
+                  {post.author.phone && ` · ${formatPhone(post.author.phone)}`}
+                </dd>
+              </div>
+            </dl>
+          </section>
+
+          <section className="invoice__section">
+            <h2 className="invoice__h2">Các khoản chi</h2>
+            {costs.expenses.length === 0 ? (
+              <p className="hint">Chủ kèo chưa nhập khoản chi nào.</p>
+            ) : (
+              <table className="invoice__table">
+                <thead>
+                  <tr>
+                    <th scope="col">Khoản</th>
+                    <th scope="col">Chi tiết</th>
+                    <th scope="col" className="num">
+                      Số tiền
+                    </th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-            {pay && pay.summary.participantCount > 0 && (
-              <p className="invoice__note">
-                Đã thu {pay.summary.paidCount}/{pay.summary.participantCount} người qua app ·{' '}
-                {formatMoney(pay.summary.collected)} / {formatMoney(pay.summary.expected)}
-              </p>
+                </thead>
+                <tbody>
+                  {costs.expenses.map((e, i) => (
+                    <tr key={i}>
+                      <td className="invoice__name">
+                        {expenseName(e)}
+                        {e.shuttleName && <span className="invoice__sub">{e.shuttleName}</span>}
+                      </td>
+                      <td>
+                        {e.quantity != null && e.unitPrice != null && (
+                          <span className="invoice__sub invoice__sub--first">
+                            {e.quantity} quả × {formatMoney(e.unitPrice)}
+                          </span>
+                        )}
+                        <span className="invoice__sub invoice__sub--first">
+                          {e.everyone
+                            ? `Tất cả (${e.sharers.length} người)`
+                            : e.sharers.map((r) => nameOf.get(r) ?? '?').join(', ')}{' '}
+                          · {formatMoney(e.share)}/người
+                        </span>
+                      </td>
+                      <td className="num">{formatMoney(e.amount)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <th scope="row" colSpan={2} className="invoice__sum-label">
+                      Tổng cộng
+                    </th>
+                    <td className="num">
+                      <strong>{formatMoney(costs.total)}</strong>
+                    </td>
+                  </tr>
+                </tfoot>
+              </table>
             )}
           </section>
-        )}
 
-        {pay?.bank && pay.accountNumber && (
-          <section className="invoice__section">
-            <h2 className="invoice__h2">Chuyển khoản cho chủ kèo</h2>
-            <div className="invoice__pay">
-              {qrUrl && (
-                <figure data-testid="invoice-qr" className="invoice__qr">
-                  <img src={qrUrl} alt="Mã QR chuyển khoản cho chủ kèo" />
-                  <figcaption>
-                    {pay.qr && (pay.toPay ?? 0) > 0
-                      ? `Quét để chuyển ${formatMoney(pay.toPay ?? 0)}`
-                      : 'Quét bằng ứng dụng ngân hàng, nhập số tiền của bạn'}
-                  </figcaption>
-                </figure>
+          {costs.expenses.length > 0 && (
+            <section className="invoice__section">
+              <h2 className="invoice__h2">Mỗi người phải trả</h2>
+              <table className="invoice__table">
+                <thead>
+                  <tr>
+                    <th scope="col">Người</th>
+                    <th scope="col">Trạng thái</th>
+                    <th scope="col" className="num">
+                      Phải trả
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {costs.members.map((m) => (
+                    <tr key={m.ref}>
+                      <td className="invoice__name">
+                        {m.name}
+                        <span className="invoice__sub">{memberType(m)}</span>
+                      </td>
+                      <td>
+                        <PayStatus member={m} />
+                      </td>
+                      <td className="num">{formatMoney(m.due ?? 0)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              {pay && pay.summary.participantCount > 0 && (
+                <p className="invoice__note">
+                  Đã thu {pay.summary.paidCount}/{pay.summary.participantCount} người qua app ·{' '}
+                  {formatMoney(pay.summary.collected)} / {formatMoney(pay.summary.expected)}
+                </p>
               )}
-              <dl data-testid="invoice-info" className="invoice__info">
-                <div>
-                  <dt>Ngân hàng</dt>
-                  <dd>{pay.bank.shortName}</dd>
-                </div>
-                <div>
-                  <dt>Số tài khoản</dt>
-                  <dd>{pay.accountNumber}</dd>
-                </div>
-                <div>
-                  <dt>Chủ tài khoản</dt>
-                  <dd>{pay.accountName}</dd>
-                </div>
-                {pay.content && (
-                  <div>
-                    <dt>Nội dung</dt>
-                    <dd>{pay.content}</dd>
-                  </div>
+            </section>
+          )}
+
+          {pay?.bank && pay.accountNumber && (
+            <section className="invoice__section">
+              <h2 className="invoice__h2">Chuyển khoản cho chủ kèo</h2>
+              <div className="invoice__pay">
+                {qrUrl && (
+                  <figure data-testid="invoice-qr" className="invoice__qr">
+                    <img src={qrUrl} alt="Mã QR chuyển khoản cho chủ kèo" />
+                    <figcaption>
+                      {pay.qr && (pay.toPay ?? 0) > 0
+                        ? `Quét để chuyển ${formatMoney(pay.toPay ?? 0)}`
+                        : 'Quét bằng ứng dụng ngân hàng, nhập số tiền của bạn'}
+                    </figcaption>
+                  </figure>
                 )}
-              </dl>
-            </div>
-          </section>
-        )}
+                <dl data-testid="invoice-info" className="invoice__info">
+                  <div>
+                    <dt>Ngân hàng</dt>
+                    <dd>{pay.bank.shortName}</dd>
+                  </div>
+                  <div>
+                    <dt>Số tài khoản</dt>
+                    <dd>{pay.accountNumber}</dd>
+                  </div>
+                  <div>
+                    <dt>Chủ tài khoản</dt>
+                    <dd>{pay.accountName}</dd>
+                  </div>
+                  {pay.content && (
+                    <div>
+                      <dt>Nội dung</dt>
+                      <dd>{pay.content}</dd>
+                    </div>
+                  )}
+                </dl>
+              </div>
+            </section>
+          )}
 
-        {(post.bills?.length ?? 0) > 0 && (
-          <section className="invoice__section invoice__bills">
-            <h2 className="invoice__h2">Ảnh bill ({post.bills!.length})</h2>
-            <div className="invoice__bill-grid">
-              {post.bills!.map((b, i) => (
-                <img key={b.file} src={b.url} alt={`Ảnh bill ${i + 1}`} />
-              ))}
-            </div>
-          </section>
-        )}
+          {(post.bills?.length ?? 0) > 0 && (
+            <section className="invoice__section invoice__bills">
+              <h2 className="invoice__h2">Ảnh bill ({post.bills!.length})</h2>
+              <div className="invoice__bill-grid">
+                {post.bills!.map((b, i) => (
+                  <img key={b.file} src={b.url} alt={`Ảnh bill ${i + 1}`} />
+                ))}
+              </div>
+            </section>
+          )}
 
-        <footer className="invoice__foot">
-          Hóa đơn tham khảo để chia tiền trong kèo, do chủ kèo nhập trên Badminton Matching; không phải hóa đơn giá trị
-          gia tăng. Tiền chuyển thẳng giữa các tài khoản ngân hàng, hệ thống không giữ tiền.
-        </footer>
+          <footer className="invoice__foot">
+            Hóa đơn tham khảo để chia tiền trong kèo, do chủ kèo nhập trên Badminton Matching; không phải hóa đơn giá trị
+            gia tăng. Tiền chuyển thẳng giữa các tài khoản ngân hàng, hệ thống không giữ tiền.
+          </footer>
+        </div>
       </article>
     </>
   );

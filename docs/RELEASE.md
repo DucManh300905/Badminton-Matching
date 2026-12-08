@@ -1,7 +1,7 @@
 # Phát hành và tự nghiệm thu
 
 **Sinh viên thực hiện:** An Đức Mạnh – MSSV 23110310 · Đồ án cá nhân
-> Cập nhật: 03/12/2026. Quy ước nhánh, tag và số phiên bản: [GIT.md](GIT.md) mục 5. Cách cập nhật máy chủ: [DEPLOY.md](DEPLOY.md) mục 5.
+> Cập nhật: 08/12/2026. Quy ước nhánh, tag và số phiên bản: [GIT.md](GIT.md) mục 5. Cách cập nhật máy chủ: [DEPLOY.md](DEPLOY.md) mục 5.
 
 ## 1. Các bản phát hành
 
@@ -12,6 +12,7 @@
 | `v0.9.0` | 30/11/2026 | M2 | Chia chi phí theo từng khoản, thu tiền QR và các tiện ích quanh kèo (mục 2) |
 | `v1.0.0` | 03/12/2026 | M5 | Lệnh xuất số liệu nghiên cứu, số liên hệ của kèo, trang Tìm kèo gọn hơn, sửa lỗi PDF, E2E trong repo (mục 4, 5) |
 | `v1.1.0` | 03/12/2026 | — | Chống đăng kèo hàng loạt, chi tiêu theo tháng, báo rời kèo sát giờ (mục 6) |
+| `v1.2.0` | 08/12/2026 | — | Giao diện mới cho mọi màn hình, cùng luồng và dữ liệu (mục 7) |
 
 ## 2. Ghi chú phát hành v0.9.0
 
@@ -251,3 +252,45 @@ Kết quả chỉ ghi sau khi sinh viên tự làm trên thiết bị.
 | K14 | Tài khoản A đăng 3 kèo ở tương lai, thử đăng kèo thứ 4; đăng lại một kèo cùng sân, lệch 30 phút | Kèo thứ 4 bị chặn với lời báo "3 kèo chưa diễn ra"; kèo trùng báo giờ của kèo cũ | | |
 | K15 | A đăng kèo bắt đầu sau khoảng 1 giờ; B tham gia rồi rời | A thấy tin tự động trong nhóm chat (có số tin chưa đọc) và dòng "Đã rời sát giờ: B" ở chi tiết kèo | | |
 | K16 | Mở Lịch sử với tài khoản đã có kèo đã diễn ra, đã chốt chi phí | Thẻ "Chi tiêu theo tháng" có cột tháng này đúng phần của mình | | |
+
+## 7. Ghi chú phát hành và tự nghiệm thu v1.2.0
+
+### 7.1 Giao diện mới (WBS 4.19)
+
+Cùng các luồng và dữ liệu như `v1.1.0`, đổi cách trình bày trên mọi màn hình (chi tiết và ảnh chụp: [UI.md](UI.md)).
+
+- **Nền tảng chung:** bảng màu xanh đậm, vàng chanh và nền ngà; mỗi màn hình chỉ một nút màu chanh cho việc chính; chế độ tối dùng cùng bộ màu.
+- **Khung ứng dụng:** nội dung một cột rộng tối đa 680 px ở mọi cỡ màn hình; điện thoại có thanh tiện ích ở đáy với nút Đăng kèo ở giữa; máy tính (từ 1024 px) có thanh điều hướng bên trái.
+- **Tìm kèo:** dải chọn ngày, thẻ kèo có giờ chơi lớn, chỗ trống dạng chấm, trình độ và giá mỗi người; bộ lọc mở thành bảng riêng.
+- **Chi tiết kèo:** phần đầu nền tối (ngày, giờ, địa chỉ, giá, trình độ), lưới chỗ trống theo Nam / Nữ / Chung; người trong kèo thấy bốn mục Thông tin, Chi phí, Thanh toán, Nhóm (mở thẳng bằng đường dẫn `?muc=`); nút Tham gia / Rời kèo dính ở đáy.
+- **Đăng kèo:** ba nhóm đánh số, nút + / − cho từng loại chỗ, chọn khoảng trình độ bằng cách bấm; nút Đăng kèo dính ở đáy.
+- **Chi phí và thanh toán:** tổng chi phí nổi bật; khối "Cần chuyển" nền tối, mã QR luôn trên nền trắng; chủ kèo có thanh tiến độ thu tiền và số ảnh chuyển khoản chờ xác nhận.
+- **Lịch sử, Kho cầu, Tổng quan:** Lịch sử chia "Sắp diễn ra" và "Đã diễn ra"; thẻ chi tiêu theo tháng nền tối; Kho cầu có nút xóa dạng biểu tượng; Tổng quan dạng lưới hai cột.
+- **Tài khoản:** Đăng nhập, Đăng ký, Quên mật khẩu, Cài đặt và trang 404 theo cùng kiểu.
+- **Hóa đơn:** phần đầu nền tối có tổng chi phí; loại người (chủ kèo, người chơi, không dùng app) ghi dưới tên; trạng thái trả tiền thành nhãn màu. Bản in và file PDF giữ nguyên màu phần đầu.
+- **Tin nhắn:** khung chat chiếm trọn chiều cao dưới thanh đầu; tin của mình nền tối; nút gửi màu chanh.
+
+### 7.2 Thay đổi có thể ảnh hưởng người dùng
+
+- Người chưa tham gia kèo chỉ thấy phần Thông tin của trang chi tiết (như trước, nhưng nay không còn các mục khác bên dưới).
+- Đường dẫn cũ vẫn mở được; không đổi API, dữ liệu hay cấu hình máy chủ, chỉ cần build lại frontend.
+- Kỹ thuật: CI dùng `actions/cache@v6` và `actions/upload-artifact@v7` (chạy trên Node.js 24); sửa một test nhật ký sự kiện thỉnh thoảng lỗi khi hai sự kiện cùng thời điểm.
+
+### 7.3 Kết quả test tự động (08/12/2026)
+
+| Phần | Kết quả |
+|---|---|
+| Backend | 33 / 33 bộ, **295 / 295 test đạt**, coverage dòng 97,5% |
+| Frontend | 13 / 13 file, **88 / 88 test đạt** |
+| E2E | 11 / 11 luồng, **217 / 217 bước đạt** |
+| Gói JS chính | 104,7 KB gzip (ngưỡng ≤ 150 KB) |
+
+### 7.4 Kiểm tra tay (trên production, sau khi deploy v1.2.0)
+
+Kết quả chỉ ghi sau khi sinh viên tự làm trên thiết bị.
+
+| Mã | Bước | Kết quả mong đợi | Điện thoại | Máy tính |
+|---|---|---|---|---|
+| K17 | Tài khoản B tham gia kèo của A, mở chi tiết kèo, chuyển qua bốn mục, quét mã QR ở mục Thanh toán bằng ứng dụng ngân hàng | Bốn mục chuyển được, nút Rời kèo không che nội dung; ứng dụng ngân hàng điền đúng số tiền và nội dung | | |
+| K18 | A mở hóa đơn của kèo đã có chi phí, bấm "Tải PDF" | File PDF có phần đầu nền tối với tổng chi phí, nhãn trạng thái, mã QR quét được | | |
+| K19 | Bật chế độ tối; mở Tìm kèo, Chi tiết kèo, Đăng kèo, Tin nhắn; với bản đã cài lên màn hình chính thì mở lại sau khi deploy | Chữ đọc rõ trên mọi nền; bản đã cài hiện giao diện mới, không lẫn giao diện cũ | | |

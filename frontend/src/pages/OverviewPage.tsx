@@ -86,7 +86,7 @@ export default function OverviewPage() {
         <input
           type="search"
           className="input"
-          placeholder="Tìm tính năng, ví dụ: kho cau, hom nay…"
+          placeholder="Tìm tính năng…"
           aria-label="Tìm tính năng"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
