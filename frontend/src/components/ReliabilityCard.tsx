@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { usersApi, type Reliability } from '../api/users';
-import { CardTitle } from './ui';
+import { formatClock, formatDayMonth } from '../utils/format';
+import { Alert, CardTitle } from './ui';
 
 /**
  * Độ tin cậy của chính mình (US-29), ở trang Hồ sơ cá nhân: người cùng kèo thấy "Đã chơi N kèo · có mặt X%".
@@ -23,6 +24,12 @@ export default function ReliabilityCard() {
       <CardTitle icon="check" className="mt-0">
         Độ tin cậy
       </CardTitle>
+      {data.restrictedUntil && (
+        <Alert tone="info">
+          Bạn đã vắng mặt 2 lần trong 30 ngày nên tạm chưa tham gia kèo mới được, mở lại lúc {formatClock(data.restrictedUntil)}{' '}
+          {formatDayMonth(data.restrictedUntil)}. Kèo bạn đang tham gia vẫn giữ nguyên.
+        </Alert>
+      )}
       {data.rate === null ? (
         <p>
           Cần ít nhất {data.minMarked} kèo được chủ kèo điểm danh để hiện độ tin cậy (hiện có {data.marked}).
@@ -39,7 +46,8 @@ export default function ReliabilityCard() {
       )}
       <p className="hint">
         Người cùng kèo thấy dòng "Đã chơi N kèo · có mặt X%". Rời kèo trong vòng 2 giờ trước giờ chơi tính bằng nửa lần vắng;
-        lần vắng đang có phản hồi chờ quản trị viên xem thì chưa tính.
+        lần vắng đang có phản hồi chờ quản trị viên xem thì chưa tính. Vắng 2 lần trong 30 ngày thì tạm không tham gia kèo mới
+        trong 7 ngày.
       </p>
     </section>
   );

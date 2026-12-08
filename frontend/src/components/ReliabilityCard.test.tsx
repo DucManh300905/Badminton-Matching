@@ -7,7 +7,7 @@ vi.mock('../api/users', () => ({
   usersApi: { reliability: vi.fn() },
 }));
 
-const base = { marked: 0, played: 0, absent: 0, lateLeaves: 0, rate: null, minMarked: 3 };
+const base = { marked: 0, played: 0, absent: 0, lateLeaves: 0, rate: null, minMarked: 3, restrictedUntil: null };
 
 describe('ReliabilityCard', () => {
   it('chưa đủ kèo được điểm danh: báo cần bao nhiêu kèo nữa', async () => {
@@ -21,6 +21,13 @@ describe('ReliabilityCard', () => {
     render(<ReliabilityCard />);
     expect(await screen.findByText('Có mặt 70%')).toBeInTheDocument();
     expect(screen.getByText('Đã chơi 3 kèo · vắng 1 · rời sát giờ 1')).toBeInTheDocument();
+  });
+
+  it('đang bị hạn chế tham gia: báo ngày mở lại', async () => {
+    vi.mocked(usersApi.reliability).mockResolvedValue({ ...base, marked: 2, absent: 2, restrictedUntil: '2026-12-15T12:00:00Z' });
+    render(<ReliabilityCard />);
+    expect(await screen.findByRole('status')).toHaveTextContent('mở lại lúc 19:00');
+    expect(screen.queryByText(/Có mặt/)).not.toBeInTheDocument();
   });
 
   it('lỗi tải: không hiện thẻ', async () => {

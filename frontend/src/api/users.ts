@@ -28,6 +28,8 @@ export interface Reliability {
   lateLeaves: number;
   rate: number | null;
   minMarked: number;
+  /** US-30: đang tạm không tham gia kèo mới được tới lúc này (null = không bị hạn chế) */
+  restrictedUntil: string | null;
 }
 
 export const usersApi = {

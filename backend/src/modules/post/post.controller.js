@@ -1,7 +1,7 @@
 const asyncHandler = require('../../utils/asyncHandler');
 const postService = require('./post.service');
 const reportService = require('../report/report.service');
-const { reliabilityOf, MIN_MARKED } = require('../reliability/reliability.service');
+const { attendanceOf, MIN_MARKED, summarize, restrictionFrom } = require('../reliability/reliability.service');
 const { toPostSummary, toPostDetail, contactPhoneOf } = require('./post.serializer');
 
 // GET /api/posts?district=&date=YYYY-MM-DD&level= — kèo sắp diễn ra, không cần đăng nhập
@@ -47,8 +47,9 @@ const mySpending = asyncHandler(async (req, res) => {
 
 // GET /api/users/me/reliability — độ tin cậy của chính mình (US-29)
 const myReliability = asyncHandler(async (req, res) => {
-    const mine = (await reliabilityOf([req.user.userId])).get(req.user.userId);
-    res.json({ success: true, data: { ...mine, minMarked: MIN_MARKED } });
+    const mine = (await attendanceOf([req.user.userId])).get(req.user.userId);
+    // US-30: đang bị hạn chế tham gia kèo mới thì kèm ngày mở lại
+    res.json({ success: true, data: { ...summarize(mine), minMarked: MIN_MARKED, restrictedUntil: restrictionFrom(mine, new Date()) } });
 });
 
 // POST /api/posts

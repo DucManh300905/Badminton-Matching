@@ -163,6 +163,7 @@ Mỗi quy tắc có mã **BR-xx**. Mã này xuất hiện trong code (`post.rule
 | BR-18 | Đánh dấu đã trả lưu số tiền lúc đó; nếu sau đó phải trả nhiều hơn → "còn thiếu" (có mã QR cho phần thiếu), ít hơn → "trả dư" (chủ kèo tự hoàn lại ngoài app) | — | `costs.rules.test.js`, `payment.test.js` |
 | BR-19 | Mỗi tài khoản tối đa 3 kèo chưa diễn ra, chưa hủy (tính cả kèo đủ người) và 5 kèo đăng trong một ngày theo giờ VN (tính cả kèo đã hủy); không đăng kèo trùng: cùng người, cùng sân (không phân biệt hoa thường, dấu cách), giờ bắt đầu cách nhau dưới 1 giờ, kèo cũ chưa hủy | 409 `POST_LIMIT` / `DAILY_POST_LIMIT` / `DUPLICATE_POST` | `tests/post/post-limits.test.js` |
 | BR-20 | Kèo có từ 3 người khác nhau báo cáo kèo giả hoặc báo "Kèo không diễn ra" (chưa được quản trị viên xử lý) thì tạm ẩn khỏi danh sách và không tham gia được cho tới khi quản trị viên khôi phục; chủ kèo không biết ai đã báo | 409 `POST_HIDDEN` (tham gia), 409 `ALREADY_REPORTED` | `tests/post/post-report.test.js` |
+| BR-21 | 2 lần "Không đến" trong 30 ngày (tính theo giờ bắt đầu của buổi vắng) thì không tham gia kèo mới được trong 7 ngày kể từ buổi vắng sau; kèo đang tham gia và việc đăng kèo không bị ảnh hưởng; lần vắng có phản hồi đang chờ hoặc đã được quản trị viên chấp nhận không tính; rời sát giờ không tính | 409 `JOIN_RESTRICTED` | `tests/user/join-restriction.test.js` |
 
 ### 6.2 Quy tắc của các tính năng bổ sung
 
@@ -185,9 +186,7 @@ Các tính năng 4.8.5 – 4.18 có quy tắc riêng, chưa đặt mã BR; mỗi
 
 ### 6.3 Quy tắc đề xuất, chưa làm
 
-| Mã | Quy tắc | Story |
-|---|---|---|
-| BR-21 | 2 lần "Không đến" trong 30 ngày thì tạm không tham gia kèo được | US-30 |
+Không còn quy tắc đề xuất nào chưa làm (BR-21 làm ngày 08/12/2026, xem 6.1).
 
 ### 6.4 Vòng đời một kèo
 

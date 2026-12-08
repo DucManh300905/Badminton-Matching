@@ -293,7 +293,7 @@ Body (đều không bắt buộc): `{ displayName?, gender?, level? }`. Các tr�
 - Tính kèo **đã diễn ra, chưa hủy** mà mình đăng hoặc tham gia. Kèo có khoản chi: phần của mình theo từng khoản (chủ kèo: phần của chính mình). Kèo chưa có khoản chi: giá dự kiến mỗi người, đếm vào `estimated`.
 
 #### `GET /users/me/reliability`
-`200` → `data: { marked, played, absent, lateLeaves, rate, minMarked }` (US-29)
+`200` → `data: { marked, played, absent, lateLeaves, rate, minMarked, restrictedUntil }` (US-29; `restrictedUntil`: đang bị hạn chế tham gia kèo mới tới lúc này, `null` = không, US-30)
 - `marked` = số kèo được điểm danh (có mặt + vắng), `played` = số kèo có mặt, `lateLeaves` = số lần rời trong vòng 2 giờ trước giờ chơi (US-31).
 - `rate` = (có mặt + 0,5 × rời sát giờ) / (có mặt + vắng + rời sát giờ), làm tròn %; `null` khi `marked` < `minMarked` (3).
 - Không tính kèo đã hủy; lần vắng đang có phản hồi chờ quản trị viên xử lý chưa tính (bị bác bỏ mới tính).
@@ -369,7 +369,8 @@ Body: `{ "contactPhone": "0912345678" }` hoặc `{ "contactPhone": "" }` (xóa s
 
 #### `POST /posts/:id/join`
 - `200` → `data: PostDetail` (đã thêm mình)
-- `409`: `POST_NOT_OPEN` · `POST_STARTED` · `IS_AUTHOR` · `ALREADY_JOINED` · `LEVEL_MISMATCH` · `NO_SLOT` (BR-06…BR-10)
+- `409`: `POST_NOT_OPEN` · `POST_STARTED` · `IS_AUTHOR` · `ALREADY_JOINED` · `LEVEL_MISMATCH` · `NO_SLOT` (BR-06…BR-10) · `POST_HIDDEN` (BR-20)
+- `409 JOIN_RESTRICTED` (BR-21, US-30): đã vắng 2 lần trong 30 ngày; `message` ghi giờ mở lại, ví dụ "… Mở lại lúc 19:00 ngày 15/12/2026."
 - `409 SYSTEM_BUSY`: xung đột ghi kéo dài bất thường; thử lại được
 - `401` · `404 NOT_FOUND`
 

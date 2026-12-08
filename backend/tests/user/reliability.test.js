@@ -41,7 +41,7 @@ const mine = async () => (await request(app).get('/api/users/me/reliability').se
 
 describe('GET /api/users/me/reliability', () => {
     test('người mới: chưa có gì, chưa hiện tỉ lệ; cần đăng nhập', async () => {
-        expect(await mine()).toEqual({ marked: 0, played: 0, absent: 0, lateLeaves: 0, rate: null, minMarked: 3 });
+        expect(await mine()).toEqual({ marked: 0, played: 0, absent: 0, lateLeaves: 0, rate: null, minMarked: 3, restrictedUntil: null });
         expect((await request(app).get('/api/users/me/reliability')).status).toBe(401);
     });
 

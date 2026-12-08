@@ -13,6 +13,12 @@ const { Report } = require('../report/report.model');
 
 const MIN_MARKED = 3;
 
+// BR-21 (US-30): RESTRICT_ABSENCES lần "Không đến" trong RESTRICT_WINDOW_MS thì không tham gia kèo mới trong RESTRICT_MS,
+// tính từ giờ bắt đầu của buổi vắng gần nhất trong cặp đó. Rời sát giờ không tính ở đây.
+const RESTRICT_ABSENCES = 2;
+const RESTRICT_WINDOW_MS = 30 * 86400e3;
+const RESTRICT_MS = 7 * 86400e3;
+
 const toIds = (userIds) => [...new Set(userIds.map(String))].filter(mongoose.isValidObjectId).map((id) => new mongoose.Types.ObjectId(id));
 
 /**
@@ -81,4 +87,30 @@ const reliabilityOf = async (userIds) => {
     return new Map([...all].map(([id, a]) => [id, summarize(a)]));
 };
 
-module.exports = { MIN_MARKED, attendanceOf, reliabilityOf };
+/**
+ * Hạn chế tham gia kèo mới (BR-21): trả về ngày được mở lại, hoặc null nếu không bị hạn chế.
+ * Dùng cùng dữ liệu với độ tin cậy, nên lần vắng có phản hồi đang chờ hoặc đã được chấp nhận không tính.
+ * @param {{ absences: { at: Date }[] }} attendance
+ * @param {Date} now
+ * @returns {Date | null}
+ */
+const restrictionFrom = ({ absences }, now) => {
+    const times = absences.map((a) => new Date(a.at).getTime()).sort((x, y) => x - y);
+    let until = null;
+    for (let i = RESTRICT_ABSENCES - 1; i < times.length; i += 1) {
+        if (times[i] - times[i - RESTRICT_ABSENCES + 1] <= RESTRICT_WINDOW_MS) {
+            const end = times[i] + RESTRICT_MS;
+            if (end > now.getTime() && (until === null || end > until)) until = end;
+        }
+    }
+    return until === null ? null : new Date(until);
+};
+
+/**
+ * @param {string} userId
+ * @param {Date} now
+ * @returns {Promise<Date | null>}
+ */
+const joinRestrictionOf = async (userId, now) => restrictionFrom((await attendanceOf([userId])).get(String(userId)), now);
+
+module.exports = { MIN_MARKED, RESTRICT_ABSENCES, attendanceOf, summarize, reliabilityOf, restrictionFrom, joinRestrictionOf };

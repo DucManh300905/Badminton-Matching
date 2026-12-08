@@ -16,7 +16,7 @@ const shuttleService = require('../shuttle/shuttle.service');
 const { logEvents, PostEvent } = require('./postEvent.model');
 const chatService = require('../chat/chat.service');
 const { reportsOfPost } = require('../report/report.service');
-const { reliabilityOf } = require('../reliability/reliability.service');
+const { reliabilityOf, joinRestrictionOf } = require('../reliability/reliability.service');
 
 const LIST_LIMIT = 100;
 
@@ -254,8 +254,20 @@ const updateParticipants = async (postId, change, actorId, now = new Date()) => 
 };
 
 /** @param {string} postId @param {{ userId: string, gender: string, level: string }} user @param {Date} now */
-const joinPost = (postId, user, now) =>
-    updateParticipants(postId, (post) => rules.joinPost(post, { id: user.userId, gender: user.gender, level: user.level }, now), user.userId, now);
+const joinPost = async (postId, user, now) => {
+    // BR-21 (US-30): vắng 2 lần trong 30 ngày thì tạm không tham gia kèo mới (kèo đang tham gia giữ nguyên)
+    const until = await joinRestrictionOf(user.userId, now);
+    if (until) {
+        const vn = new Date(until.getTime() + 7 * 3600 * 1000).toISOString();
+        const when = `${vn.slice(11, 16)} ngày ${vn.slice(8, 10)}/${vn.slice(5, 7)}/${vn.slice(0, 4)}`;
+        throw new AppError(
+            409,
+            'JOIN_RESTRICTED',
+            `Bạn đã vắng mặt 2 lần trong 30 ngày nên tạm chưa tham gia kèo mới được. Mở lại lúc ${when}.`
+        );
+    }
+    return updateParticipants(postId, (post) => rules.joinPost(post, { id: user.userId, gender: user.gender, level: user.level }, now), user.userId, now);
+};
 
 /** @param {string} postId @param {string} userId @param {Date} now */
 const leavePost = (postId, userId, now) => updateParticipants(postId, (post) => rules.leavePost(post, userId, now), userId, now);
