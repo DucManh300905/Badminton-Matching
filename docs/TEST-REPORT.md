@@ -18,7 +18,7 @@
 - Máy phát triển: Windows 11, Node.js 24, MongoDB chạy dạng replica set `rs0`, Chrome bản ổn định.
 - E2E chạy với dữ liệu mẫu (`npm run seed:demo`, chỉ các tài khoản `@example.com`), nạp lại trước mỗi luồng; tài khoản tạo mới dùng tên miền `@smoke.local`.
 - Khi chạy E2E, bộ chạy để trống `SMTP_USER` / `SMTP_PASS`: **không gửi thư thật**; nội dung thư (mã OTP) in ra log để luồng đọc.
-- Production: https://sv22.bcse-vju.com (Cloudflare → Nginx → Node.js, PM2), xem [DEPLOY.md](DEPLOY.md).
+- Production: https://sv26.bcse-vju.com từ 08/12/2026, trước đó https://sv22.bcse-vju.com (Cloudflare → Nginx → Node.js, PM2), xem [DEPLOY.md](DEPLOY.md).
 
 ## 3. Cách chạy
 

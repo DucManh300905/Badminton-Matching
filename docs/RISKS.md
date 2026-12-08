@@ -124,10 +124,11 @@ Ký hiệu "16 → 4": điểm trước và sau khi đã có biện pháp xử l
 - **Dự phòng:** cắt theo thứ tự ở [Gantt](03-gantt.md) mục 5; không cắt thử nghiệm thực tế, bộ dữ liệu gán nhãn và đánh giá RQ1, vì đó là phần nghiên cứu chính. Ngày 24/11/2026 đã bỏ bộ trích xuất LLM / hybrid (13 giờ) để có thời gian cho gói 4.8.
 
 ### R15 — Máy chủ chạy thật gián đoạn hoặc mất dữ liệu (Trung bình, 12 điểm)
-- **Mô tả:** hệ thống chạy trên một máy chủ Ubuntu đặt sau Cloudflare ([DEPLOY.md](DEPLOY.md)). Máy có thể khởi động lại ngoài kế hoạch, ổ đĩa còn ít (khoảng 4 GB trống), MongoDB không bật xác thực; mất dữ liệu giữa thời gian thử nghiệm là mất số liệu RQ3.
-- **Dấu hiệu sớm:** `https://sv22.bcse-vju.com/api/health` không phản hồi; ổ đĩa dùng trên 90%; file sao lưu hằng ngày không xuất hiện.
+- **Mô tả:** hệ thống chạy trên một máy chủ Ubuntu đặt sau Cloudflare ([DEPLOY.md](DEPLOY.md)). Máy có thể khởi động lại ngoài kế hoạch, ổ đĩa và RAM ít (máy hiện tại: 2 GB RAM, khoảng 7 GB ổ trống), MongoDB không bật xác thực; mất dữ liệu giữa thời gian thử nghiệm là mất số liệu RQ3.
+- **Dấu hiệu sớm:** `https://sv26.bcse-vju.com/api/health` không phản hồi; ổ đĩa dùng trên 90%; file sao lưu hằng ngày không xuất hiện.
 - **Phòng ngừa:** PM2 tự chạy lại backend khi lỗi và sau khi máy khởi động lại (`pm2 startup` + `pm2 save`); khởi động lại máy một lần **trước** khi bắt đầu thử nghiệm để kiểm tra; MongoDB chỉ nghe `127.0.0.1`, máy không mở cổng ra Internet; sao lưu tự động hằng ngày, giữ 7 ngày; xoay vòng log PM2; kiểm tra bằng `npm run smoke` sau mỗi lần triển khai.
 - **Dự phòng:** khôi phục từ bản sao lưu gần nhất ([DEPLOY.md](DEPLOY.md) mục 6); chép bản sao lưu về máy cá nhân mỗi tuần thử nghiệm; ghi lại thời gian gián đoạn vào nhật ký thử nghiệm để loại khỏi số liệu.
+- **Đã xảy ra 08/12/2026:** máy sv22 sập, không truy cập được, nên cũng không lấy được bản sao lưu (nằm trên cùng máy). Chuyển sang máy mới https://sv26.bcse-vju.com trong ngày, cài lại theo [DEPLOY.md](DEPLOY.md) mục 2, 3; database bắt đầu từ trống. Không mất số liệu nghiên cứu vì chưa có người dùng thật. Bài học: sao lưu phải có bản ở ngoài máy chủ (DEPLOY.md mục 6).
 
 ### R16 — Giảng viên chưa đồng ý đổi đề tài lúc muộn (Cao, 15 điểm)
 - **Mô tả:** ngày 24/11/2026 đổi trọng tâm nghiên cứu từ trích xuất bài đăng sang chia chi phí theo từng khoản và thu tiền QR (Charter 2.0), chỉ 3 tuần trước hạn.

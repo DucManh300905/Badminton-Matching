@@ -10,7 +10,7 @@ module.exports = {
             env: {
                 NODE_ENV: 'production'
             },
-            // Tự khởi động lại nếu rò bộ nhớ; máy chủ có khoảng 4 GB RAM
+            // Tự khởi động lại nếu rò bộ nhớ; máy chủ có khoảng 2 GB RAM
             max_memory_restart: '300M',
             // Ghi thời gian vào từng dòng log
             time: true
