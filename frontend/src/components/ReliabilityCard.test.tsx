@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { usersApi } from '../api/users';
+import { formatClock, formatDayMonth } from '../utils/format';
 import ReliabilityCard from './ReliabilityCard';
 
 vi.mock('../api/users', () => ({
@@ -35,9 +36,11 @@ describe('ReliabilityCard', () => {
   });
 
   it('đang bị hạn chế tham gia: báo ngày mở lại', async () => {
-    vi.mocked(usersApi.reliability).mockResolvedValue({ ...base, marked: 2, absent: 2, restrictedUntil: '2026-12-15T12:00:00Z' });
+    const until = '2026-12-15T12:00:00Z';
+    vi.mocked(usersApi.reliability).mockResolvedValue({ ...base, marked: 2, absent: 2, restrictedUntil: until });
     render(<ReliabilityCard />);
-    expect(await screen.findByRole('status')).toHaveTextContent('mở lại lúc 19:00');
+    // Giờ hiển thị theo múi giờ của máy (CI chạy UTC): so với chính hàm định dạng
+    expect(await screen.findByRole('status')).toHaveTextContent(`mở lại lúc ${formatClock(until)} ${formatDayMonth(until)}`);
     expect(screen.queryByText(/Có mặt/)).not.toBeInTheDocument();
   });
 
