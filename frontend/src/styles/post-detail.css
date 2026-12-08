@@ -236,6 +236,26 @@
   margin-bottom: 0;
 }
 
+/* ── Đánh giá trình độ (US-21) ── */
+.rating-list {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rating-list__item {
+  display: grid;
+  gap: 8px;
+}
+
+.rating-list__who {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .report-reasons .chip:has(input:focus-visible) {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;

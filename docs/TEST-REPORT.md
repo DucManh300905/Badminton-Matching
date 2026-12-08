@@ -91,6 +91,7 @@ Lần gần nhất: 29/11/2026 cho `v0.9.0`, 10 / 10 bước K1 – K10 đạt t
 | US-36 Chi tiêu theo tháng | `user/spending.test.js` | 11 | — |
 | US-29 Độ tin cậy | `user/reliability.test.js`, `post/post.test.js`, `ReliabilityCard.test.tsx` | — | — |
 | US-30 Hạn chế người hay bùng kèo (BR-21) | `user/join-restriction.test.js`, `ReliabilityCard.test.tsx` | — | — |
+| US-21 Đánh giá trình độ sau buổi chơi | `post/level-rating.test.js`, `LevelRatingCard.test.tsx`, `ReliabilityCard.test.tsx` | 14 | — |
 | US-22 Xuất số liệu | `post/events.test.js`, `research/compute.test.js`, `research/export.test.js` | — | Chạy trên máy chủ 29/11 |
 | US-28 Điểm danh, phản hồi, báo kèo không diễn ra | `post/payment.test.js`, `post/events.test.js`, `post/attendance-report.test.js`, `research/compute.test.js`, `AfterGameCard.test.tsx` | 12 | K5 |
 | US-32, US-33 Thu tiền QR, chi phí theo khoản | `post/payment.test.js`, `post/costs.rules.test.js`, `utils/vietqr.test.js`, `costs.test.ts`, `PaymentCard.test.tsx` | 03 | K5 |

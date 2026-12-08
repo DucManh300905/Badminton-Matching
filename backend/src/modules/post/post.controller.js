@@ -1,6 +1,8 @@
 const asyncHandler = require('../../utils/asyncHandler');
 const postService = require('./post.service');
 const reportService = require('../report/report.service');
+const ratingService = require('../rating/rating.service');
+const User = require('../user/user.model');
 const { attendanceOf, MIN_MARKED, summarize, restrictionFrom } = require('../reliability/reliability.service');
 const { toPostSummary, toPostDetail, contactPhoneOf } = require('./post.serializer');
 
@@ -48,8 +50,22 @@ const mySpending = asyncHandler(async (req, res) => {
 // GET /api/users/me/reliability — độ tin cậy của chính mình (US-29)
 const myReliability = asyncHandler(async (req, res) => {
     const mine = (await attendanceOf([req.user.userId])).get(req.user.userId);
-    // US-30: đang bị hạn chế tham gia kèo mới thì kèm ngày mở lại
-    res.json({ success: true, data: { ...summarize(mine), minMarked: MIN_MARKED, restrictedUntil: restrictionFrom(mine, new Date()) } });
+    // US-21: đánh giá trình độ của người cùng chơi ở trình độ hiện tại
+    const rows = (await ratingService.ratingRowsOf([req.user.userId])).get(req.user.userId);
+    const level = (await User.findById(req.user.userId).select('level').lean())?.level;
+    const atLevel = rows.filter((r) => r.ratedLevel === level).reduce((s, r) => s + r.n, 0);
+    res.json({
+        success: true,
+        data: {
+            ...summarize(mine),
+            minMarked: MIN_MARKED,
+            // US-30: đang bị hạn chế tham gia kèo mới thì kèm ngày mở lại
+            restrictedUntil: restrictionFrom(mine, new Date()),
+            levelRating: ratingService.summarizeRatings(rows, level),
+            levelRatingCount: atLevel,
+            minRatings: ratingService.MIN_RATINGS
+        }
+    });
 });
 
 // POST /api/posts
@@ -130,6 +146,14 @@ const reportNotHappened = asyncHandler(async (req, res) => {
     res.status(201).json({ success: true, message: 'Đã báo kèo không diễn ra', data: toPostDetail(post, req.user.userId) });
 });
 
+// PUT /api/posts/:id/ratings — đánh giá trình độ người cùng kèo sau buổi chơi (US-21)
+const rateLevels = asyncHandler(async (req, res) => {
+    await ratingService.rateLevels(req.params.id, req.user.userId, req.body.ratings, new Date());
+    const post = await postService.getPost(req.params.id);
+
+    res.json({ success: true, message: 'Đã lưu đánh giá', data: toPostDetail(post, req.user.userId) });
+});
+
 // POST /api/posts/:id/report — báo cáo kèo có dấu hiệu giả (US-25)
 const reportPost = asyncHandler(async (req, res) => {
     await reportService.reportPost(req.params.id, req.user.userId, { reason: req.body.reason, note: req.body.note }, new Date());
@@ -192,6 +216,7 @@ module.exports = {
     disputeAttendance,
     reportNotHappened,
     reportPost,
+    rateLevels,
     setPaid,
     listPosts,
     listMyPosts,

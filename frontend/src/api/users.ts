@@ -1,5 +1,5 @@
 import client, { imageForm, type ApiResponse } from './client';
-import type { BankAccount, PostSummary, User } from '../types';
+import type { BankAccount, LevelRatingSummary, PostSummary, User } from '../types';
 
 export type ProfileInput = Partial<Pick<User, 'displayName' | 'gender' | 'level'>> & {
   /** "" = xóa số điện thoại */
@@ -30,6 +30,10 @@ export interface Reliability {
   minMarked: number;
   /** US-30: đang tạm không tham gia kèo mới được tới lúc này (null = không bị hạn chế) */
   restrictedUntil: string | null;
+  /** US-21: người cùng chơi đánh giá trình độ (ở trình độ hiện tại), null = chưa đủ minRatings lượt */
+  levelRating: LevelRatingSummary | null;
+  levelRatingCount: number;
+  minRatings: number;
 }
 
 export const usersApi = {

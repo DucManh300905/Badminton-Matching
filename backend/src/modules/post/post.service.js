@@ -17,6 +17,7 @@ const { logEvents, PostEvent } = require('./postEvent.model');
 const chatService = require('../chat/chat.service');
 const { reportsOfPost } = require('../report/report.service');
 const { reliabilityOf, joinRestrictionOf } = require('../reliability/reliability.service');
+const { ratingRowsOf, ratingsInPost } = require('../rating/rating.service');
 
 const LIST_LIMIT = 100;
 
@@ -78,7 +79,7 @@ const notFound = () => new AppError(404, 'NOT_FOUND', 'Không tìm thấy kèo')
 const AUTHOR_FIELDS = 'displayName avatar';
 const PARTICIPANT_FIELDS = 'displayName gender level avatar phone';
 // Trang chi tiết cần thêm tài khoản nhận tiền của chủ kèo; serializer chỉ đưa cho người trong kèo (BR-15)
-const AUTHOR_DETAIL_FIELDS = 'displayName avatar bankAccount phone';
+const AUTHOR_DETAIL_FIELDS = 'displayName avatar bankAccount phone level';
 
 /** Đọc kèo kèm tên chủ kèo + thông tin người tham gia */
 const findDetail = (id) =>
@@ -144,6 +145,9 @@ const getPost = async (id) => {
     post.$locals.reports = await reportsOfPost(post._id);
     // Độ tin cậy của người tham gia (US-29): chỉ người trong kèo thấy
     post.$locals.reliability = await reliabilityOf(post.participants.map((p) => p.user?._id ?? p.user));
+    // Đánh giá trình độ (US-21): kết quả gộp của người tham gia, lượt chấm trong kèo này
+    post.$locals.ratingRows = await ratingRowsOf(post.participants.map((p) => p.user?._id ?? p.user));
+    post.$locals.ratings = await ratingsInPost(post._id);
     return post;
 };
 

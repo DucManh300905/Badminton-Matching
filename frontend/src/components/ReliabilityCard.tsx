@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { usersApi, type Reliability } from '../api/users';
 import { formatClock, formatDayMonth } from '../utils/format';
+import { levelRatingText } from '../utils/levelRating';
 import { Alert, CardTitle } from './ui';
 
 /**
@@ -44,10 +45,15 @@ export default function ReliabilityCard() {
           </p>
         </>
       )}
+      <p data-testid="my-level-rating">
+        {data.levelRating
+          ? levelRatingText(data.levelRating)
+          : `Chưa đủ ${data.minRatings} lượt đánh giá trình độ từ người cùng chơi (hiện có ${data.levelRatingCount}).`}
+      </p>
       <p className="hint">
         Người cùng kèo thấy dòng "Đã chơi N kèo · có mặt X%". Rời kèo trong vòng 2 giờ trước giờ chơi tính bằng nửa lần vắng;
         lần vắng đang có phản hồi chờ quản trị viên xem thì chưa tính. Vắng 2 lần trong 30 ngày thì tạm không tham gia kèo mới
-        trong 7 ngày.
+        trong 7 ngày. Đánh giá trình độ chỉ tính các lượt chấm ở trình độ bạn đang đăng ký.
       </p>
     </section>
   );

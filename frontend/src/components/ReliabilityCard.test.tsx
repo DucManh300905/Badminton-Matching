@@ -7,7 +7,18 @@ vi.mock('../api/users', () => ({
   usersApi: { reliability: vi.fn() },
 }));
 
-const base = { marked: 0, played: 0, absent: 0, lateLeaves: 0, rate: null, minMarked: 3, restrictedUntil: null };
+const base = {
+  marked: 0,
+  played: 0,
+  absent: 0,
+  lateLeaves: 0,
+  rate: null,
+  minMarked: 3,
+  restrictedUntil: null,
+  levelRating: null,
+  levelRatingCount: 0,
+  minRatings: 3,
+};
 
 describe('ReliabilityCard', () => {
   it('chưa đủ kèo được điểm danh: báo cần bao nhiêu kèo nữa', async () => {
@@ -28,6 +39,22 @@ describe('ReliabilityCard', () => {
     render(<ReliabilityCard />);
     expect(await screen.findByRole('status')).toHaveTextContent('mở lại lúc 19:00');
     expect(screen.queryByText(/Có mặt/)).not.toBeInTheDocument();
+  });
+
+  it('đánh giá trình độ: chưa đủ lượt thì báo số lượt, đủ thì hiện kết quả', async () => {
+    vi.mocked(usersApi.reliability).mockResolvedValue({ ...base, levelRatingCount: 2 });
+    const { unmount } = render(<ReliabilityCard />);
+    expect(await screen.findByTestId('my-level-rating')).toHaveTextContent('Chưa đủ 3 lượt đánh giá trình độ từ người cùng chơi (hiện có 2).');
+    unmount();
+    vi.mocked(usersApi.reliability).mockResolvedValue({
+      ...base,
+      levelRating: { verdict: 'higher', count: 4, total: 5 },
+      levelRatingCount: 5,
+    });
+    render(<ReliabilityCard />);
+    expect(await screen.findByTestId('my-level-rating')).toHaveTextContent(
+      'Người cùng chơi đánh giá: chơi tốt hơn mức đăng ký (4/5)',
+    );
   });
 
   it('lỗi tải: không hiện thẻ', async () => {

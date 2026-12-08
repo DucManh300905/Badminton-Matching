@@ -10,6 +10,8 @@ import PhoneLinks from '../components/PhoneLinks';
 import { ContactPhoneEditor, PhonePrompt } from '../components/ContactPhone';
 import AfterGameCard from '../components/AfterGameCard';
 import ReportPostCard from '../components/ReportPostCard';
+import LevelRatingCard from '../components/LevelRatingCard';
+import { levelRatingText } from '../utils/levelRating';
 import BillsCard from '../components/BillsCard';
 import CostsCard, { AttendanceCard } from '../components/CostsCard';
 import Icon, { type IconName } from '../components/Icon';
@@ -278,6 +280,11 @@ export default function PostDetailPage() {
                             Đã chơi {p.reliability.played} kèo · có mặt {p.reliability.rate}%
                           </p>
                         )}
+                        {p.levelRating && (
+                          <p data-testid="level-rating-summary" className="people__info">
+                            {levelRatingText(p.levelRating)}
+                          </p>
+                        )}
                         {member && <PhoneLinks phone={p.phone} name={p.displayName} />}
                       </>
                     )}
@@ -446,6 +453,8 @@ export default function PostDetailPage() {
             </section>
 
             {hasJoined && !isAuthor && <AfterGameCard post={post} onSaved={setPost} />}
+
+            {member && <LevelRatingCard post={post} onSaved={setPost} />}
 
             <article className="card stack">
               <CardTitle icon="info">Thông tin kèo</CardTitle>

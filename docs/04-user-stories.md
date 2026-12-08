@@ -1,7 +1,7 @@
 # User stories và use case — Badminton Matching
 
 **Sinh viên thực hiện:** An Đức Mạnh – MSSV 23110310 · Đồ án cá nhân
-Phiên bản 2.13 – 08/12/2026 (theo Charter 2.0) · Mã WBS: **2.4.1** (product backlog). Phạm vi và mức ưu tiên lấy từ [Charter](01-project-charter.md) mục 5; quy tắc nghiệp vụ BR-xx và chức năng F-xx ở [project.md](project.md).
+Phiên bản 2.14 – 08/12/2026 (theo Charter 2.0) · Mã WBS: **2.4.1** (product backlog). Phạm vi và mức ưu tiên lấy từ [Charter](01-project-charter.md) mục 5; quy tắc nghiệp vụ BR-xx và chức năng F-xx ở [project.md](project.md).
 
 ## 1. Cách đọc
 
@@ -70,7 +70,7 @@ Ngày 28/11/2026 bỏ thông báo email ([PLAN.md](PLAN.md) mục 4): dự án s
 
 | Mã | User story | AC | Mức | Liên kết | Trạng thái |
 |---|---|---|:-:|---|---|
-| US-21 | Là **người chơi**, tôi muốn đánh giá những người cùng kèo sau buổi chơi (có đến không, trình độ có đúng không) để lần sau chọn kèo tin cậy hơn. | Chỉ người cùng kèo, chỉ sau giờ kết thúc, mỗi người một lần. | C | F9, WBS 4.7 | Chưa |
+| US-21 | Là **người chơi**, tôi muốn đánh giá những người cùng kèo sau buổi chơi (có đến không, trình độ có đúng không) để lần sau chọn kèo tin cậy hơn. | Chỉ người cùng kèo, chỉ sau giờ kết thúc, mỗi người một lần. | C | F9, WBS 4.7 | Xong (08/12/2026; chỉ đánh giá **trình độ** (Đúng / Cao hơn / Thấp hơn), phần "có đến không" đã có ở điểm danh US-28; sửa lại được; kết quả gộp hiện cho người trong kèo và ở Hồ sơ khi có từ 3 lượt, không lộ ai chấm) |
 
 ### E7 — Số liệu cho nghiên cứu
 
@@ -129,9 +129,9 @@ Theo [Charter](01-project-charter.md) mục 5.2: tự động thu thập bài t�
 |---|:-:|:-:|:-:|:-:|
 | Must | 12 | 12 | 0 | 0 |
 | Should | 14 | 14 | 0 | 0 |
-| Could | 7 | 4 (US-29, US-30, US-31, US-36) | 0 | 3 (US-10, US-21, US-27) |
+| Could | 7 | 5 (US-21, US-29, US-30, US-31, US-36) | 0 | 2 (US-10, US-27) |
 | Won't (đã bỏ) | 2 | — | — | — (US-19, US-20) |
-| **Tổng** | **35** | **30** | **0** | **3** |
+| **Tổng** | **35** | **31** | **0** | **2** |
 
 Mọi story **Must** đã xong (US-22 xong 29/11/2026); mọi story **Should** đã xong (US-26 xong 08/12/2026). US-19, US-20 chuyển sang Won't ngày 28/11/2026 (bỏ thông báo email).
 
@@ -140,7 +140,7 @@ Nhóm **E10 (thu tiền và chi phí kèo)** là **trọng tâm nghiên cứu** 
 Nhóm E8, E9 (chống spam, bùng kèo) **chưa có trong phạm vi Charter** ngoài mục "Đánh giá uy tín" (Could). Để không phình phạm vi ([RISKS.md](RISKS.md) R3), thứ tự làm đề xuất:
 1. **Trước khi mở thử nghiệm rộng:** US-24 (giới hạn đăng kèo, chống trùng): ít công, chặn được phần lớn kèo rác. **Đã xong** 03/12/2026.
 2. **Tiếp theo:** US-28 (phản hồi khi bị đánh dấu "Không đến", báo "Kèo không diễn ra") và US-25 (báo cáo kèo giả, tự tạm ẩn) **đã xong** 08/12/2026; US-26 (lệnh quản trị trên máy chủ) **xong** cùng ngày: vừa xử lý vi phạm, vừa cho biết kèo có thật sự diễn ra, làm số liệu RQ3 chính xác hơn.
-3. **Chỉ khi dư thời gian:** US-27, US-29, US-30 (cùng gói WBS 4.7, cắt đầu tiên khi trễ). US-31 đã xong 03/12/2026; US-29, US-30 xong 08/12/2026, làm tiếp US-21 (chỉ đánh giá trình độ).
+3. **Chỉ khi dư thời gian:** US-27, US-29, US-30 (cùng gói WBS 4.7, cắt đầu tiên khi trễ). US-31 đã xong 03/12/2026; US-21 (chỉ đánh giá trình độ), US-29, US-30 xong 08/12/2026. Còn US-10, US-27.
 
 ## 5. Use case
 
@@ -247,3 +247,4 @@ flowchart LR
 | 08/12/2026 | 2.11: US-26 xong (lệnh `npm run admin`: báo cáo, khôi phục / ẩn kèo, khóa tài khoản, xử lý phản hồi điểm danh, nhật ký thao tác); mọi story Must và Should đã xong |
 | 08/12/2026 | 2.12: US-29 xong (độ tin cậy cho người trong kèo và ở Hồ sơ) |
 | 08/12/2026 | 2.13: US-30 xong (BR-21: vắng 2 lần trong 30 ngày thì tạm không tham gia kèo mới 7 ngày) |
+| 08/12/2026 | 2.14: US-21 xong, thu hẹp còn đánh giá trình độ (phần "có đến không" trùng điểm danh US-28) |
