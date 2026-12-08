@@ -178,7 +178,9 @@ const postSchema = new mongoose.Schema(
             type: [String],
             default: [],
             validate: { validator: (v) => v.length <= MAX_BILLS, message: `Tối đa ${MAX_BILLS} ảnh bill` }
-        }
+        },
+        // Lúc kèo bị tạm ẩn vì đủ người báo cáo (BR-20); null = đang hiện. Quản trị viên khôi phục (US-26)
+        hiddenAt: { type: Date, default: null }
     },
     { timestamps: true }
 );
@@ -205,7 +207,8 @@ postSchema.methods.toRules = function toRules() {
         pricePerPerson: this.pricePerPerson,
         slots: { male: this.slots.male, female: this.slots.female, any: this.slots.any },
         participants: this.participants.map((p) => ({ playerId: String(p.user?._id ?? p.user), slot: p.slot })),
-        status: this.status
+        status: this.status,
+        hidden: !!this.hiddenAt
     };
 };
 

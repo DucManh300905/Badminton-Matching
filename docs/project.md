@@ -129,7 +129,7 @@ Chưa có trang quản trị (US-26): xử lý vi phạm, nếu có, làm trực
 | F13 | Nhật ký sự kiện của kèo, xuất số liệu nghiên cứu ẩn danh (CSV + `summary.txt` H1 – H3) | — (lệnh máy chủ) | — | 6.3 · US-22 | Xong |
 | F14 | Chống spam: giới hạn đăng ký, đăng nhập sai; giới hạn số kèo, chặn kèo trùng (BR-19) | Đăng kèo | `POST /posts` | 4.18 · US-24 | Xong |
 | F19 | Báo rời kèo sát giờ: tin tự động trong nhóm chat, danh sách cho chủ kèo | Chi tiết kèo, Tin nhắn | `DELETE /posts/:id/join` | 4.18 · US-31 | Xong |
-| F15 | Báo cáo kèo giả, quản trị | — | — | US-25, US-26 | Chưa làm |
+| F15 | Báo cáo kèo giả (tự tạm ẩn khi đủ 3 người báo, BR-20); quản trị bằng lệnh máy chủ (US-26, chưa làm) | Chi tiết kèo | `POST /posts/:id/report` | US-25, US-26 | Đang làm (US-25 xong) |
 | F16 | Thông báo email khi có người tham gia, nhắc trước giờ chơi | — | — | 4.6 · US-19, US-20 | **Bỏ** 28/11/2026, chuyển sang thông báo đẩy của app (giai đoạn 2) |
 | F17 | Đánh giá uy tín sau kèo | — | — | 4.7 · US-21, US-29 | Chưa làm (Could) |
 | F18 | App di động Android / iOS (React Native + Expo) | App | Dùng lại API hiện có | 8.x | Giai đoạn 2, sau đồ án |
@@ -161,6 +161,7 @@ Mỗi quy tắc có mã **BR-xx**. Mã này xuất hiện trong code (`post.rule
 | BR-17 | Mỗi khoản chia đều cho người được chọn ("Chọn tất cả" = mọi người hiện có, gồm người vào sau; người đã rời tự bị loại); mỗi người trả tổng phần của mình, làm tròn lên 1.000đ; mỗi khoản 0 – 10.000.000đ, tối đa 30 khoản, tối đa 20 bạn không dùng app, ít nhất 1 người chịu | 400 `VALIDATION_ERROR` | `costs.rules.test.js`, `payment.test.js` |
 | BR-18 | Đánh dấu đã trả lưu số tiền lúc đó; nếu sau đó phải trả nhiều hơn → "còn thiếu" (có mã QR cho phần thiếu), ít hơn → "trả dư" (chủ kèo tự hoàn lại ngoài app) | — | `costs.rules.test.js`, `payment.test.js` |
 | BR-19 | Mỗi tài khoản tối đa 3 kèo chưa diễn ra, chưa hủy (tính cả kèo đủ người) và 5 kèo đăng trong một ngày theo giờ VN (tính cả kèo đã hủy); không đăng kèo trùng: cùng người, cùng sân (không phân biệt hoa thường, dấu cách), giờ bắt đầu cách nhau dưới 1 giờ, kèo cũ chưa hủy | 409 `POST_LIMIT` / `DAILY_POST_LIMIT` / `DUPLICATE_POST` | `tests/post/post-limits.test.js` |
+| BR-20 | Kèo có từ 3 người khác nhau báo cáo kèo giả hoặc báo "Kèo không diễn ra" (chưa được quản trị viên xử lý) thì tạm ẩn khỏi danh sách và không tham gia được cho tới khi quản trị viên khôi phục; chủ kèo không biết ai đã báo | 409 `POST_HIDDEN` (tham gia), 409 `ALREADY_REPORTED` | `tests/post/post-report.test.js` |
 
 ### 6.2 Quy tắc của các tính năng bổ sung
 
@@ -183,7 +184,6 @@ Các tính năng 4.8.5 – 4.18 có quy tắc riêng, chưa đặt mã BR; mỗi
 
 | Mã | Quy tắc | Story |
 |---|---|---|
-| BR-20 | Kèo bị 3 người khác nhau báo cáo thì tạm ẩn cho tới khi quản trị viên xem | US-25 |
 | BR-21 | 2 lần "Không đến" trong 30 ngày thì tạm không tham gia kèo được | US-30 |
 
 ### 6.4 Vòng đời một kèo

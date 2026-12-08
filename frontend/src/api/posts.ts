@@ -1,5 +1,5 @@
 import client, { imageForm, type ApiResponse } from './client';
-import type { CreatePostInput, PostDetail, PostFilter, PostSummary, CostsInput } from '../types';
+import type { CreatePostInput, PostDetail, PostFilter, PostSummary, CostsInput, ReportReason } from '../types';
 
 export const postsApi = {
   /** Kèo sắp diễn ra (không cần đăng nhập) */
@@ -83,6 +83,12 @@ export const postsApi = {
   /** Người tham gia báo kèo không diễn ra (US-28), từ giờ bắt đầu, mỗi kèo một lần */
   async reportNotHappened(id: string, note: string) {
     const res = await client.post<ApiResponse<PostDetail>>(`/posts/${id}/not-happened`, { note });
+    return res.data.data;
+  },
+
+  /** US-25: báo cáo kèo có dấu hiệu giả (mỗi kèo một lần, không phải chủ kèo) */
+  async reportPost(id: string, reason: ReportReason, note: string) {
+    const res = await client.post<ApiResponse<PostDetail>>(`/posts/${id}/report`, { reason, note });
     return res.data.data;
   },
 

@@ -86,12 +86,12 @@ const findDetail = (id) =>
         .populate('participants.user', PARTICIPANT_FIELDS);
 
 /**
- * Danh sách kèo sắp diễn ra, chưa hủy, sắp theo giờ bắt đầu.
+ * Danh sách kèo sắp diễn ra, chưa hủy, không bị tạm ẩn (BR-20), sắp theo giờ bắt đầu.
  * @param {{ district?: string, date?: string, level?: string }} filter
  * @param {Date} now
  */
 const listPosts = async ({ district, date, level }, now) => {
-    const query = { startsAt: { $gt: now }, status: { $ne: 'closed' } };
+    const query = { startsAt: { $gt: now }, status: { $ne: 'closed' }, hiddenAt: null };
 
     if (district) {
         query.district = district;
@@ -139,7 +139,7 @@ const getPost = async (id) => {
     if (!post) {
         throw notFound();
     }
-    // Báo cáo của kèo (US-28): serializer chỉ đưa cho đúng người xem
+    // Báo cáo của kèo (US-28, US-25): serializer chỉ đưa cho đúng người xem
     post.$locals.reports = await reportsOfPost(post._id);
     return post;
 };

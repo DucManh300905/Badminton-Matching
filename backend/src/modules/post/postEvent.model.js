@@ -20,7 +20,10 @@ const EVENT_TYPES = /** @type {const} */ ([
     'attendance',
     // US-28: người bị ghi vắng phản hồi; người tham gia báo kèo không diễn ra (không lưu nội dung ghi chú)
     'attendance_dispute',
-    'not_happened'
+    'not_happened',
+    // US-25: báo cáo kèo giả (meta.reason là mã lý do); kèo tự tạm ẩn khi đủ người báo (BR-20, meta.reporters)
+    'post_report',
+    'hidden'
 ]);
 
 const postEventSchema = new mongoose.Schema(
@@ -31,7 +34,7 @@ const postEventSchema = new mongoose.Schema(
         type: { type: String, enum: EVENT_TYPES, required: true },
         at: { type: Date, required: true },
         // Thông tin phụ theo loại: slot (join / leave), amount (paid), total / expenses / notAll (costs_saved),
-        // attended (attendance), slots (created)
+        // attended (attendance), slots (created), reason (post_report), reporters (hidden)
         meta: { type: mongoose.Schema.Types.Mixed, default: undefined }
     },
     { versionKey: false }

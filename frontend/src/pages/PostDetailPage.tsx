@@ -9,6 +9,7 @@ import PaymentCard from '../components/PaymentCard';
 import PhoneLinks from '../components/PhoneLinks';
 import { ContactPhoneEditor, PhonePrompt } from '../components/ContactPhone';
 import AfterGameCard from '../components/AfterGameCard';
+import ReportPostCard from '../components/ReportPostCard';
 import BillsCard from '../components/BillsCard';
 import CostsCard, { AttendanceCard } from '../components/CostsCard';
 import Icon, { type IconName } from '../components/Icon';
@@ -177,10 +178,10 @@ export default function PostDetailPage() {
     <button
       type="button"
       className="btn btn--accent btn--block btn--lg"
-      disabled={busy || post.status !== 'open'}
+      disabled={busy || post.status !== 'open' || post.hidden}
       onClick={() => act('join')}
     >
-      {post.status === 'open' ? 'Tham gia kèo' : 'Đã đủ người'}
+      {post.hidden ? 'Đang tạm ẩn' : post.status === 'open' ? 'Tham gia kèo' : 'Đã đủ người'}
     </button>
   );
 
@@ -374,6 +375,15 @@ export default function PostDetailPage() {
 
       {askPhone && hasJoined && !user?.phone && <PhonePrompt onClose={() => setAskPhone(false)} />}
 
+      {post.hidden && (
+        <div data-testid="hidden-notice" className="notice">
+          <Alert tone="info">
+            Kèo đang tạm ẩn khỏi danh sách vì có nhiều người báo cáo. Quản trị viên sẽ kiểm tra và khôi phục nếu kèo không vi
+            phạm.
+          </Alert>
+        </div>
+      )}
+
       {actionError && (
         <div className="notice">
           <Alert>{actionError}</Alert>
@@ -468,6 +478,8 @@ export default function PostDetailPage() {
 
             {/* Khách và người chưa tham gia: danh sách người chơi ngay ở đây (không có số điện thoại) */}
             {!member && peopleCard('group')}
+
+            {!isAuthor && <ReportPostCard post={post} onSaved={setPost} />}
           </>
         )}
 
