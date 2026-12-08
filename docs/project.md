@@ -37,11 +37,11 @@ Phạm vi chi tiết, mục tiêu đo được và câu hỏi nghiên cứu RQ1 
 
 ### 3.1 Kiểu kiến trúc: modular monolith
 
-Một ứng dụng backend duy nhất, chia **theo chức năng** thành 6 module. Mỗi module tự chứa routes → controller → service → model. Quy tắc nghiệp vụ của kèo và chi phí tách thành hàm thuần (`post.rules.js`, `post.costs.js`), không phụ thuộc CSDL, nên kiểm thử nhanh và dễ đọc.
+Một ứng dụng backend duy nhất, chia **theo chức năng** thành 10 module. Mỗi module tự chứa routes → controller → service → model. Quy tắc nghiệp vụ của kèo và chi phí tách thành hàm thuần (`post.rules.js`, `post.costs.js`), không phụ thuộc CSDL, nên kiểm thử nhanh và dễ đọc.
 
 ![Kiến trúc phân lớp của API](diagrams/API.drawio.png)
 
-Bản vẽ gốc sửa được (4 trang: kiến trúc, danh sách endpoint, luồng ghép kèo, luồng chi phí và thu tiền): [diagrams/api.drawio](diagrams/api.drawio). Sơ đồ dữ liệu: [diagrams/database.drawio](diagrams/database.drawio), giải thích trong [database.md](database.md).
+Bản vẽ gốc sửa được (5 trang: kiến trúc, danh sách endpoint, luồng ghép kèo, luồng chi phí và thu tiền, luồng báo cáo và quản trị): [diagrams/api.drawio](diagrams/api.drawio). Sơ đồ dữ liệu: [diagrams/database.drawio](diagrams/database.drawio), giải thích trong [database.md](database.md).
 
 | Module | Đường dẫn | Việc chính |
 |---|---|---|
@@ -52,15 +52,17 @@ Bản vẽ gốc sửa được (4 trang: kiến trúc, danh sách endpoint, lu�
 | `chat` | `/api/chats`, `/api/ws` | Nhóm theo kèo, nhắn riêng, tin chưa đọc, chặn; WebSocket đẩy tin mới |
 | `research` | lệnh `npm run export:research` | Xuất số liệu nghiên cứu ẩn danh (không có API) |
 | `report`, `admin` | `/api/posts/:id/report`…; lệnh `npm run admin` | Báo cáo kèo, phản hồi điểm danh; quản trị viên xử lý trên máy chủ (không có API quản trị) |
+| `rating` | `/api/posts/:id/ratings` | Đánh giá trình độ người cùng kèo sau buổi chơi |
+| `reliability` | `/api/users/me/reliability` | Độ tin cậy (tỷ lệ có mặt), hạn chế tham gia khi vắng nhiều (BR-21) |
 
 Luồng xử lý khi người dùng bấm **"Tham gia kèo"**:
 
 1. Frontend gọi `POST /api/posts/:id/join` kèm JWT.
 2. `auth.middleware` giải mã token, đọc lại người dùng trong CSDL (giới tính, trình độ, `tokenVersion`).
-3. `post.service` mở **transaction**: đọc kèo → `post.toRules()` → `rules.joinPost()` áp BR-06…BR-11 → ghi lại danh sách người tham gia → ghi nhật ký `join` (và `full` nếu vừa đủ người) vào `postevents`.
+3. `post.service` kiểm tra hạn chế tham gia (BR-21: vắng 2 lần trong 30 ngày → `409 JOIN_RESTRICTED`), rồi mở **transaction**: đọc kèo → `post.toRules()` → `rules.joinPost()` áp BR-06…BR-11 và BR-20 (kèo đang ẩn) → ghi lại danh sách người tham gia → ghi nhật ký `join` (và `full` nếu vừa đủ người) vào `postevents`.
 4. Nếu hai người bấm cùng lúc, MongoDB báo xung đột ghi cho transaction đến sau; transaction đó tự chạy lại, đọc thấy chỗ đã bị lấy và trả `409 NO_SLOT` / `POST_NOT_OPEN`.
 
-Sơ đồ tuần tự: ghép kèo (đăng → tìm → tham gia, kể cả trường hợp hai người cùng lấy chỗ cuối) ở trang 3, chia chi phí → thu tiền QR → ảnh chuyển khoản → đánh dấu đã trả ở trang 4 của [diagrams/api.drawio](diagrams/api.drawio).
+Sơ đồ tuần tự: ghép kèo (đăng → tìm → tham gia, kể cả trường hợp hai người cùng lấy chỗ cuối) ở trang 3, chia chi phí → thu tiền QR → ảnh chuyển khoản → đánh dấu đã trả ở trang 4, báo cáo kèo → tự ẩn → quản trị viên xử lý bằng lệnh ở trang 5 của [diagrams/api.drawio](diagrams/api.drawio).
 
 ### 3.2 Cấu trúc thư mục
 
@@ -76,6 +78,10 @@ backend/src/
 │  ├─ post/               model, rules (BR), costs (chi phí), service (transaction), serializer, nhật ký sự kiện
 │  ├─ shuttle/            kho cầu
 │  ├─ chat/               model, service (quyền, thời hạn), hub WebSocket
+│  ├─ report/             báo cáo kèo, phản hồi điểm danh, tự ẩn kèo (BR-20)
+│  ├─ admin/              lệnh quản trị trên máy chủ, nhật ký thao tác
+│  ├─ rating/             đánh giá trình độ sau buổi chơi
+│  ├─ reliability/        độ tin cậy, hạn chế tham gia (BR-21)
 │  └─ research/           tính số liệu và xuất CSV
 └─ utils/                 AppError, giờ VN, ảnh, email, VietQR, ngân hàng, số điện thoại, mật khẩu, script
 
@@ -88,7 +94,7 @@ frontend/src/
 ├─ types.ts               kiểu dữ liệu dùng chung
 └─ styles/                CSS chia theo khu vực (index.css nạp theo thứ tự, biến màu ở tokens.css)
 
-e2e/                      10 luồng kiểm thử E2E trên Chrome (npm test)
+e2e/                      14 luồng kiểm thử E2E trên Chrome (npm test)
 ```
 
 ### 3.3 Nguyên tắc kỹ thuật

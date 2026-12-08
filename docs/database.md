@@ -2,7 +2,7 @@
 
 > Cập nhật: 06/12/2026. MongoDB 8 + Mongoose 9. Database khi chạy trên máy: `badminton_matching`.
 > Tài liệu liên quan: [API.md](API.md) · [project.md](project.md) (quy tắc BR-xx)
-> Sơ đồ dữ liệu (2 trang: kèo, chi phí, kho cầu, nhật ký; nhắn tin): [diagrams/database.drawio](diagrams/database.drawio), mở bằng https://app.diagrams.net hoặc extension Draw.io Integration trong VS Code.
+> Sơ đồ dữ liệu (3 trang: kèo, chi phí, kho cầu, nhật ký; nhắn tin; báo cáo, quản trị, đánh giá trình độ): [diagrams/database.drawio](diagrams/database.drawio), mở bằng https://app.diagrams.net hoặc extension Draw.io Integration trong VS Code.
 
 ## 1. Nguyên tắc thiết kế
 
@@ -25,7 +25,7 @@ Bản vẽ gốc: [diagrams/database.drawio](diagrams/database.drawio). Ký hi�
 
 *Hình 1. Người dùng, kèo, chi phí, kho cầu, nhật ký. Khung nét đứt là một document `posts`: người tham gia, khoản chi, khách nằm trong kèo nên đổi chỗ chỉ cần khóa một document. Số chỗ còn và phần tiền mỗi người không lưu mà tính khi đọc.*
 
-Sơ đồ phần nhắn tin (`conversations`, `messages`, `chatreads`, `blocks`): trang 2 của [diagrams/database.drawio](diagrams/database.drawio).
+Sơ đồ phần nhắn tin (`conversations`, `messages`, `chatreads`, `blocks`): trang 2 của [diagrams/database.drawio](diagrams/database.drawio). Sơ đồ báo cáo, nhật ký quản trị, đánh giá trình độ (`reports`, `adminactions`, `levelratings`): trang 3.
 
 *Nhắn tin: `messages` và `chatreads` nối với `conversations` qua `key` (chuỗi), không qua `_id`. Quyền nhắn tin không lưu mà tính từ `posts` ở mỗi lần đọc / gửi.*
 
