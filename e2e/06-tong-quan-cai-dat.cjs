@@ -52,7 +52,7 @@ const call = async (method, p, body, token) => {
   await page.evaluate(() => localStorage.clear());
   await go('/');
   ok(JSON.stringify(await tabs()) === JSON.stringify(['Tìm kèo', 'Lịch sử', 'Đăng kèo', 'Kho cầu', 'Tổng quan']), `Thanh dưới: ${(await tabs()).join(', ')}`);
-  ok(!!(await page.$('.home-appbar a[href="/dang-nhap"]')), 'Khách: nút "Đăng nhập" ở góc phải trang chủ');
+  ok(!!(await page.$('[data-testid=header-account] a[href="/dang-nhap"]')), 'Khách: nút "Đăng nhập" ở góc phải trang chủ');
   await page.click('[data-testid=tabbar] a[href="/tong-quan"]');
   await page.waitForSelector('[data-testid=feature-tile]');
   ok((await page.$$('[data-testid=feature-tile]')).length === 5 && !(await page.$('[data-testid=mini-stats]')), 'Tổng quan (khách): 5 tiện ích (gồm Hồ sơ cá nhân, WBS 4.16), không có số liệu cá nhân');
@@ -72,14 +72,14 @@ const call = async (method, p, body, token) => {
   await page.waitForSelector('[aria-current=page] [data-testid=tab-label]');
   ok((await page.$eval('[aria-current=page] [data-testid=tab-label]', (e) => e.textContent)) === 'Kho cầu', 'Kho cầu có trên thanh mặc định → sáng ô "Kho cầu"');
   await go('/lich-su');
-  const btn = await page.$('.page-header__account [data-testid=user-menu-button]');
+  const btn = await page.$('[data-testid=header-account] [data-testid=user-menu-button]');
   const box = await btn.boundingBox();
   ok(box.x + box.width > 350 && box.y < 60, `Nút tài khoản ở góc phải trên cùng (x=${Math.round(box.x)}, y=${Math.round(box.y)})`);
   await btn.click();
   const items = await page.$$eval('[data-testid=user-menu-panel] [role=menuitem]', (x) => x.map((e) => e.textContent.trim()));
   ok(JSON.stringify(items) === JSON.stringify(['Cài đặt', 'Đăng xuất']), `Menu tài khoản chỉ có: ${items.join(', ')}`);
   await shot('m-menu');
-  await page.click('.page-header__account [data-testid=user-menu-panel] a[href="/tai-khoan/cai-dat"]');
+  await page.click('[data-testid=header-account] [data-testid=user-menu-panel] a[href="/tai-khoan/cai-dat"]');
   await page.waitForFunction(() => location.pathname === '/tai-khoan/cai-dat');
   ok(true, 'Bấm Cài đặt → /tai-khoan/cai-dat');
   await go('/tong-quan');
@@ -151,12 +151,12 @@ const call = async (method, p, body, token) => {
   // 5. Máy tính (đang tối theo máy)
   await desktop();
   await go('/tai-khoan/ho-so');
-  const navLinks = await page.$$eval('.navbar__link', (x) => x.map((e) => e.textContent));
-  ok(navLinks.includes('Tổng quan'), `Thanh trên: ${navLinks.join(', ')}`);
-  ok((await page.$eval('.account-nav .menu-item--active', (e) => e.textContent.trim())) === 'Cài đặt', 'Menu dọc: đang ở Hồ sơ → "Cài đặt" sáng');
+  const navLinks = await page.$$eval('[data-testid=rail-link]', (x) => x.map((e) => e.textContent));
+  ok(JSON.stringify(navLinks) === JSON.stringify(['Tìm kèo', 'Lịch sử', 'Kho cầu', 'Tổng quan']), `Thanh trái: ${navLinks.join(', ')}`);
+  ok(!(await page.$('[data-testid=side-rail] [aria-current=page]')) && !(await page.$('[data-testid=tabbar]').then((t) => t && t.boundingBox())), 'Máy tính: ở Hồ sơ không mục nào sáng, không có thanh dưới');
   await shot('d-ho-so-toi');
-  await page.click('.navbar [data-testid=user-menu-button]');
-  const dItems = await page.$$eval('.navbar [data-testid=user-menu-panel] [role=menuitem]', (x) => x.map((e) => e.textContent.trim()));
+  await page.click('[data-testid=side-rail] [data-testid=user-menu-button]');
+  const dItems = await page.$$eval('[data-testid=side-rail] [data-testid=user-menu-panel] [role=menuitem]', (x) => x.map((e) => e.textContent.trim()));
   ok(JSON.stringify(dItems) === JSON.stringify(['Cài đặt', 'Đăng xuất']), `Máy tính, menu tài khoản: ${dItems.join(', ')}`);
   await go('/tai-khoan');
   ok(page.url().endsWith('/tong-quan'), 'Đường dẫn cũ /tai-khoan → chuyển sang /tong-quan');

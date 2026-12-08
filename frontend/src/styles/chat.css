@@ -296,23 +296,21 @@
   color: var(--muted);
 }
 
-@media (max-width: 1023.98px) {
-  /* Trang trò chuyện: không có thanh tab, khung chat chiếm trọn chiều cao còn lại */
-  .main:has(.chat-page) {
-    padding-bottom: 0;
-  }
+/* Trang trò chuyện: không có thanh tab, khung chat chiếm trọn chiều cao còn lại */
+.main:has(.chat-page) {
+  padding-bottom: 0;
+}
 
-  .chat-page .chat {
-    height: calc(100dvh - 72px - env(safe-area-inset-top));
-    margin: 0 -16px;
-    border: 0;
-    border-radius: 0;
-    box-shadow: none;
-  }
+.chat-page .chat {
+  height: calc(100dvh - 72px - env(safe-area-inset-top));
+  margin: 0 -16px;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
 
-  .chat__composer {
-    padding-bottom: calc(10px + env(safe-area-inset-bottom));
-  }
+.chat__composer {
+  padding-bottom: calc(10px + env(safe-area-inset-bottom));
 }
 
 /* Số tin chưa xem (WBS 4.13) */

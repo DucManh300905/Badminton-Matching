@@ -177,7 +177,7 @@ const tokenOf = async (n) => (await call('POST', '/auth/login', { email: `${n}@e
     await lan.goto(URL + '/tong-quan', { waitUntil: 'networkidle0' });
     await lan.type('input.input', 'so dien thoai');
     await sleep(300);
-    const found = await text(lan);
+    const found = await lan.$eval('main', (e) => e.innerText);
     ok(found.includes('Hồ sơ cá nhân') && !found.includes('Kho cầu'), 'Tổng quan: tìm "so dien thoai" ra Hồ sơ cá nhân');
     await shot(lan, '8-tong-quan');
     await minh.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));

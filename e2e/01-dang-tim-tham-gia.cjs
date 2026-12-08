@@ -99,8 +99,8 @@ const ok = (c, m) => console.log(`${c ? '[ĐẠT]' : '[LỖI]'} ${m}`);
   await page.waitForFunction(() => location.pathname === '/tong-quan', { timeout: 8000 });
   ok((await text()).includes('Xin chào, Hùng'), 'Đường dẫn /tai-khoan cũ → Tổng quan, chào đúng tên');
   // Đăng xuất qua menu người dùng trên thanh điều hướng
-  await page.click('[data-testid=user-menu-button]');
-  await page.click('[data-testid=user-menu-logout]');
+  await page.click('[data-testid=side-rail] [data-testid=user-menu-button]');
+  await page.click('[data-testid=side-rail] [data-testid=user-menu-logout]');
   await page.waitForFunction(() => location.pathname === '/', { timeout: 8000 });
   ok(!(await text()).includes('hung@example.com'), 'Đăng xuất từ menu người dùng trên thanh điều hướng → về trang chủ');
   await login('minh@example.com');

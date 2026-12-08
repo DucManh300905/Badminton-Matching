@@ -34,7 +34,7 @@ Nền tảng web ghép kèo cầu lông vãng lai, có cơ chế chia chi phí t
 | Phần | Công nghệ |
 |---|---|
 | Backend | Node.js 24 LTS · Express 5 (CommonJS) · MongoDB + Mongoose · JWT · express-validator · helmet · express-rate-limit |
-| Frontend | React 19 · Vite · TypeScript · React Router 7 · Axios (gọi API qua `VITE_API_URL`, JWT lưu `localStorage`) · CSS thuần (`src/styles/`, giao diện **kiểu app trên điện thoại / máy tính bảng** (dưới 1024px: thanh tab đáy, thanh tiêu đề có nút quay lại, chip lọc, nút hành động dính ở đáy) và **kiểu web trên máy tính**; cài lên màn hình chính được (PWA), màu xanh lá) |
+| Frontend | React 19 · Vite · TypeScript · React Router 7 · Axios (gọi API qua `VITE_API_URL`, JWT lưu `localStorage`) · CSS thuần (`src/styles/`, **cùng một bộ màn hình kiểu app cho điện thoại và máy tính** (dưới 1024px: thanh tab đáy; từ 1024px: thanh điều hướng bên trái, nội dung một cột 680px; tiêu đề có nút quay lại, nút hành động dính ở đáy); cài lên màn hình chính được (PWA), màu xanh lá) |
 | Kiểm thử | Jest + Supertest + MongoDB chạy trong RAM (backend) · Vitest + React Testing Library (frontend) |
 | CI | GitHub Actions: `backend-test`, `frontend-build` |
 
@@ -56,7 +56,7 @@ Badminton-Matching/
 ├─ frontend/                React + TypeScript (package.json riêng)
 │  └─ src/
 │     ├─ api/               client.ts (axios + JWT + dịch mã lỗi) và mỗi tài nguyên một file
-│     ├─ components/        Layout, Navbar (máy tính), TabBar (điện thoại), AccountLayout, PageHeader, PostCard, Menu, Icon…
+│     ├─ components/        Layout, SideRail (máy tính), TabBar (điện thoại), PageHeader, PostCard, Icon…
 │     ├─ context/  pages/
 │     ├─ utils/             Hằng số, định dạng, chuyển đổi form
 │     ├─ types.ts           Kiểu dữ liệu dùng chung

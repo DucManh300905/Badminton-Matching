@@ -8,7 +8,7 @@
 
 | Hạng mục | Quy ước |
 |---|---|
-| Cỡ màn hình | Dưới 1024 px (điện thoại, máy tính bảng): kiểu app, thanh tiêu đề gọn, **thanh tiện ích** cố định ở đáy, nút hành động chính dính ở đáy trang chi tiết. Từ 1024 px (máy tính): thanh điều hướng trên cùng, bố cục hai cột |
+| Cỡ màn hình | Cùng một bộ màn hình kiểu app cho mọi cỡ, nội dung một cột rộng tối đa 680 px, nút hành động chính dính ở đáy trang chi tiết. Dưới 1024 px (điện thoại, máy tính bảng): **thanh tiện ích** cố định ở đáy. Từ 1024 px (máy tính): **thanh điều hướng bên trái** (Đăng kèo, Tìm kèo, Lịch sử, Kho cầu, Tổng quan, tài khoản ở đáy) |
 | Thanh tiện ích (điện thoại) | Tìm kèo · ô tự chọn · **Đăng kèo** (giữa) · ô tự chọn · Tổng quan; 3 ô tự chọn đổi được trong Cài đặt, lưu theo tài khoản |
 | Màu | Xanh lá chủ đạo; chế độ **Sáng / Tối / Theo máy**, mọi màu đi qua biến CSS nên đổi chế độ không cần sửa từng trang; khi tạo PDF luôn dùng màu sáng |
 | Icon | SVG nét mảnh tự vẽ, luôn đứng cạnh chữ; không dùng emoji |
@@ -20,7 +20,7 @@
 
 ```mermaid
 flowchart LR
-    Tab["Thanh tiện ích / thanh trên"] --> Tim[Tìm kèo]
+    Tab["Thanh tiện ích / thanh trái"] --> Tim[Tìm kèo]
     Tab --> Dang[Đăng kèo]
     Tab --> LS[Lịch sử]
     Tab --> KC[Kho cầu]
@@ -33,7 +33,7 @@ flowchart LR
     LS -->|Đã tham gia, Đã đăng| CT
     LS -->|Tin nhắn| TN
     TQ --> HS[Hồ sơ cá nhân]
-    TK["Menu tài khoản (góc phải)"] --> CD[Cài đặt]
+    TK["Menu tài khoản (góc phải / đáy thanh trái)"] --> CD[Cài đặt]
     CD --> HS
     CD --> DMK[Đổi mật khẩu]
     DN[Đăng nhập] --> DK[Đăng ký]

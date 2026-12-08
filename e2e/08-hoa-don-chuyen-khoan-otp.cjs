@@ -113,8 +113,8 @@ const today = () => {
   // 1. Thanh dưới, thanh trên
   const tabs = await B.$$eval('[data-testid=tabbar] [data-testid=tab-label]', (x) => x.map((e) => e.textContent));
   ok(JSON.stringify(tabs) === JSON.stringify(['Tìm kèo', 'Lịch sử', 'Đăng kèo', 'Kho cầu', 'Tổng quan']), `Thanh dưới mặc định: ${tabs.join(', ')}`);
-  const nav = await A.$$eval('.navbar__link', (x) => x.map((e) => e.textContent.trim()));
-  ok(!nav.includes('Hôm nay'), `Thanh trên máy tính không còn "Hôm nay": ${nav.join(', ')}`);
+  const nav = await A.$$eval('[data-testid=rail-link]', (x) => x.map((e) => e.textContent.trim()));
+  ok(!nav.includes('Hôm nay'), `Thanh trái máy tính không có "Hôm nay": ${nav.join(', ')}`);
   // Bộ lọc ngày (chip "Hôm nay", "Chọn ngày") nay nằm trong bảng "Bộ lọc": xem 10-tim-keo-bo-loc.cjs
 
   // 2. Số điện thoại: người chơi thấy số của chủ kèo (gọi, Zalo)

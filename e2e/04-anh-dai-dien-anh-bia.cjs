@@ -48,8 +48,8 @@ const ok = (c, m) => console.log(`${c ? '[ĐẠT]' : '[LỖI]'} ${m}`);
   await avatarInput.uploadFile(path.join(FIX, 'avatar.jpg'));
   await waitText('Đã đổi ảnh đại diện.');
   const navAvatar = await imgLoaded('[data-testid=user-menu-button] img.avatar');
-  ok(navAvatar && navAvatar.startsWith('/uploads/avatars/'), `Ảnh đại diện ở thanh trên tải được: ${navAvatar}`);
-  ok(!!(await imgLoaded('.account-nav__profile img.avatar')), 'Ảnh đại diện ở menu tài khoản');
+  ok(navAvatar && navAvatar.startsWith('/uploads/avatars/'), `Ảnh đại diện ở nút tài khoản tải được: ${navAvatar}`);
+  ok(!!(await imgLoaded('[data-testid=side-rail] img.avatar')), 'Ảnh đại diện ở thanh trái');
   ok(!!(await imgLoaded('[data-testid=avatar-uploader] img.avatar--lg')), 'Ảnh đại diện lớn ở thẻ hồ sơ');
   await shot('profile-after');
 

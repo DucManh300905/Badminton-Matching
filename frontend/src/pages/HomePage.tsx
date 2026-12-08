@@ -4,7 +4,7 @@ import { toApiError } from '../api/client';
 import { postsApi } from '../api/posts';
 import FilterPanel from '../components/FilterPanel';
 import PostCard from '../components/PostCard';
-import UserMenu from '../components/UserMenu';
+import PageHeader from '../components/PageHeader';
 import Icon from '../components/Icon';
 import { Alert, Spinner } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
@@ -76,28 +76,10 @@ export default function HomePage() {
 
   return (
     <>
-      {/* Điện thoại: thanh tiêu đề gọn thay cho banner */}
-      <header className="home-appbar">
-        <div>
-          <p className="home-appbar__brand">Badminton Matching</p>
-          <p className="home-appbar__hello">{user ? `Chào ${user.displayName}` : 'Tìm kèo cầu lông, ghép đội nhanh'}</p>
-        </div>
-        <UserMenu compact />
-      </header>
-
-      <section className="hero">
-        <div>
-          <h1 className="hero__title">{isToday ? 'Kèo cầu lông hôm nay' : 'Tìm kèo cầu lông, ghép đội nhanh'}</h1>
-          <p className="hero__subtitle">
-            {user
-              ? `Chào ${user.displayName}. Chọn khu vực và ngày để tìm kèo còn chỗ, hoặc đăng kèo của bạn để tìm thêm người.`
-              : 'Xem các kèo còn chỗ tại Hà Nội, lọc theo khu vực, ngày và trình độ. Đăng nhập để tham gia hoặc đăng kèo.'}
-          </p>
-        </div>
-        <Link to="/keo/moi" className="btn btn--light btn--lg">
-          Đăng kèo
-        </Link>
-      </section>
+      <PageHeader
+        title="Tìm kèo"
+        subtitle={user ? `Chào ${user.displayName}` : 'Tìm kèo cầu lông, ghép đội nhanh'}
+      />
 
       {/* Tìm tên sân + nút "Bộ lọc" (WBS 4.17): mọi bộ lọc gom vào một bảng, ngoài chỉ còn nhãn bộ lọc đang bật */}
       <div data-testid="filter-bar" className="filter-bar">
