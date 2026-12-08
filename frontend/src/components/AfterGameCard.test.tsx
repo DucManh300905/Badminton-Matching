@@ -57,7 +57,20 @@ describe('AfterGameCard', () => {
       />,
     );
     expect(screen.getByTestId('dispute-sent')).toHaveTextContent('“Tôi có đến”');
+    expect(screen.getByTestId('dispute-sent')).toHaveTextContent('Quản trị viên sẽ xem lại.');
     expect(screen.queryByRole('button', { name: 'Phản hồi' })).not.toBeInTheDocument();
+  });
+
+  it('quản trị viên đã xử lý phản hồi: bác bỏ thì giữ vắng, chấp nhận thì báo đã ghi lại có đến', () => {
+    const at = '2026-12-09T13:00:00Z';
+    const { unmount } = render(
+      <AfterGameCard post={postWith({ attended: false, dispute: { note: 'x', at, resolution: 'rejected' } })} onSaved={() => {}} />,
+    );
+    expect(screen.getByTestId('dispute-sent')).toHaveTextContent('giữ nguyên ghi nhận vắng');
+    unmount();
+    render(<AfterGameCard post={postWith({ attended: true, dispute: { note: 'x', at, resolution: 'accepted' } })} onSaved={() => {}} />);
+    expect(screen.getByTestId('dispute-accepted')).toHaveTextContent('bạn được ghi lại là có đến');
+    expect(screen.queryByText('Chủ kèo ghi bạn không đến buổi này.')).not.toBeInTheDocument();
   });
 
   it('báo kèo không diễn ra: ghi chú không bắt buộc', async () => {

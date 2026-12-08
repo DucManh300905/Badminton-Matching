@@ -287,3 +287,28 @@ Tải về máy Windows (PowerShell, nếu vào được máy chủ bằng SSH; 
 ```powershell
 scp -r student@<máy-chủ>:~/research-exports/<ngày>-<giờ phút> "$HOME\Desktop\"
 ```
+
+## 10. Lệnh quản trị (US-26)
+
+Chạy **trên máy chủ**, trong thư mục backend; không có trang web hay API quản trị. Mọi lệnh có ghi đều bắt buộc `--reason` và được lưu vào nhật ký thao tác (collection `adminactions`: ai, lúc nào, lý do).
+
+```bash
+cd ~/apps/badminton-matching/backend
+npm run admin -- help                                   # danh sách lệnh
+npm run admin -- reports                                # báo cáo đang chờ, theo từng kèo
+npm run admin -- user <email>                           # tài khoản và lịch sử đăng kèo
+npm run admin -- restore <mã kèo> --reason "Đã gọi sân, có lịch đặt thật"
+npm run admin -- hide <mã kèo> --reason "Quảng cáo sân"
+npm run admin -- lock <email> --reason "Đăng kèo giả nhiều lần"
+npm run admin -- unlock <email> --reason "Đã xác minh"
+npm run admin -- accept <mã phản hồi> --reason "Sân xác nhận có đến"
+npm run admin -- reject <mã phản hồi> --reason "Không có bằng chứng"
+npm run admin -- log                                    # nhật ký thao tác quản trị
+```
+
+- `reports`: mỗi kèo in mã kèo, sân, giờ, trạng thái ẩn, chủ kèo (tên, email, đã khóa chưa) và lịch sử của chủ kèo (đã đăng, đã hủy, bị báo cáo, đang ẩn), rồi từng báo cáo (loại, lý do, người báo, ghi chú). Phản hồi điểm danh có thêm **mã phản hồi** để dùng cho `accept` / `reject`. `--all` in cả báo cáo đã xử lý; `--limit N` giới hạn số kèo (mặc định 20).
+- `restore`: bỏ ẩn kèo (tự tạm ẩn hay quản trị viên ẩn), đóng các báo cáo kèo đang chờ; phải có **3 người mới** báo thì kèo mới tự tạm ẩn lại.
+- `hide`: ẩn hẳn kèo vi phạm (không hiện trong danh sách, không tham gia được, trang chi tiết ghi "Kèo đã bị quản trị viên ẩn"); báo cáo mới không làm đổi gì.
+- `lock`: tài khoản không đăng nhập được (sai mật khẩu vẫn chỉ báo sai thông tin), **mọi phiên đang mở hết hiệu lực ngay**, kèo chưa diễn ra, chưa hủy của họ bị ẩn hẳn. `unlock` mở lại đăng nhập; kèo đã ẩn không tự hiện lại, dùng `restore` từng kèo nếu cần.
+- `accept`: người phản hồi được ghi lại là "Có đến" và thấy kết quả ở trang chi tiết kèo; `reject`: giữ nguyên vắng.
+- Người làm lấy từ `--by <tên>`, không có thì `ADMIN_NAME` trong `.env` (không bắt buộc), không có nữa thì tên tài khoản máy chủ.

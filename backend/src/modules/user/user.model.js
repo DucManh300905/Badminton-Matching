@@ -62,6 +62,12 @@ const userSchema = new mongoose.Schema(
         passwordChangedAt: {
             type: Date
         },
+        // Quản trị viên khóa tài khoản (US-26): không đăng nhập được, mọi phiên cũ hết hiệu lực (tăng tokenVersion)
+        lockedAt: {
+            type: Date,
+            default: null,
+            select: false
+        },
         // Số di động (WBS 4.15), không bắt buộc; chỉ người cùng kèo mới thấy
         phone: {
             type: String,

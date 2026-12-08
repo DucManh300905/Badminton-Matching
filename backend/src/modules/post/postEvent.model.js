@@ -23,7 +23,9 @@ const EVENT_TYPES = /** @type {const} */ ([
     'not_happened',
     // US-25: báo cáo kèo giả (meta.reason là mã lý do); kèo tự tạm ẩn khi đủ người báo (BR-20, meta.reporters)
     'post_report',
-    'hidden'
+    'hidden',
+    // US-26: quản trị viên khôi phục kèo (kèo ẩn bởi quản trị viên: 'hidden' có meta.admin)
+    'unhidden'
 ]);
 
 const postEventSchema = new mongoose.Schema(
@@ -34,7 +36,8 @@ const postEventSchema = new mongoose.Schema(
         type: { type: String, enum: EVENT_TYPES, required: true },
         at: { type: Date, required: true },
         // Thông tin phụ theo loại: slot (join / leave), amount (paid), total / expenses / notAll (costs_saved),
-        // attended (attendance), slots (created), reason (post_report), reporters (hidden)
+        // attended (attendance), slots (created), reason (post_report), reporters / admin (hidden),
+        // admin (attendance do quản trị viên chấp nhận phản hồi)
         meta: { type: mongoose.Schema.Types.Mixed, default: undefined }
     },
     { versionKey: false }

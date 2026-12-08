@@ -38,8 +38,9 @@ const toPostSummary = (post) => ({
     remaining: remainingSlots(post.toRules()),
     participantCount: post.participants.length,
     status: post.status,
-    // Tạm ẩn khỏi danh sách vì bị báo cáo (BR-20)
+    // Ẩn khỏi danh sách: tự tạm ẩn vì bị báo cáo (BR-20) hoặc quản trị viên ẩn (US-26)
     hidden: !!post.hiddenAt,
+    hiddenBy: post.hiddenAt ? post.hiddenBy ?? 'reports' : null,
     note: post.note ?? null,
     coverUrl: publicUrl('covers', post.cover),
     author: toPublicUser(post.author)
@@ -171,7 +172,7 @@ const toPayment = (post, viewerId, isAuthor, money, now) => {
         paid: !!me.paidAt,
         paidAmount: me.paidAmount ?? null,
         attended: me.attended ?? null,
-        dispute: dispute && { note: dispute.note, at: dispute.at },
+        dispute: dispute && { note: dispute.note, at: dispute.at, resolution: dispute.resolution },
         notHappenedAt: notHappened?.at ?? null,
         canReportNotHappened: !notHappened && post.status !== 'closed' && now.getTime() >= post.startsAt.getTime(),
         available,

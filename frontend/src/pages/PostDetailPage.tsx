@@ -181,7 +181,7 @@ export default function PostDetailPage() {
       disabled={busy || post.status !== 'open' || post.hidden}
       onClick={() => act('join')}
     >
-      {post.hidden ? 'Đang tạm ẩn' : post.status === 'open' ? 'Tham gia kèo' : 'Đã đủ người'}
+      {post.hidden ? (post.hiddenBy === 'admin' ? 'Đã bị ẩn' : 'Đang tạm ẩn') : post.status === 'open' ? 'Tham gia kèo' : 'Đã đủ người'}
     </button>
   );
 
@@ -378,8 +378,9 @@ export default function PostDetailPage() {
       {post.hidden && (
         <div data-testid="hidden-notice" className="notice">
           <Alert tone="info">
-            Kèo đang tạm ẩn khỏi danh sách vì có nhiều người báo cáo. Quản trị viên sẽ kiểm tra và khôi phục nếu kèo không vi
-            phạm.
+            {post.hiddenBy === 'admin'
+              ? 'Kèo đã bị quản trị viên ẩn vì vi phạm quy định.'
+              : 'Kèo đang tạm ẩn khỏi danh sách vì có nhiều người báo cáo. Quản trị viên sẽ kiểm tra và khôi phục nếu kèo không vi phạm.'}
           </Alert>
         </div>
       )}

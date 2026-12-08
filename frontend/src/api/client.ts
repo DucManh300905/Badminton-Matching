@@ -74,6 +74,7 @@ const CODE_MESSAGES: Record<string, string> = {
   UNAUTHORIZED: 'Vui lòng đăng nhập để tiếp tục.',
   TOKEN_EXPIRED: 'Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.',
   INVALID_CREDENTIALS: 'Email hoặc mật khẩu không đúng.',
+  ACCOUNT_LOCKED: 'Tài khoản đã bị khóa do vi phạm quy định. Liên hệ quản trị viên nếu bạn cho rằng đây là nhầm lẫn.',
   INVALID_PASSWORD: 'Mật khẩu hiện tại không đúng.',
   DUPLICATE: 'Dữ liệu này đã tồn tại.',
   RATE_LIMITED: 'Bạn thử quá nhiều lần, vui lòng đợi ít phút rồi thử lại.',
