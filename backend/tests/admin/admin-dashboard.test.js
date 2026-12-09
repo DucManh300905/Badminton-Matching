@@ -1,7 +1,9 @@
 const request = require('supertest');
 const { unzipSync, strFromU8 } = require('fflate');
 const app = require('../../src/app');
+const mongoose = require('mongoose');
 const { AdminAction } = require('../../src/modules/admin/adminAction.model');
+const { Report } = require('../../src/modules/report/report.model');
 const { parseRange } = require('../../src/modules/admin/admin.dashboard');
 const { createAdmin } = require('../../src/modules/admin/admin.account');
 const { setupDatabase } = require('../helpers/db');
@@ -71,6 +73,19 @@ test('Tổng quan: người dùng (tách tài khoản thử), kèo sắp diễn 
         posts: { upcoming: 1, createdThisWeek: 1, hidden: 0 },
         reports: { openPosts: 0 }
     });
+});
+
+test('Tổng quan: báo cáo của kèo đã bị xóa không tính vào số kèo chờ xử lý', async () => {
+    const host = await createUserAndLogin({ email: 'chu@gmail.com' });
+    const reporter = await createUserAndLogin({ email: 'nguoibao@gmail.com' });
+    const post = (await createPost(host.token, 'Sân Còn')).body.data;
+    await Report.create([
+        { post: post.id, reporter: reporter.user.id, type: 'post_report', reason: 'fake' },
+        { post: new mongoose.Types.ObjectId(), reporter: reporter.user.id, type: 'post_report', reason: 'fake' }
+    ]);
+
+    const res = await request(app).get('/api/admin/overview').set(auth(adminToken)).expect(200);
+    expect(res.body.data.reports).toEqual({ openPosts: 1 });
 });
 
 describe('Số liệu nghiên cứu', () => {

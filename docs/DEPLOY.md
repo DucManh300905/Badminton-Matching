@@ -123,6 +123,9 @@ SMTP_USER=<gmail riêng của app>@gmail.com
 SMTP_PASS=<mật khẩu ứng dụng 16 ký tự, viết liền>
 MAIL_FROM=Badminton Matching <gmail riêng của app>@gmail.com
 RESEARCH_SALT=<chuỗi 64 ký tự từ openssl rand -hex 32>
+ADMIN_EMAIL=<email đăng nhập trang quản trị>
+ADMIN_PASSWORD='<mật khẩu quản trị>'
+ADMIN_DISPLAY_NAME=<tên hiển thị>
 ```
 
 - `JWT_SECRET` chỉ nằm trên máy chủ; **không** commit, không gửi qua chat. Đổi giá trị này làm mọi người dùng phải đăng nhập lại.
@@ -134,7 +137,8 @@ RESEARCH_SALT=<chuỗi 64 ký tự từ openssl rand -hex 32>
   4. `pm2 restart badminton-backend --update-env`, rồi thử "Quên mật khẩu" trên web với email của bạn: phải nhận được thư có mã 4 số.
   Không điền thì app vẫn chạy, chỉ không gửi được thư (log ghi "chưa cấu hình SMTP"). Gmail cho tối đa khoảng 500 thư / ngày.
 - `UPLOAD_DIR`: nơi backend ghi ảnh đại diện / ảnh bìa (đã cắt, đổi WebP, xóa EXIF / GPS). Nằm ngoài thư mục repo để `deploy.sh` không xóa mất; tạo ở mục 3.4.
-- `RESEARCH_SALT` (US-22): khóa tạo mã giả khi xuất số liệu nghiên cứu (mục 9). Tạo **một lần** bằng `openssl rand -hex 32` và **giữ nguyên**: đổi khóa thì mã giả của các lần xuất sau không ghép được với lần trước. Không commit, không gửi qua chat. Thiếu khóa thì app vẫn chạy, chỉ lệnh xuất số liệu báo lỗi.
+- `RESEARCH_SALT` (US-22): khóa tạo mã giả khi xuất số liệu nghiên cứu (mục 9). Tạo **một lần** bằng `openssl rand -hex 32` và **giữ nguyên**: đổi khóa thì mã giả của các lần xuất sau không ghép được với lần trước. Không commit, không gửi qua chat. Thiếu khóa thì app vẫn chạy, chỉ phần xuất số liệu (lệnh và trang quản trị) báo lỗi.
+- `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_DISPLAY_NAME` (WBS 4.20): tài khoản đăng nhập trang quản trị `/quan-tri`. Backend tạo tài khoản lúc khởi động **nếu email đó chưa có**, rồi ghi vào log `Đã tạo tài khoản quản trị … hãy xóa ADMIN_PASSWORD khỏi .env` (không in mật khẩu). Đặt mật khẩu trong dấu nháy đơn (ký tự `#` không có nháy bị hiểu là ghi chú). Email **không được trùng** tài khoản người chơi; mật khẩu theo cùng chính sách với người chơi. Sau lần khởi động đầu tiên, **xóa dòng `ADMIN_PASSWORD`** (`sed -i '/^ADMIN_PASSWORD=/d' backend/.env`): tài khoản vẫn còn trong CSDL, sửa mật khẩu trong `.env` cũng không đổi được mật khẩu đã có (dùng lệnh `admin-password`, mục 10). Không điền thì tạo bằng lệnh `create-admin` (mục 10).
 - Bỏ dòng `DEMO_PASSWORD`: **không chạy `npm run seed:demo` trên máy chủ chạy thật**, để số liệu thử nghiệm không lẫn dữ liệu mẫu.
 
 ### 3.4 Thư mục ảnh và Nginx
@@ -193,6 +197,7 @@ SMOKE_API_URL=https://sv26.bcse-vju.com/api npm run smoke # 16 bước, tự d�
 
 - `npm run smoke` tự tạo 4 tài khoản tạm và xóa ở cuối, nên chạy được trên CSDL trống. Giới hạn 10 tài khoản / giờ / IP → **tối đa 2 lần mỗi giờ**.
 - Mở https://sv26.bcse-vju.com trên điện thoại: đăng ký, đăng kèo, tham gia bằng tài khoản thứ hai.
+- Đăng nhập bằng email quản trị ở trang đăng nhập thường: phải chuyển sang `/quan-tri` (mục 10).
 
 ## 5. Cập nhật phiên bản mới
 
@@ -267,7 +272,9 @@ crontab -e                        # xóa dòng backup.sh
 
 ## 9. Xuất số liệu nghiên cứu (US-22, WBS 6.3)
 
-Chạy **trên máy chủ**; không có trang web hay API nào cho việc này.
+**Cách nhanh (WBS 4.20):** đăng nhập trang quản trị → **Số liệu nghiên cứu** → chọn khoảng ngày → **Xem số liệu** (H1–H3 so với ngưỡng) → **Tải số liệu (.zip)**. File zip giống hệt kết quả của lệnh dưới đây (5 CSV, `summary.txt`, `README.txt`), cùng mã giả; mỗi lần tải ghi vào nhật ký quản trị. Mỗi lần tối đa 366 ngày. Máy chủ chưa đặt `RESEARCH_SALT` thì trang báo lỗi.
+
+Cách bằng lệnh, chạy **trên máy chủ**:
 
 ```bash
 cd ~/apps/badminton-matching/backend
@@ -288,9 +295,39 @@ Tải về máy Windows (PowerShell, nếu vào được máy chủ bằng SSH; 
 scp -r student@<máy-chủ>:~/research-exports/<ngày>-<giờ phút> "$HOME\Desktop\"
 ```
 
-## 10. Lệnh quản trị (US-26)
+## 10. Quản trị (US-26, WBS 4.20)
 
-Chạy **trên máy chủ**, trong thư mục backend; không có trang web hay API quản trị. Mọi lệnh có ghi đều bắt buộc `--reason` và được lưu vào nhật ký thao tác (collection `adminactions`: ai, lúc nào, lý do).
+### 10.1 Trang quản trị
+
+Mở https://sv26.bcse-vju.com/dang-nhap, đăng nhập bằng email quản trị (cùng trang với người chơi) → tự chuyển sang `/quan-tri`. Giao diện riêng, không có tính năng của người chơi; phiên đăng nhập 8 giờ.
+
+| Mục | Làm được gì |
+|---|---|
+| Tổng quan | Số tài khoản (mới trong 7 ngày, tài khoản thử, đang khóa), số kèo (sắp diễn ra, đăng / chơi trong 7 ngày, đang ẩn), số kèo có báo cáo chờ xử lý |
+| Báo cáo | Báo cáo theo từng kèo kèm chủ kèo và lịch sử; khôi phục / ẩn hẳn kèo; chấp nhận / bác bỏ phản hồi điểm danh |
+| Người dùng | Tìm theo email / tên, lọc đang khóa; xem lịch sử, 10 kèo gần nhất; khóa / mở khóa |
+| Nhật ký | Mọi thao tác quản trị (trên web và bằng lệnh), mới nhất trước |
+| Số liệu nghiên cứu | Xem H1–H3 và tải zip (mục 9) |
+
+Mọi thao tác ghi bắt buộc ghi lý do và được lưu vào nhật ký; người làm là email tài khoản quản trị. Khi đang đăng nhập quản trị, mọi trang của người chơi tự chuyển về `/quan-tri`; muốn dùng tài khoản người chơi thì **Đăng xuất** trước.
+
+### 10.2 Tài khoản quản trị
+
+Tạo bằng `ADMIN_EMAIL` / `ADMIN_PASSWORD` trong `.env` (mục 3.3), hoặc bằng lệnh (mật khẩu hỏi hai lần, không hiện ra màn hình):
+
+```bash
+cd ~/apps/badminton-matching/backend
+npm run admin -- create-admin <email> --name "Tên hiển thị"
+npm run admin -- admins                                 # danh sách, lần đăng nhập cuối
+npm run admin -- admin-password <email>                 # đặt lại mật khẩu, đăng xuất mọi nơi
+npm run admin -- remove-admin <email>
+```
+
+Một email chỉ thuộc một loại tài khoản: email quản trị không đăng ký người chơi được và ngược lại.
+
+### 10.3 Lệnh quản trị
+
+Các thao tác ở 10.1 cũng làm được bằng lệnh **trên máy chủ**, trong thư mục backend (vd khi không vào được web). Mọi lệnh có ghi đều bắt buộc `--reason` và được lưu vào cùng nhật ký (collection `adminactions`: ai, lúc nào, lý do).
 
 ```bash
 cd ~/apps/badminton-matching/backend

@@ -32,11 +32,13 @@ const overview = async (now = new Date()) => {
         Report.distinct('post', { status: 'open' }),
         Post.countDocuments({ hiddenAt: { $ne: null } })
     ]);
+    // Chỉ đếm kèo còn tồn tại, khớp với danh sách ở trang Báo cáo
+    const openPosts = await Post.countDocuments({ _id: { $in: openReports } });
     const testUsers = emails.filter((u) => isTestEmail(u.email)).length;
     return {
         users: { total: emails.length, test: testUsers, newThisWeek: newUsers, locked },
         posts: { upcoming, playedThisWeek: playedWeek, createdThisWeek: createdWeek, hidden },
-        reports: { openPosts: openReports.length },
+        reports: { openPosts },
         generatedAt: now
     };
 };

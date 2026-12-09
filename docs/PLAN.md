@@ -51,6 +51,7 @@
 | 29/11/2026 | Thêm 4.16 (số liên hệ của từng kèo) và 4.17 (trang Tìm kèo gọn hơn) | Chủ kèo hay bỏ qua ô số điện thoại trong Cài đặt; hàng 7 chip lọc dài, trên điện thoại phải vuốt ngang | WBS tăng lên **324 giờ**; làm xong trong ngày |
 | 03/12/2026 | Thêm 4.18 (chống đăng kèo hàng loạt, báo rời sát giờ) và làm 4.8.5 (chi tiêu theo tháng) | Chuẩn bị cho người dùng thật (tránh kèo rác), số liệu chi tiêu cho báo cáo | WBS tăng lên **328 giờ**; phát hành `v1.1.0` |
 | 03/12/2026 | Phát hành `v1.0.0` **trước** khi có số liệu thử nghiệm; mốc M3 chuyển thành "phát hành và hồ sơ kiểm thử" | Chưa mời được người dùng thật; hồ sơ kỹ thuật (kiểm thử, phát hành) làm được ngay | Thử nghiệm, usability test và khảo sát thành giới hạn ghi trong báo cáo, hoặc làm nếu còn thời gian; báo cáo và slide do sinh viên tự viết |
+| 09/12/2026 | Thêm 4.20 (trang quản trị, 17 giờ) | Xuất số liệu và xử lý báo cáo bằng lệnh trên máy chủ bất tiện | Tổng giai đoạn 1 lên 345 giờ; lệnh quản trị vẫn giữ |
 
 ## 5. Kế hoạch gốc so với hiện tại
 

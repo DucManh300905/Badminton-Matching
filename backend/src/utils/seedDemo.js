@@ -9,6 +9,8 @@ const User = require('../modules/user/user.model');
 const Post = require('../modules/post/post.model');
 const Shuttle = require('../modules/shuttle/shuttle.model');
 const { PostEvent } = require('../modules/post/postEvent.model');
+const { Report } = require('../modules/report/report.model');
+const { LevelRating } = require('../modules/rating/levelRating.model');
 const { Conversation, Message, ChatRead, Block } = require('../modules/chat/chat.model');
 const { vnDateTime } = require('./vnTime');
 
@@ -45,6 +47,9 @@ const run = async () => {
     await Block.deleteMany({ $or: [{ blocker: { $in: oldIds } }, { blocked: { $in: oldIds } }] });
     await Shuttle.deleteMany({ owner: { $in: oldIds } });
     await PostEvent.deleteMany({ post: { $in: oldPostIds } });
+    // Báo cáo, đánh giá trình độ của kèo / người mẫu cũ: không xóa thì Tổng quan quản trị đếm cả báo cáo mồ côi
+    await Report.deleteMany({ $or: [{ post: { $in: oldPostIds } }, { reporter: { $in: oldIds } }] });
+    await LevelRating.deleteMany({ $or: [{ post: { $in: oldPostIds } }, { rater: { $in: oldIds } }, { ratee: { $in: oldIds } }] });
     await Post.deleteMany({ author: { $in: oldIds } });
     await User.deleteMany({ _id: { $in: oldIds } });
 

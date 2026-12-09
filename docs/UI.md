@@ -1,7 +1,7 @@
 # Giao diện các màn hình chính
 
 **Sinh viên thực hiện:** An Đức Mạnh – MSSV 23110310 · Đồ án cá nhân
-> Cập nhật: 08/12/2026, bản `v1.2.0`. WBS 3.4: dùng ảnh chụp giao diện thật thay cho wireframe vẽ tay.
+> Cập nhật: 09/12/2026, bản `v1.4.0` (thêm trang quản trị, WBS 4.20). WBS 3.4: dùng ảnh chụp giao diện thật thay cho wireframe vẽ tay.
 > Ảnh chụp tự động trên dữ liệu mẫu (tài khoản demo, tên và số tài khoản giả) bằng `cd e2e && npm run chup`; giao diện đổi thì chạy lại để có ảnh mới. Ảnh nằm ở [`docs/ui/`](ui).
 
 ## 1. Quy ước giao diện
@@ -38,6 +38,11 @@ flowchart LR
     CD --> DMK[Đổi mật khẩu]
     DN[Đăng nhập] --> DK[Đăng ký]
     DN --> QMK[Quên mật khẩu]
+    DN -->|email quản trị| QT["Trang quản trị /quan-tri"]
+    QT --> QBC[Báo cáo]
+    QT --> QND[Người dùng] --> QCT[Chi tiết người dùng]
+    QT --> QNK[Nhật ký]
+    QT --> QSL[Số liệu nghiên cứu]
 ```
 
 Trang cần đăng nhập (Đăng kèo, Lịch sử, Kho cầu, Hóa đơn, Cài đặt…) chuyển khách sang Đăng nhập, đăng nhập xong quay lại đúng trang đang mở.
@@ -125,4 +130,25 @@ Phần đầu nền tối có mã kèo, ngày xuất và tổng chi phí; thông
 <table>
 <tr><th>Đăng nhập</th><th>Quên mật khẩu</th></tr>
 <tr><td><img src="ui/14-dang-nhap-dt.webp" width="240" alt="Đăng nhập"></td><td><img src="ui/15-quen-mat-khau-dt.webp" width="240" alt="Quên mật khẩu"></td></tr>
+</table>
+
+### 3.10 Trang quản trị
+
+Tài khoản quản trị tách riêng khỏi người chơi, đăng nhập ở cùng trang Đăng nhập; email quản trị được chuyển sang `/quan-tri`, không có tính năng của người chơi. Giao diện riêng: thanh điều hướng bên trái trên máy tính, dải thẻ cuộn ngang dưới đầu trang trên điện thoại. Năm mục:
+
+- **Tổng quan**: số người dùng (tách tài khoản thử), kèo sắp diễn ra / đang bị ẩn, số kèo có báo cáo chờ xử lý; bấm số để sang trang tương ứng.
+- **Báo cáo**: báo cáo gom theo kèo, kèm chủ kèo và lịch sử đăng kèo của chủ kèo. Kèo đủ 3 người báo cáo tự tạm ẩn (BR-20) và chờ ở đây: Khôi phục kèo hoặc Ẩn hẳn kèo; phản hồi điểm danh: Chấp nhận hoặc Bác bỏ.
+- **Người dùng**: tìm theo email / tên, lọc đang bị khóa, 20 người mỗi trang; trang chi tiết có lịch sử đăng kèo, nút Khóa / Mở khóa.
+- **Nhật ký**: mọi thao tác của quản trị viên (ai, lúc nào, lý do), xem thêm theo trang.
+- **Số liệu nghiên cứu**: chọn khoảng ngày, xem H1–H3 so với ngưỡng, tải file zip đã ẩn danh.
+
+Mọi thao tác ghi (ẩn / khôi phục kèo, khóa / mở khóa, xử lý phản hồi) bắt buộc nhập lý do và được ghi vào Nhật ký. User story: US-26, US-22.
+
+<table>
+<tr><th>Tổng quan</th><th>Báo cáo</th></tr>
+<tr><td><img src="ui/16-quan-tri-tong-quan-mt.webp" width="420" alt="Tổng quan trang quản trị trên máy tính"></td><td><img src="ui/17-quan-tri-bao-cao-mt.webp" width="420" alt="Báo cáo gom theo kèo trên máy tính"></td></tr>
+<tr><th>Người dùng</th><th>Số liệu nghiên cứu</th></tr>
+<tr><td><img src="ui/18-quan-tri-nguoi-dung-mt.webp" width="420" alt="Danh sách người dùng trên máy tính"></td><td><img src="ui/19-quan-tri-so-lieu-mt.webp" width="420" alt="Số liệu nghiên cứu trên máy tính"></td></tr>
+<tr><th>Báo cáo trên điện thoại</th><th></th></tr>
+<tr><td><img src="ui/17-quan-tri-bao-cao-dt.webp" width="240" alt="Báo cáo trên điện thoại"></td><td></td></tr>
 </table>

@@ -1,6 +1,6 @@
 # Thiết kế cơ sở dữ liệu — Badminton Matching
 
-> Cập nhật: 06/12/2026. MongoDB 8 + Mongoose 9. Database khi chạy trên máy: `badminton_matching`.
+> Cập nhật: 09/12/2026. MongoDB 8 + Mongoose 9. Database khi chạy trên máy: `badminton_matching`.
 > Tài liệu liên quan: [API.md](API.md) · [project.md](project.md) (quy tắc BR-xx)
 > Sơ đồ dữ liệu (3 trang: kèo, chi phí, kho cầu, nhật ký; nhắn tin; báo cáo, quản trị, đánh giá trình độ): [diagrams/database.drawio](diagrams/database.drawio), mở bằng https://app.diagrams.net hoặc extension Draw.io Integration trong VS Code.
 
@@ -25,7 +25,7 @@ Bản vẽ gốc: [diagrams/database.drawio](diagrams/database.drawio). Ký hi�
 
 *Hình 1. Người dùng, kèo, chi phí, kho cầu, nhật ký. Khung nét đứt là một document `posts`: người tham gia, khoản chi, khách nằm trong kèo nên đổi chỗ chỉ cần khóa một document. Số chỗ còn và phần tiền mỗi người không lưu mà tính khi đọc.*
 
-Sơ đồ phần nhắn tin (`conversations`, `messages`, `chatreads`, `blocks`): trang 2 của [diagrams/database.drawio](diagrams/database.drawio). Sơ đồ báo cáo, nhật ký quản trị, đánh giá trình độ (`reports`, `adminactions`, `levelratings`): trang 3.
+Sơ đồ phần nhắn tin (`conversations`, `messages`, `chatreads`, `blocks`): trang 2 của [diagrams/database.drawio](diagrams/database.drawio). Sơ đồ báo cáo, quản trị, đánh giá trình độ (`reports`, `adminactions`, `admins`, `levelratings`): trang 3.
 
 *Nhắn tin: `messages` và `chatreads` nối với `conversations` qua `key` (chuỗi), không qua `_id`. Quyền nhắn tin không lưu mà tính từ `posts` ở mỗi lần đọc / gửi.*
 
@@ -80,7 +80,7 @@ Model: `backend/src/modules/post/post.model.js`
 | `cover` | String | mặc định `null`; dạng `<32 hex>.webp` | Ảnh bìa (WBS 4.9); API trả `coverUrl = /uploads/covers/<tên>` |
 | `bills[]` | [String] | tối đa 7, dạng `<32 hex>.webp` | Ảnh bill (WBS 4.11); chỉ người trong kèo thấy, file ở `UPLOAD_DIR/bills/` |
 | `hiddenAt` | Date | mặc định `null` | Lúc kèo bị ẩn; `null` = đang hiện |
-| `hiddenBy` | String | `reports` · `admin` · `null` | `reports`: tự tạm ẩn vì đủ 3 người báo cáo (BR-20); `admin`: quản trị viên ẩn hẳn hoặc chủ kèo bị khóa (US-26). Quản trị viên khôi phục bằng `npm run admin -- restore` |
+| `hiddenBy` | String | `reports` · `admin` · `null` | `reports`: tự tạm ẩn vì đủ 3 người báo cáo (BR-20); `admin`: quản trị viên ẩn hẳn hoặc chủ kèo bị khóa (US-26). Quản trị viên khôi phục ở trang quản trị (mục Báo cáo) hoặc bằng `npm run admin -- restore` |
 | `createdAt`, `updatedAt` | Date | tự động | |
 
 **Ảnh không nằm trong CSDL.** File WebP nằm ở thư mục `UPLOAD_DIR` (`avatars/`, `covers/`), CSDL chỉ giữ tên file. Đổi hoặc xóa ảnh thì server xóa luôn file cũ; sao lưu phải gồm cả thư mục này ([DEPLOY.md](DEPLOY.md) mục 6).
@@ -170,23 +170,40 @@ Model: `backend/src/modules/report/report.model.js`. Lưu cùng transaction vớ
 | `note` | String | Tối đa 300 ký tự; bắt buộc với `attendance_dispute` |
 | `status` | String | `open` (chờ quản trị viên) · `resolved` (đã xử lý, US-26) |
 | `resolution` | String | `restored` (khôi phục kèo) · `removed` (ẩn hẳn kèo) · `accepted` / `rejected` (phản hồi điểm danh) |
-| `resolvedAt`, `resolvedBy` | Date, String | Lúc xử lý và tên người vận hành |
+| `resolvedAt`, `resolvedBy` | Date, String | Lúc xử lý; tên người vận hành (lệnh) hoặc email tài khoản quản trị (trang quản trị) |
 | `createdAt`, `updatedAt` | Date | |
 
 Mỗi người chỉ một báo cáo mỗi loại cho một kèo (index unique). Chủ kèo chỉ thấy người nào đã phản hồi, không thấy nội dung và không thấy ai báo kèo không diễn ra hay báo cáo kèo. Số người khác nhau có `post_report` / `not_happened` đang `open` đạt 3 thì kèo tạm ẩn (BR-20). Nội dung ghi chú **không** đưa vào số liệu xuất.
 
 ### 3.9 `adminactions` — nhật ký thao tác quản trị (US-26)
 
-Model: `backend/src/modules/admin/adminAction.model.js`. Ghi trong cùng transaction với thao tác; không sửa, không xóa. Chỉ tạo từ lệnh máy chủ `npm run admin` ([DEPLOY.md](DEPLOY.md) mục 10).
+Model: `backend/src/modules/admin/adminAction.model.js`. Ghi trong cùng transaction với thao tác; không sửa, không xóa. Tạo từ trang quản trị (WBS 4.20) và từ lệnh máy chủ `npm run admin` ([DEPLOY.md](DEPLOY.md) mục 10).
 
 | Trường | Kiểu | Ghi chú |
 |---|---|---|
-| `action` | String | `restore_post` · `hide_post` · `lock_user` · `unlock_user` · `accept_dispute` · `reject_dispute` |
-| `by` | String | Tên người vận hành (`--by`, `ADMIN_NAME` hoặc tên tài khoản máy chủ) |
+| `action` | String | `restore_post` · `hide_post` · `lock_user` · `unlock_user` · `accept_dispute` · `reject_dispute` · `create_admin` · `reset_admin_password` · `remove_admin` · `export_research` |
+| `by` | String | Người làm, tối đa 254 ký tự: email tài khoản quản trị (trang quản trị); tên người vận hành (lệnh: `--by`, `ADMIN_NAME` hoặc tên tài khoản máy chủ); `Tạo từ .env` khi tài khoản quản trị được tạo lúc khởi động |
+| `actor` | ObjectId → `admins` | Tài khoản quản trị đã làm (chỉ thao tác trên trang quản trị) |
 | `reason` | String | Bắt buộc, tối đa 300 ký tự |
 | `post`, `user`, `report` | ObjectId | Đối tượng của thao tác (có trường nào thì ghi trường đó) |
-| `meta` | Object | `resolved` (số báo cáo đã đóng), `hiddenPosts` (số kèo bị ẩn khi khóa tài khoản) |
+| `admin` | ObjectId → `admins` | Tài khoản quản trị bị tạo / đặt lại mật khẩu / xóa |
+| `meta` | Object | `resolved` (số báo cáo đã đóng), `hiddenPosts` (số kèo bị ẩn khi khóa tài khoản), `from` / `to` / `posts` (tải số liệu nghiên cứu) |
 | `at` | Date | Thời điểm |
+
+### 3.11 `admins` — tài khoản quản trị (WBS 4.20)
+
+Model: `backend/src/modules/admin/admin.model.js`. Tách hẳn khỏi `users`: không có hồ sơ người chơi, không tham gia kèo. Tạo bằng `ADMIN_EMAIL` / `ADMIN_PASSWORD` trong `.env` hoặc lệnh `npm run admin -- create-admin` ([DEPLOY.md](DEPLOY.md) mục 3.3, 10.2).
+
+| Trường | Kiểu | Ghi chú |
+|---|---|---|
+| `email` | String | Duy nhất, chữ thường; **không trùng** email nào trong `users` (kiểm tra khi tạo quản trị và khi đăng ký người chơi) |
+| `password` | String | bcrypt; không bao giờ trả ra API (`select: false`) |
+| `displayName` | String | 2 – 50 ký tự |
+| `tokenVersion` | Number | Tăng khi đặt lại mật khẩu → mọi token quản trị cũ hết hiệu lực (`select: false`) |
+| `lastLoginAt` | Date | Lần đăng nhập gần nhất |
+| `createdAt`, `updatedAt` | Date | |
+
+Token quản trị là JWT có `aud: "admin"`, hạn 8 giờ, chứa `adminId` và `tokenVersion`; middleware người chơi từ chối mọi token có `aud`.
 
 ### 3.10 `levelratings` — đánh giá trình độ sau buổi chơi (US-21)
 
@@ -220,6 +237,7 @@ Không ai thấy ai đã chấm mình; người trong kèo chỉ thấy kết qu
 | `blocks` | `{ blocker: 1, blocked: 1 }` unique | Kiểm tra chặn |
 | `reports` | `{ post: 1, reporter: 1, type: 1 }` unique · `{ status: 1, createdAt: -1 }` | Mỗi người một báo cáo mỗi loại; danh sách chờ xử lý mới nhất trước (US-26) |
 | `adminactions` | `{ at: -1 }` | Nhật ký thao tác quản trị mới nhất trước |
+| `admins` | `{ email: 1 }` unique | Đăng nhập quản trị; chặn email trùng |
 | `levelratings` | `{ post: 1, rater: 1, ratee: 1 }` unique · `{ ratee: 1 }` | Mỗi người chấm mỗi người một lần trong một kèo; gộp kết quả của một người |
 
 Index được tạo bằng `mongoose.syncIndexes()` mỗi lần server khởi động (`config/database.js`).

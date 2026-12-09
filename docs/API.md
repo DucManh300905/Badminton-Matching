@@ -1,12 +1,12 @@
 # Đặc tả API — Badminton Matching
 
-> Cập nhật: 06/12/2026. Địa chỉ gốc khi chạy trên máy: `http://localhost:8080/api`.
+> Cập nhật: 09/12/2026. Địa chỉ gốc khi chạy trên máy: `http://localhost:8080/api`.
 > Tài liệu liên quan: [project.md](project.md) (quy tắc BR-xx) · [database.md](database.md)
 > Sơ đồ API (5 trang: kiến trúc, danh sách endpoint, luồng ghép kèo, luồng chi phí và thu tiền, luồng báo cáo và quản trị): [diagrams/api.drawio](diagrams/api.drawio), mở bằng https://app.diagrams.net hoặc extension Draw.io Integration trong VS Code.
 
 ![Hình 1. Kiến trúc phân lớp của Badminton Matching: trình duyệt, Cloudflare, Nginx, Express, module nghiệp vụ, MongoDB, lệnh trên máy chủ, thư mục ảnh, Gmail SMTP](diagrams/API.drawio.png)
 
-*Hình 1. Kiến trúc phân lớp. Request đi từ trái sang phải: trình duyệt / PWA → Cloudflare → Nginx → Express (chuỗi middleware) → module nghiệp vụ → MongoDB; module ghi ảnh vào thư mục ảnh (Nginx đọc thẳng) và gửi thư qua Gmail SMTP. Lệnh quản trị và xuất số liệu nghiên cứu chạy trên máy chủ, đọc ghi thẳng MongoDB, không qua API. Danh sách 50 endpoint REST + 1 WebSocket ở trang 2, ba sơ đồ tuần tự ở trang 3, 4 và 5 của file draw.io.*
+*Hình 1. Kiến trúc phân lớp. Request đi từ trái sang phải: trình duyệt / PWA → Cloudflare → Nginx → Express (chuỗi middleware) → module nghiệp vụ → MongoDB; module ghi ảnh vào thư mục ảnh (Nginx đọc thẳng) và gửi thư qua Gmail SMTP. Trang quản trị (`/quan-tri`, WBS 4.20) gọi nhóm `/api/admin` bằng token quản trị; lệnh quản trị và xuất số liệu nghiên cứu vẫn chạy được trên máy chủ, đọc ghi thẳng MongoDB. Danh sách 64 endpoint REST + 1 WebSocket ở trang 2, ba sơ đồ tuần tự ở trang 3, 4 và 5 của file draw.io.*
 
 ## 1. Quy ước chung
 
@@ -51,6 +51,7 @@ Lỗi:
 - Gửi kèm mọi request cần đăng nhập: `Authorization: Bearer <token>`.
 - Mỗi request, server đọc lại người dùng trong CSDL. Token mất hiệu lực ngay khi tài khoản bị xóa hoặc người dùng **đổi mật khẩu**.
 - Không có refresh token; hết hạn thì đăng nhập lại.
+- **Tài khoản quản trị** (WBS 4.20) nằm riêng ở bảng `admins`, đăng nhập ở cùng `POST /auth/login`. Token quản trị có `aud: "admin"`, hạn **8 giờ**, chỉ dùng được cho nhóm `/admin/*`; token người chơi gọi `/admin/*` nhận `403 NOT_ADMIN`, token quản trị gọi API người chơi nhận `401 TOKEN_EXPIRED`. Một email chỉ thuộc một loại tài khoản.
 
 ### 1.4 Giới hạn và bảo mật
 
@@ -235,6 +236,22 @@ Phản hồi của các endpoint có giới hạn kèm header chuẩn `RateLimit
 | POST | `/chats/:key/read` | Có | Đánh dấu đã đọc |
 | POST / DELETE | `/chats/blocks/:userId` | Có | Chặn / bỏ chặn nhắn riêng |
 | WebSocket | `/ws` | Có | Nhận tin mới tức thì (xem mục 3.5) |
+| GET | `/admin/me` | QT | Thông tin tài khoản quản trị đang đăng nhập |
+| GET | `/admin/overview` | QT | Số người dùng, kèo, báo cáo đang chờ |
+| GET | `/admin/research` | QT | Số liệu H1–H3 theo khoảng ngày (US-22) |
+| GET | `/admin/research/download` | QT | Tải gói số liệu nghiên cứu (.zip) |
+| GET | `/admin/reports` | QT | Báo cáo theo từng kèo (US-26) |
+| POST | `/admin/reports/:id/accept` | QT | Chấp nhận phản hồi điểm danh |
+| POST | `/admin/reports/:id/reject` | QT | Bác bỏ phản hồi điểm danh |
+| POST | `/admin/posts/:id/restore` | QT | Khôi phục kèo đang bị ẩn |
+| POST | `/admin/posts/:id/hide` | QT | Ẩn hẳn kèo vi phạm |
+| GET | `/admin/users` | QT | Danh sách tài khoản người chơi, tìm / lọc |
+| GET | `/admin/users/:id` | QT | Một tài khoản và lịch sử đăng kèo |
+| POST | `/admin/users/:id/lock` | QT | Khóa tài khoản |
+| POST | `/admin/users/:id/unlock` | QT | Mở khóa tài khoản |
+| GET | `/admin/actions` | QT | Nhật ký thao tác quản trị |
+
+Cột "Đăng nhập": **Có** = token người chơi · **QT** = token quản trị (mục 1.3, 3.6).
 
 Ảnh tải lên được phục vụ tĩnh tại `/uploads/avatars/<file>`, `/uploads/covers/<file>`, `/uploads/bills/<file>` và `/uploads/proofs/<file>` (không qua `/api`; máy chủ chạy thật do Nginx phục vụ).
 
@@ -252,12 +269,12 @@ Phản hồi của các endpoint có giới hạn kèm header chuẩn `RateLimit
 | `level` | Có | Một giá trị trong danh mục trình độ |
 
 - `201` → `data: { token, user }`
-- `400 VALIDATION_ERROR` · `409 DUPLICATE` (email đã đăng ký, `errors: [{ field: "email" }]`) · `429 RATE_LIMITED`
+- `400 VALIDATION_ERROR` · `409 DUPLICATE` (email đã đăng ký, kể cả email của tài khoản quản trị; `errors: [{ field: "email" }]`) · `429 RATE_LIMITED`
 
 #### `POST /auth/login`
 Body: `{ email, password }`
-- `200` → `data: { token, user }`
-- `401 INVALID_CREDENTIALS`: dùng **chung** cho sai email và sai mật khẩu, thời gian phản hồi như nhau, nên không dò được email nào đã đăng ký.
+- `200` → người chơi: `data: { role: "user", token, user }` · tài khoản quản trị (WBS 4.20): `data: { role: "admin", token, admin: { id, email, displayName } }`. Frontend đọc `role` để mở trang quản trị `/quan-tri` hay phần người chơi.
+- `401 INVALID_CREDENTIALS`: dùng **chung** cho sai email và sai mật khẩu, cho cả hai loại tài khoản, thời gian phản hồi như nhau, nên không dò được email nào đã đăng ký hay email nào là quản trị.
 - `403 ACCOUNT_LOCKED`: tài khoản bị quản trị viên khóa (US-26); chỉ báo khi đã đúng mật khẩu. Token cấp trước lúc khóa trả `401 TOKEN_EXPIRED` ở mọi API.
 - `400 VALIDATION_ERROR` · `429 RATE_LIMITED`
 
@@ -559,6 +576,62 @@ Body: `{ "text": "…" }` (1 – 1.000 ký tự sau khi bỏ khoảng trắng ha
 - Sau đó server đẩy `{ "type": "message", "key", "message": ChatMessage }` khi có tin mới trong cuộc trò chuyện của mình. Gửi tin vẫn dùng REST.
 - Server ping 30 giây một lần; gói tin tối đa 4 KB.
 
+### 3.6 Quản trị (WBS 4.20)
+
+Mọi endpoint cần `Authorization: Bearer <token quản trị>` (lấy từ `POST /auth/login` với email quản trị). Tài khoản quản trị tạo bằng `ADMIN_EMAIL` / `ADMIN_PASSWORD` trong `.env` hoặc lệnh `npm run admin -- create-admin` (DEPLOY.md mục 10). Thao tác ghi cần `reason` (1–300 ký tự) và ghi một dòng vào nhật ký `adminactions` với `by` = email quản trị, `actor` = mã tài khoản quản trị. Lỗi nghiệp vụ trả `ADMIN_ACTION_FAILED` kèm câu tiếng Việt ở `message` để trang quản trị hiện nguyên văn.
+
+#### `GET /admin/me`
+- `200` → `data: { id, email, displayName }`. Trang quản trị gọi khi mở lại để kiểm tra phiên.
+
+#### `GET /admin/overview`
+- `200` → `data: { users: { total, test, newThisWeek, locked }, posts: { upcoming, playedThisWeek, createdThisWeek, hidden }, reports: { openPosts }, generatedAt }`. `test` = tài khoản demo / thử (đuôi `@example.com`, `@test.com`); "7 ngày" tính lùi từ lúc gọi.
+
+#### `GET /admin/research?from=YYYY-MM-DD&to=YYYY-MM-DD`
+- Khoảng ngày chơi theo giờ Việt Nam; thiếu `to` = hôm nay; tối đa 366 ngày.
+- `200` → `data: { from, to, posts, excludedPosts, metrics: { h1, h2, h3 }, thresholds, files: [{ name, rows }], summary }`: cùng cách tính và cùng nội dung `summary.txt` với lệnh `npm run export:research` (US-22).
+- `400 VALIDATION_ERROR` (ngày sai, `from` > `to`, quá 366 ngày) · `503 RESEARCH_NOT_CONFIGURED` (máy chủ chưa đặt `RESEARCH_SALT`).
+
+#### `GET /admin/research/download?from&to`
+- `200` → file `so-lieu-nghien-cuu_<from>_<to>.zip` (`Content-Type: application/zip`, `Cache-Control: no-store`) gồm 5 CSV đã ẩn danh, `summary.txt`, `README.txt`. Ghi nhật ký `export_research` (meta: `from`, `to`, `posts`).
+- Lỗi như `GET /admin/research`.
+
+#### `GET /admin/reports?all=1&limit=N`
+- Mặc định chỉ báo cáo đang chờ; `all=1`: cả báo cáo đã xử lý. `limit` 1–100 kèo (mặc định 30), kèo có báo cáo mới nhất lên trước.
+- `200` → `data: [{ post: { id, courtName, district, startsAt, status, hiddenBy }, host: { id, displayName, email, locked, history: { posts, cancelled, reported, hidden } }, reports: [{ id, type, reason, note, status, resolution, reporter: { displayName, email }, at }] }]`
+
+#### `POST /admin/posts/:id/restore` · `POST /admin/posts/:id/hide`
+Body: `{ reason }`
+- restore: kèo đang bị ẩn hiện lại; báo cáo kèo giả đang chờ đóng với `resolution: "restored"`.
+- hide: ẩn hẳn (`hiddenBy: "admin"`), không ai tham gia được; báo cáo đang chờ đóng với `resolution: "removed"`.
+- `200` → `data: { resolved }` (số báo cáo đã đóng)
+- `400 ADMIN_ACTION_FAILED` (thiếu lý do, mã sai) · `404 ADMIN_ACTION_FAILED` (không có kèo) · `409 ADMIN_ACTION_FAILED` ("Kèo này không bị ẩn", "Kèo này đã bị quản trị viên ẩn")
+
+#### `POST /admin/reports/:id/accept` · `POST /admin/reports/:id/reject`
+Body: `{ reason }`. Chỉ với phản hồi điểm danh (US-28).
+- accept: người phản hồi được ghi lại "Có đến"; reject: giữ nguyên ghi nhận vắng.
+- `200` → `data: { resolution: "accepted" | "rejected" }`
+- `404 ADMIN_ACTION_FAILED` (không phải phản hồi điểm danh) · `409 ADMIN_ACTION_FAILED` ("Phản hồi này đã được xử lý")
+
+#### `GET /admin/users?q=&locked=1&page=N`
+- `q`: tìm trong email và tên (không phân biệt hoa thường, tối đa 100 ký tự); `locked=1`: chỉ tài khoản đang khóa; 20 tài khoản mỗi trang, mới đăng ký trước.
+- `200` → `data: { total, page, limit, items: [{ id, email, displayName, createdAt, lockedAt, test, history }] }`
+- `400 VALIDATION_ERROR` (`page` sai)
+
+#### `GET /admin/users/:id`
+- `200` → như một dòng ở trên, thêm `posts`: 10 kèo gần nhất `{ id, courtName, startsAt, status, hiddenBy }`.
+- `404 ADMIN_ACTION_FAILED`
+
+#### `POST /admin/users/:id/lock` · `POST /admin/users/:id/unlock`
+Body: `{ reason }`
+- lock: không đăng nhập được (`403 ACCOUNT_LOCKED`), mọi token cũ hết hiệu lực; kèo chưa diễn ra, chưa hủy của người này bị ẩn hẳn. `200` → `data: { email, hiddenPosts }`
+- unlock: đăng nhập lại được; kèo đã bị ẩn không tự hiện lại. `200` → `data: { email }`
+- `404 ADMIN_ACTION_FAILED` · `409 ADMIN_ACTION_FAILED` ("Tài khoản này đã bị khóa" / "không bị khóa")
+
+#### `GET /admin/actions?before=<ISO>&limit=N`
+- Mới nhất trước; `limit` 1–100 (mặc định 30); `before`: chỉ lấy dòng có `at` trước mốc này (xem thêm).
+- `200` → `data: [{ id, action, by, reason, post, user, report, admin, meta, at }]`: `user` / `admin` là email của tài khoản người chơi / quản trị bị tác động.
+- `400 VALIDATION_ERROR` (`before` sai)
+
 ## 4. Mã lỗi
 
 | `code` | HTTP | Ý nghĩa | Thông báo hiển thị ở frontend |
@@ -569,6 +642,9 @@ Body: `{ "text": "…" }` (1 – 1.000 ký tự sau khi bỏ khoảng trắng ha
 | `UNAUTHORIZED` | 401 | Không gửi token | Vui lòng đăng nhập để tiếp tục. |
 | `TOKEN_EXPIRED` | 401 | Token sai, hết hạn, hoặc đã đổi mật khẩu | Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại. |
 | `INVALID_CREDENTIALS` | 401 | Sai email hoặc mật khẩu | Email hoặc mật khẩu không đúng. |
+| `NOT_ADMIN` | 403 | Token người chơi gọi nhóm `/admin/*` | Chỉ quản trị viên mới dùng được chức năng này. |
+| `ADMIN_ACTION_FAILED` | 400 / 404 / 409 | Thao tác quản trị không làm được (thiếu lý do, không tìm thấy, trạng thái không hợp) | (câu của server) |
+| `RESEARCH_NOT_CONFIGURED` | 503 | Máy chủ chưa đặt `RESEARCH_SALT` | Máy chủ chưa đặt RESEARCH_SALT nên chưa xuất được số liệu (docs/DEPLOY.md mục 9). |
 | `NOT_AUTHOR` | 403 | Không phải chủ kèo (hủy kèo, đánh dấu đã trả, sửa chi phí, điểm danh, ảnh bìa, ảnh bill) | Chỉ chủ kèo mới làm được thao tác này. |
 | `NOT_FOUND` | 404 | Không tìm thấy / đường dẫn sai | Không tìm thấy dữ liệu. |
 | `DUPLICATE` | 409 | Trùng dữ liệu duy nhất (email) | Email này đã được đăng ký. |

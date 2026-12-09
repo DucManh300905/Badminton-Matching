@@ -12,7 +12,7 @@ const ADMIN_ACTIONS = /** @type {const} */ ([
     'unlock_user',
     'accept_dispute',
     'reject_dispute',
-    // WBS 4.20: tài khoản quản trị (chỉ bằng lệnh trên máy chủ)
+    // WBS 4.20: tài khoản quản trị (lệnh trên máy chủ, hoặc tạo từ .env lúc khởi động)
     'create_admin',
     'reset_admin_password',
     'remove_admin',

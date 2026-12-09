@@ -2,7 +2,8 @@ const mongoose = require('mongoose');
 
 // ── Tài khoản quản trị viên (WBS 4.20) ──
 // Tách hẳn khỏi `users`: quản trị viên không phải người chơi, không đăng / tham gia kèo, không có trong số liệu nghiên cứu.
-// Chỉ tạo, đổi mật khẩu, xóa bằng lệnh trên máy chủ (`npm run admin`); không có API đăng ký.
+// Tạo bằng ADMIN_EMAIL / ADMIN_PASSWORD trong .env (lúc khởi động) hoặc lệnh `npm run admin`; đổi mật khẩu, xóa bằng lệnh.
+// Không có API đăng ký.
 
 const adminSchema = new mongoose.Schema(
     {

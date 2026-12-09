@@ -69,7 +69,10 @@ export default function ReasonAction({ label, tone = 'outline', warning, onConfi
         rows={2}
         maxLength={MAX_REASON}
         value={reason}
-        onChange={(e) => setReason(e.target.value)}
+        onChange={(e) => {
+          setReason(e.target.value);
+          setError(null);
+        }}
         autoFocus
       />
       {error && <Alert>{error}</Alert>}

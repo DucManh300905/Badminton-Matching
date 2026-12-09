@@ -43,8 +43,11 @@
 
 .admin__nav {
   display: flex;
+  order: 3;
+  flex-basis: 100%;
   gap: var(--space-1);
   overflow-x: auto;
+  scrollbar-width: none;
 }
 
 .admin__link {
@@ -432,6 +435,8 @@
 
   .admin__nav {
     flex-direction: column;
+    order: 0;
+    flex-basis: auto;
   }
 
   .admin__foot {
