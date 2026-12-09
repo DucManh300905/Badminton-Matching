@@ -1,7 +1,7 @@
 # Báo cáo kiểm thử
 
 **Sinh viên thực hiện:** An Đức Mạnh – MSSV 23110310 · Đồ án cá nhân
-> Cập nhật: 09/12/2026, cho bản phát hành `v1.3.0`. Ngưỡng chất lượng: [QUALITY.md](QUALITY.md). Tự nghiệm thu theo user story: [RELEASE.md](RELEASE.md).
+> Cập nhật: 09/12/2026, bản `v1.4.0` (trang quản trị, WBS 4.20). Ngưỡng chất lượng: [QUALITY.md](QUALITY.md). Tự nghiệm thu theo user story: [RELEASE.md](RELEASE.md).
 
 ## 1. Chiến lược kiểm thử
 
@@ -9,7 +9,7 @@
 |---|---|---|---|
 | Unit + API (backend) | Jest, Supertest, MongoDB trong bộ nhớ (replica set) | Quy tắc nghiệp vụ BR-01…BR-19, mọi endpoint, quyền, bảo mật, transaction, nhật ký, xuất số liệu | Mỗi lần commit (CI GitHub Actions) |
 | Unit + component (frontend) | Vitest, Testing Library | Hàm tính chi phí, bộ lọc, định dạng, ảnh, form, thẻ thanh toán | Mỗi lần commit (CI) |
-| E2E (trình duyệt thật) | Puppeteer + Chrome, thư mục [`e2e/`](../e2e) | 11 luồng người dùng trên giao diện thật, cỡ điện thoại 390 px và máy tính 1366 px, cả chế độ tối | Trước mỗi lần phát hành, trên máy phát triển |
+| E2E (trình duyệt thật) | Puppeteer + Chrome, thư mục [`e2e/`](../e2e) | 15 luồng người dùng trên giao diện thật (gồm trang quản trị), cỡ điện thoại 390 px và máy tính 1366 px, cả chế độ tối | Trước mỗi lần phát hành, trên máy phát triển |
 | Smoke test máy chủ | `npm run smoke` (backend) | Đăng ký, đăng nhập, đăng kèo, tranh chỗ cùng lúc, rời, hủy trên production | Sau mỗi lần triển khai |
 | Kiểm tra tay | Điện thoại Android thật + máy tính | 10 bước K1 – K10 trên production ([RELEASE.md](RELEASE.md) mục 3.3) | Trước khi gắn tag phát hành |
 
@@ -25,7 +25,7 @@
 ```bash
 npm run test                 # unit backend + frontend (ở gốc repo)
 cd backend && npm run test:coverage
-cd e2e && npm install && npm test          # toàn bộ 11 luồng E2E
+cd e2e && npm install && npm test          # toàn bộ 15 luồng E2E
 cd e2e && npm test -- 03 08                # chỉ một số luồng
 ```
 
@@ -34,17 +34,17 @@ cd e2e && npm test -- 03 08                # chỉ một số luồng
 - Đường dẫn Chrome và địa chỉ đổi được bằng biến `CHROME_PATH`, `E2E_URL`, `E2E_API`.
 - Luồng E2E chọn phần tử theo `data-testid` (ví dụ `[data-testid=filter-panel]`), `id` của ô nhập, vai trò ARIA hoặc chữ trên nút; không dựa vào tên class CSS, để đổi giao diện (WBS 4.19) không làm hỏng test. Thêm phần tử mới cần kiểm thử thì gắn `data-testid` trong component.
 
-## 4. Kết quả (09/12/2026, bản `v1.3.0`)
+## 4. Kết quả (09/12/2026, bản `v1.4.0`)
 
 ### 4.1 Tổng hợp
 
 | Tầng | Kết quả |
 |---|---|
-| Backend | 39 / 39 bộ, **330 / 330 test đạt**; coverage dòng **97,9%** (ngưỡng ≥ 80%) |
-| Frontend | 17 / 17 file, **106 / 106 test đạt** |
-| E2E | 14 / 14 luồng, **244 / 244 bước đạt**, khoảng 5 phút |
+| Backend | 42 / 42 bộ, **357 / 357 test đạt**; coverage dòng **98,1%** (ngưỡng ≥ 80%) |
+| Frontend | 22 / 22 file, **122 / 122 test đạt** |
+| E2E | 15 / 15 luồng, **260 / 260 bước đạt**, khoảng 6 phút |
 | Thư viện | `npm audit --omit=dev`: 0 lỗ hổng (backend, frontend) |
-| Gói JS chính | **107,7 KB** gzip (ngưỡng ≤ 150 KB, QUALITY Q3) sau khi tách 6 trang ít dùng thành phần tải sau (bug B-16) |
+| Gói JS chính | **107,9 KB** gzip (ngưỡng ≤ 150 KB, QUALITY Q3) sau khi tách 6 trang ít dùng thành phần tải sau (bug B-16); giao diện quản trị là gói tải sau riêng (7,7 KB JS + 1,4 KB CSS gzip) |
 | Typecheck, lint, build | `tsc -b`, `oxlint --deny-warnings`, `vite build` không lỗi |
 
 ### 4.2 Các luồng E2E
@@ -65,7 +65,8 @@ cd e2e && npm test -- 03 08                # chỉ một số luồng
 | `12-phan-hoi-diem-danh` | Chủ kèo ghi vắng; người bị ghi vắng phản hồi (trống lý do thì báo lỗi), báo "Kèo không diễn ra"; chủ kèo chỉ thấy nhãn "Có phản hồi", không thấy nội dung và người báo; người tham gia khác không thấy gì (US-28) | 390 + 1366 px | 10 / 10 |
 | `13-bao-cao-keo` | Chưa chọn lý do thì báo lỗi; chọn lý do, ghi chú, gửi; đủ 3 người báo thì kèo tạm ẩn, nút tham gia bị khóa; chủ kèo thấy kèo tạm ẩn nhưng không thấy ai báo, không có nút báo kèo của mình (US-25, BR-20) | 390 + 1366 px | 9 / 9 |
 | `14-danh-gia-trinh-do` | Sau giờ kết thúc, người cùng kèo chấm trình độ nhau (đúng / cao hơn / thấp hơn); chưa chọn thì chưa lưu được; mở lại vẫn giữ và sửa được; người được chấm không thấy ai chấm gì; chủ kèo cũng chấm được (US-21) | 390 + 1366 px | 8 / 8 |
-| **Tổng** | | | **244 / 244** |
+| `15-trang-quan-tri` | 3 người báo cáo → kèo tạm ẩn; email quản trị ở trang đăng nhập chung → giao diện quản trị riêng (không có tính năng người chơi), mở trang người chơi tự về `/quan-tri`; khôi phục kèo (chưa ghi lý do thì báo lỗi); tìm và khóa chủ kèo (phiên cũ hết hiệu lực, đăng nhập báo bị khóa), mở khóa; nhật ký đủ thao tác, người làm, lý do; xem H1–H3, tải zip; token người chơi gọi API quản trị bị từ chối; đăng xuất | 1366 + 390 px | 16 / 16 |
+| **Tổng** | | | **260 / 260** |
 
 Mỗi luồng còn kiểm tra: không có lỗi JavaScript / console, không tràn ngang ở 390 px (các luồng giao diện mới).
 
@@ -89,13 +90,13 @@ Lần gần nhất: 29/11/2026 cho `v0.9.0`, 10 / 10 bước K1 – K10 đạt t
 | US-18 Lịch sử | `user/my-posts.test.js`, `myPosts.test.ts` | 01, 09 | K4 |
 | US-24 Chống đăng kèo hàng loạt (BR-19) | `post/post-limits.test.js` | 11 | — |
 | US-25 Báo cáo kèo giả, tự tạm ẩn (BR-20) | `post/post-report.test.js`, `post/post.model.test.js`, `research/compute.test.js`, `ReportPostCard.test.tsx` | 13 | — |
-| US-26 Quản trị viên xử lý (lệnh máy chủ) | `admin/admin.test.js`, `research/compute.test.js`, `AfterGameCard.test.tsx` | — | Chạy thử lệnh trên máy chủ |
+| US-26 Quản trị viên xử lý (trang quản trị, lệnh máy chủ) | `admin/admin.test.js`, `admin/admin-account.test.js`, `admin/admin-web.test.js`, `research/compute.test.js`, `AfterGameCard.test.tsx`, `AdminApp.test.tsx`, `AdminReportsPage.test.tsx`, `AdminUsersPage.test.tsx` | 15 | Chạy thử lệnh trên máy chủ |
 | US-31 Rời kèo sát giờ | `post/late-leave.test.js` | 11 | — |
 | US-36 Chi tiêu theo tháng | `user/spending.test.js` | 11 | — |
 | US-29 Độ tin cậy | `user/reliability.test.js`, `post/post.test.js`, `ReliabilityCard.test.tsx` | — | — |
 | US-30 Hạn chế người hay bùng kèo (BR-21) | `user/join-restriction.test.js`, `ReliabilityCard.test.tsx` | — | — |
 | US-21 Đánh giá trình độ sau buổi chơi | `post/level-rating.test.js`, `LevelRatingCard.test.tsx`, `ReliabilityCard.test.tsx` | 14 | — |
-| US-22 Xuất số liệu | `post/events.test.js`, `research/compute.test.js`, `research/export.test.js` | — | Chạy trên máy chủ 29/11 |
+| US-22 Xuất số liệu | `post/events.test.js`, `research/compute.test.js`, `research/export.test.js`, `admin/admin-dashboard.test.js`, `AdminResearchPage.test.tsx`, `adminResearch.test.ts` | 15 | Chạy trên máy chủ 29/11 |
 | US-28 Điểm danh, phản hồi, báo kèo không diễn ra | `post/payment.test.js`, `post/events.test.js`, `post/attendance-report.test.js`, `research/compute.test.js`, `AfterGameCard.test.tsx` | 12 | K5 |
 | US-32, US-33 Thu tiền QR, chi phí theo khoản | `post/payment.test.js`, `post/costs.rules.test.js`, `utils/vietqr.test.js`, `costs.test.ts`, `PaymentCard.test.tsx` | 03 | K5 |
 | US-34 Cài lên màn hình chính | — | — | K9 |

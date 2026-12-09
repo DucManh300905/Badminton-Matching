@@ -1,5 +1,5 @@
 import client, { type ApiResponse } from './client';
-import type { AuthResult, RegisterInput } from '../types';
+import type { AuthResult, LoginResult, RegisterInput } from '../types';
 
 export const authApi = {
   /** Đăng ký xong là đăng nhập luôn: trả { token, user } */
@@ -8,8 +8,9 @@ export const authApi = {
     return res.data.data;
   },
 
+  /** Người chơi hoặc quản trị viên (role cho biết là ai) */
   async login(email: string, password: string) {
-    const res = await client.post<ApiResponse<AuthResult>>('/auth/login', { email, password });
+    const res = await client.post<ApiResponse<LoginResult>>('/auth/login', { email, password });
     return res.data.data;
   },
 

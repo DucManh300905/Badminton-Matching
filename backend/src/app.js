@@ -11,6 +11,7 @@ const userRoutes = require('./modules/user/user.routes');
 const postRoutes = require('./modules/post/post.routes');
 const shuttleRoutes = require('./modules/shuttle/shuttle.routes');
 const chatRoutes = require('./modules/chat/chat.routes');
+const adminRoutes = require('./modules/admin/admin.routes');
 const { uploadDir } = require('./utils/images');
 
 const app = express();
@@ -49,6 +50,8 @@ app.use('/api/posts', postRoutes);
 app.use('/api/shuttles', shuttleRoutes);
 // Nhắn tin trong app (WBS 4.13); tin mới được đẩy qua WebSocket /api/ws (chat.hub.js)
 app.use('/api/chats', chatRoutes);
+// Trang quản trị (WBS 4.20): tài khoản và token riêng, không dùng chung với người chơi
+app.use('/api/admin', adminRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

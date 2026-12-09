@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const puppeteer = require('puppeteer-core');
 const { URL, API, CHROME } = require('./lib.cjs');
-const { ROOT, seed, startServers } = require('./servers.cjs');
+const { ROOT, ADMIN_EMAIL, ADMIN_PASSWORD, seed, startServers } = require('./servers.cjs');
 
 // ── Chụp ảnh giao diện các màn hình chính cho docs/UI.md (WBS 3.4): npm run chup ──
 // Dựng một kèo đầy đủ trên dữ liệu mẫu (tài khoản @example.com, tên giả), chụp ở điện thoại 390 px và máy tính
@@ -190,6 +190,38 @@ const buildDemo = async () => {
         await shot(guest, '14-dang-nhap-dt');
         await go(guest, '/quen-mat-khau');
         await shot(guest, '15-quen-mat-khau-dt');
+      }
+    }
+    // 16–19 Trang quản trị (WBS 4.20): kèo của Thu bị 3 người báo cáo → tạm ẩn, chờ xử lý
+    const thuTok = await tokenOf('thu');
+    const reported = (await call('GET', '/users/me/posts', null, thuTok)).authored.find((p) => p.courtName === 'Sân Hoàng Mai Sport');
+    for (const [who, reason, note] of [
+      ['lan', 'scam', 'Nhắn riêng đòi chuyển cọc trước'],
+      ['minh', 'fake', ''],
+      ['hung', 'wrong_info', 'Sân không có lịch đặt giờ này'],
+    ]) {
+      await call('POST', `/posts/${reported.id}/report`, { reason, note }, await tokenOf(who));
+    }
+    for (const [label, viewport] of [['mt', DESKTOP], ['dt', MOBILE]]) {
+      const admin = await open(null, viewport);
+      await go(admin, '/dang-nhap');
+      await admin.type('#email', ADMIN_EMAIL);
+      await admin.type('#password', ADMIN_PASSWORD);
+      await admin.click('form button[type=submit]');
+      await admin.waitForFunction(() => location.pathname === '/quan-tri');
+      await go(admin, '/quan-tri/bao-cao');
+      await shot(admin, `17-quan-tri-bao-cao-${label}`);
+      if (label === 'mt') {
+        await go(admin, '/quan-tri');
+        await shot(admin, '16-quan-tri-tong-quan-mt');
+        await go(admin, '/quan-tri/nguoi-dung');
+        await shot(admin, '18-quan-tri-nguoi-dung-mt');
+        await go(admin, '/quan-tri/so-lieu');
+        const [view] = await admin.$$('xpath/.//button[normalize-space(.)="Xem số liệu"]');
+        await view.click();
+        await admin.waitForSelector('[data-testid=research-result]', { timeout: 15000 });
+        await new Promise((r) => setTimeout(r, 300));
+        await shot(admin, '19-quan-tri-so-lieu-mt');
       }
     }
     console.log(`Đã lưu ${saved.length} ảnh vào docs/ui/ (ngày ${ymd(new Date())}):\n  ${saved.join('\n  ')}`);
