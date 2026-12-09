@@ -232,6 +232,180 @@
   white-space: pre-wrap;
 }
 
+/* ── Báo cáo, Người dùng, Nhật ký ── */
+.admin__muted {
+  color: var(--color-muted);
+}
+
+.admin-empty {
+  padding: var(--space-4) 0;
+  color: var(--color-muted);
+}
+
+.admin-toggle {
+  display: flex;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.admin-range__grow {
+  flex: 1 1 240px;
+}
+
+.admin-check-inline {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+}
+
+.admin-badge {
+  margin-left: var(--space-2);
+  background: var(--color-surface-2);
+  color: var(--color-muted);
+}
+
+.admin-badge--warn {
+  background: var(--color-warn-soft);
+  color: var(--color-warn);
+}
+
+.admin-badge--danger {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+.admin-report__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.admin-report__title {
+  font-size: var(--text-md);
+  font-weight: 700;
+}
+
+.admin-report__host {
+  display: grid;
+  gap: 2px;
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-line);
+}
+
+.admin-report__list {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-report__item {
+  padding: var(--space-3);
+  border-radius: var(--r-control);
+  background: var(--color-surface-2);
+}
+
+.admin-report__note {
+  margin-top: 4px;
+  font-style: italic;
+}
+
+.admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.reason-form {
+  display: grid;
+  flex: 1 1 100%;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--color-line);
+  border-radius: var(--r-control);
+  background: var(--color-surface);
+}
+
+.reason-form__warning {
+  font-size: var(--text-sm);
+  color: var(--color-warn);
+}
+
+.reason-form__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.admin-table-wrap {
+  overflow-x: auto;
+}
+
+.admin-table td {
+  vertical-align: top;
+}
+
+.admin-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.admin-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.admin-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+}
+
+.admin-facts dt {
+  color: var(--color-muted);
+}
+
+.admin-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.admin-log {
+  display: grid;
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.admin-log__row {
+  display: grid;
+  gap: 2px;
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.admin-log__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
 /* ── Máy tính ── */
 @media (min-width: 1024px) {
   .admin {

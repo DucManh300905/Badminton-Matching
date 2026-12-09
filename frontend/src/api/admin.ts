@@ -1,6 +1,14 @@
 import axios, { isAxiosError } from 'axios';
 import { adminTokenStore, API_URL, type ApiResponse } from './client';
-import type { AdminOverview, AdminProfile, ResearchSummary } from '../types';
+import type {
+  AdminActionRow,
+  AdminOverview,
+  AdminProfile,
+  AdminReportGroup,
+  AdminUserDetail,
+  AdminUserPage,
+  ResearchSummary,
+} from '../types';
 
 /** Phát khi phiên quản trị hết hiệu lực (401) */
 export const ADMIN_UNAUTHORIZED_EVENT = 'bm:admin-unauthorized';
@@ -76,4 +84,51 @@ export const adminApi = {
       .catch(readBlobError);
     saveBlob(res.data, `so-lieu-nghien-cuu_${from}_${to}.zip`);
   },
+
+  /** Báo cáo theo từng kèo; all = cả báo cáo đã xử lý */
+  async reports(all = false) {
+    const res = await adminClient.get<ApiResponse<AdminReportGroup[]>>('/reports', { params: all ? { all: 1 } : {} });
+    return res.data.data;
+  },
+
+  /** Khôi phục / ẩn hẳn kèo; trả số báo cáo đã đóng */
+  async postAction(postId: string, action: 'restore' | 'hide', reason: string) {
+    const res = await adminClient.post<ApiResponse<{ resolved: number }>>(`/posts/${postId}/${action}`, { reason });
+    return res.data.data;
+  },
+
+  /** Chấp nhận / bác bỏ phản hồi điểm danh */
+  async disputeAction(reportId: string, action: 'accept' | 'reject', reason: string) {
+    const res = await adminClient.post<ApiResponse<{ resolution: string }>>(`/reports/${reportId}/${action}`, { reason });
+    return res.data.data;
+  },
+
+  async users(q: string, locked: boolean, page: number) {
+    const params: Record<string, string | number> = { page };
+    if (q.trim()) params.q = q.trim();
+    if (locked) params.locked = 1;
+    const res = await adminClient.get<ApiResponse<AdminUserPage>>('/users', { params });
+    return res.data.data;
+  },
+
+  async user(id: string) {
+    const res = await adminClient.get<ApiResponse<AdminUserDetail>>(`/users/${id}`);
+    return res.data.data;
+  },
+
+  /** Khóa / mở khóa tài khoản */
+  async userAction(id: string, action: 'lock' | 'unlock', reason: string) {
+    const res = await adminClient.post<ApiResponse<{ email: string; hiddenPosts?: number }>>(`/users/${id}/${action}`, { reason });
+    return res.data.data;
+  },
+
+  /** Nhật ký, mới nhất trước; before = mốc `at` của dòng cuối đang xem (xem thêm) */
+  async actions(before?: string) {
+    const res = await adminClient.get<ApiResponse<AdminActionRow[]>>('/actions', {
+      params: { limit: ACTIONS_PAGE, ...(before ? { before } : {}) },
+    });
+    return res.data.data;
+  },
 };
+
+export const ACTIONS_PAGE = 30;

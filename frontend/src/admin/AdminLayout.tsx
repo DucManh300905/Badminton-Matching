@@ -7,6 +7,9 @@ import { APP_VERSION } from '../utils/constants';
 // ── Mục của trang quản trị ──
 const NAV: { to: string; label: string; icon: IconName; end?: boolean }[] = [
   { to: '/quan-tri', label: 'Tổng quan', icon: 'grid', end: true },
+  { to: '/quan-tri/bao-cao', label: 'Báo cáo', icon: 'flag' },
+  { to: '/quan-tri/nguoi-dung', label: 'Người dùng', icon: 'users' },
+  { to: '/quan-tri/nhat-ky', label: 'Nhật ký', icon: 'note' },
   { to: '/quan-tri/so-lieu', label: 'Số liệu nghiên cứu', icon: 'receipt' },
 ];
 

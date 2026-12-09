@@ -5,11 +5,14 @@ const User = require('../user/user.model');
 const { logEvents } = require('../post/postEvent.model');
 const { Report, FAKE_REPORT_TYPES } = require('../report/report.model');
 const { AdminAction, MAX_ADMIN_REASON } = require('./adminAction.model');
+const { isTestEmail } = require('../research/research.export');
 
 // ── Quản trị viên xử lý báo cáo (US-26) ──
-// Chỉ gọi từ lệnh máy chủ `npm run admin`; không có API hay trang web nào. Lỗi ném Error với câu tiếng Việt để in ra.
+// Dùng chung cho lệnh máy chủ `npm run admin` và trang quản trị (WBS 4.20, admin.controller).
+// Lỗi nghiệp vụ ném Error có `expose` với câu tiếng Việt: lệnh in ra, API trả về cho trang quản trị.
 
-const fail = (msg) => new Error(msg);
+const fail = (msg, status = 400) => Object.assign(new Error(msg), { expose: true, status });
+const notFound = (msg) => fail(msg, 404);
 
 const inTransaction = async (work) => {
     const session = await mongoose.startSession();
@@ -24,14 +27,17 @@ const inTransaction = async (work) => {
     }
 };
 
-/** Người làm và lý do: bắt buộc, lý do tối đa MAX_ADMIN_REASON ký tự */
-const checkActor = ({ by, reason }) => {
+/**
+ * Người làm và lý do: bắt buộc, lý do tối đa MAX_ADMIN_REASON ký tự.
+ * `actor`: mã tài khoản quản trị khi làm trên trang quản trị (lệnh máy chủ không có).
+ */
+const checkActor = ({ by, reason, actor }) => {
     const name = typeof by === 'string' ? by.trim() : '';
     const text = typeof reason === 'string' ? reason.trim().replace(/\s+/g, ' ') : '';
     if (!name) throw fail('Thiếu tên người làm (--by)');
     if (!text) throw fail('Thiếu lý do (--reason "...")');
     if (text.length > MAX_ADMIN_REASON) throw fail(`Lý do tối đa ${MAX_ADMIN_REASON} ký tự`);
-    return { by: name.slice(0, 50), reason: text };
+    return { by: name.slice(0, 254), reason: text, actor: actor ?? undefined };
 };
 
 const objectId = (id, what) => {
@@ -42,8 +48,8 @@ const objectId = (id, what) => {
 /** Tài khoản theo email hoặc mã */
 const findUser = async (who, session) => {
     const q = mongoose.isValidObjectId(who) ? { _id: who } : { email: String(who).trim().toLowerCase() };
-    const user = await User.findOne(q).select('email displayName +lockedAt +tokenVersion').session(session ?? null);
-    if (!user) throw fail(`Không tìm thấy tài khoản: ${who}`);
+    const user = await User.findOne(q).select('email displayName createdAt +lockedAt +tokenVersion').session(session ?? null);
+    if (!user) throw notFound(`Không tìm thấy tài khoản: ${who}`);
     return user;
 };
 
@@ -135,16 +141,16 @@ const listReports = async ({ all = false, limit = 20 } = {}) => {
  * nên phải có đủ 3 người báo mới thì kèo mới bị tạm ẩn lại.
  */
 const restorePost = async (postId, actor, now = new Date()) => {
-    const { by, reason } = checkActor(actor);
+    const { by, reason, actor: adminId } = checkActor(actor);
     objectId(postId, 'kèo');
     return inTransaction(async (session) => {
         const post = await Post.findById(postId).select('hiddenAt').session(session);
-        if (!post) throw fail(`Không tìm thấy kèo: ${postId}`);
-        if (!post.hiddenAt) throw fail('Kèo này không bị ẩn');
+        if (!post) throw notFound(`Không tìm thấy kèo: ${postId}`);
+        if (!post.hiddenAt) throw fail('Kèo này không bị ẩn', 409);
         await Post.updateOne({ _id: postId }, { $set: { hiddenAt: null, hiddenBy: null } }, { session });
         const { modifiedCount } = await resolveFakeReports([postId], 'restored', by, now, session);
         await logEvents([{ post: postId, user: null, type: 'unhidden', at: now }], session);
-        await AdminAction.create([{ action: 'restore_post', by, reason, post: postId, meta: { resolved: modifiedCount }, at: now }], {
+        await AdminAction.create([{ action: 'restore_post', by, actor: adminId, reason, post: postId, meta: { resolved: modifiedCount }, at: now }], {
             session
         });
         return { resolved: modifiedCount };
@@ -153,16 +159,16 @@ const restorePost = async (postId, actor, now = new Date()) => {
 
 /** Ẩn hẳn kèo vi phạm: không hiện trong danh sách, không tham gia được, báo cáo đang chờ được đóng (removed). */
 const hidePost = async (postId, actor, now = new Date()) => {
-    const { by, reason } = checkActor(actor);
+    const { by, reason, actor: adminId } = checkActor(actor);
     objectId(postId, 'kèo');
     return inTransaction(async (session) => {
         const post = await Post.findById(postId).select('hiddenAt hiddenBy').session(session);
-        if (!post) throw fail(`Không tìm thấy kèo: ${postId}`);
-        if (post.hiddenAt && post.hiddenBy === 'admin') throw fail('Kèo này đã bị quản trị viên ẩn');
+        if (!post) throw notFound(`Không tìm thấy kèo: ${postId}`);
+        if (post.hiddenAt && post.hiddenBy === 'admin') throw fail('Kèo này đã bị quản trị viên ẩn', 409);
         await Post.updateOne({ _id: postId }, { $set: { hiddenAt: post.hiddenAt ?? now, hiddenBy: 'admin' } }, { session });
         const { modifiedCount } = await resolveFakeReports([postId], 'removed', by, now, session);
         await logEvents([{ post: postId, user: null, type: 'hidden', at: now, meta: { admin: true } }], session);
-        await AdminAction.create([{ action: 'hide_post', by, reason, post: postId, meta: { resolved: modifiedCount }, at: now }], {
+        await AdminAction.create([{ action: 'hide_post', by, actor: adminId, reason, post: postId, meta: { resolved: modifiedCount }, at: now }], {
             session
         });
         return { resolved: modifiedCount };
@@ -174,10 +180,10 @@ const hidePost = async (postId, actor, now = new Date()) => {
  * Kèo chưa diễn ra, chưa hủy của người này bị ẩn hẳn (quản trị viên khôi phục từng kèo nếu cần).
  */
 const lockUser = async (who, actor, now = new Date()) => {
-    const { by, reason } = checkActor(actor);
+    const { by, reason, actor: adminId } = checkActor(actor);
     return inTransaction(async (session) => {
         const user = await findUser(who, session);
-        if (user.lockedAt) throw fail('Tài khoản này đã bị khóa');
+        if (user.lockedAt) throw fail('Tài khoản này đã bị khóa', 409);
         await User.updateOne({ _id: user._id }, { $set: { lockedAt: now }, $inc: { tokenVersion: 1 } }, { session });
 
         const upcoming = await Post.find({ author: user._id, status: { $ne: 'closed' }, startsAt: { $gt: now }, hiddenBy: { $ne: 'admin' } })
@@ -190,7 +196,7 @@ const lockUser = async (who, actor, now = new Date()) => {
             await resolveFakeReports(ids, 'removed', by, now, session);
             await logEvents(ids.map((id) => ({ post: id, user: null, type: 'hidden', at: now, meta: { admin: true } })), session);
         }
-        await AdminAction.create([{ action: 'lock_user', by, reason, user: user._id, meta: { hiddenPosts: ids.length }, at: now }], {
+        await AdminAction.create([{ action: 'lock_user', by, actor: adminId, reason, user: user._id, meta: { hiddenPosts: ids.length }, at: now }], {
             session
         });
         return { email: user.email, hiddenPosts: ids.length };
@@ -199,12 +205,12 @@ const lockUser = async (who, actor, now = new Date()) => {
 
 /** Mở khóa tài khoản. Kèo đã bị ẩn khi khóa không tự hiện lại. */
 const unlockUser = async (who, actor, now = new Date()) => {
-    const { by, reason } = checkActor(actor);
+    const { by, reason, actor: adminId } = checkActor(actor);
     return inTransaction(async (session) => {
         const user = await findUser(who, session);
-        if (!user.lockedAt) throw fail('Tài khoản này không bị khóa');
+        if (!user.lockedAt) throw fail('Tài khoản này không bị khóa', 409);
         await User.updateOne({ _id: user._id }, { $set: { lockedAt: null } }, { session });
-        await AdminAction.create([{ action: 'unlock_user', by, reason, user: user._id, at: now }], { session });
+        await AdminAction.create([{ action: 'unlock_user', by, actor: adminId, reason, user: user._id, at: now }], { session });
         return { email: user.email };
     });
 };
@@ -216,12 +222,12 @@ const unlockUser = async (who, actor, now = new Date()) => {
  * @param {boolean} accept
  */
 const resolveDispute = async (reportId, accept, actor, now = new Date()) => {
-    const { by, reason } = checkActor(actor);
+    const { by, reason, actor: adminId } = checkActor(actor);
     objectId(reportId, 'báo cáo');
     return inTransaction(async (session) => {
         const report = await Report.findById(reportId).session(session);
-        if (!report || report.type !== 'attendance_dispute') throw fail(`Không tìm thấy phản hồi điểm danh: ${reportId}`);
-        if (report.status !== 'open') throw fail('Phản hồi này đã được xử lý');
+        if (!report || report.type !== 'attendance_dispute') throw notFound(`Không tìm thấy phản hồi điểm danh: ${reportId}`);
+        if (report.status !== 'open') throw fail('Phản hồi này đã được xử lý', 409);
         const resolution = accept ? 'accepted' : 'rejected';
         await Report.updateOne(
             { _id: report._id },
@@ -242,7 +248,7 @@ const resolveDispute = async (reportId, accept, actor, now = new Date()) => {
             }
         }
         await AdminAction.create(
-            [{ action: accept ? 'accept_dispute' : 'reject_dispute', by, reason, post: report.post, user: report.reporter, report: report._id, at: now }],
+            [{ action: accept ? 'accept_dispute' : 'reject_dispute', by, actor: adminId, reason, post: report.post, user: report.reporter, report: report._id, at: now }],
             { session }
         );
         return { resolution };
@@ -265,7 +271,9 @@ const userInfo = async (who) => {
         id: String(user._id),
         email: user.email,
         displayName: user.displayName,
+        createdAt: user.createdAt,
         lockedAt: user.lockedAt ?? null,
+        test: isTestEmail(user.email),
         history,
         posts: posts.map((p) => ({
             id: String(p._id),
@@ -277,19 +285,70 @@ const userInfo = async (who) => {
     };
 };
 
-/** Nhật ký thao tác quản trị, mới nhất trước */
-const actionLog = async (limit = 20) => {
-    const rows = await AdminAction.find().sort({ at: -1 }).limit(limit).populate('user', 'email').lean();
+const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * Danh sách tài khoản người chơi cho trang quản trị, mới đăng ký trước.
+ * @param {{ q?: unknown, locked?: boolean, page?: number, limit?: number }} [opts]  q: tìm trong email / tên
+ */
+const listUsers = async ({ q, locked = false, page = 1, limit = 20 } = {}) => {
+    const text = typeof q === 'string' ? q.trim().slice(0, 100) : '';
+    const filter = {};
+    if (text) {
+        const re = new RegExp(escapeRegex(text), 'i');
+        filter.$or = [{ email: re }, { displayName: re }];
+    }
+    if (locked) filter.lockedAt = { $ne: null };
+    const [rows, total] = await Promise.all([
+        User.find(filter)
+            .sort({ createdAt: -1, _id: -1 })
+            .skip((page - 1) * limit)
+            .limit(limit)
+            .select('email displayName createdAt +lockedAt')
+            .lean(),
+        User.countDocuments(filter)
+    ]);
+    const histories = await hostHistories(rows.map((u) => u._id));
+    return {
+        total,
+        page,
+        limit,
+        items: rows.map((u) => ({
+            id: String(u._id),
+            email: u.email,
+            displayName: u.displayName,
+            createdAt: u.createdAt,
+            lockedAt: u.lockedAt ?? null,
+            test: isTestEmail(u.email),
+            history: histories.get(String(u._id))
+        }))
+    };
+};
+
+/**
+ * Nhật ký thao tác quản trị, mới nhất trước.
+ * @param {number | { limit?: number, before?: Date | null }} [opts]  before: chỉ lấy thao tác trước mốc này (xem thêm)
+ */
+const actionLog = async (opts = {}) => {
+    const { limit = 20, before = null } = typeof opts === 'number' ? { limit: opts } : opts;
+    const rows = await AdminAction.find(before ? { at: { $lt: before } } : {})
+        .sort({ at: -1, _id: -1 })
+        .limit(limit)
+        .populate('user', 'email')
+        .populate('admin', 'email')
+        .lean();
     return rows.map((a) => ({
+        id: String(a._id),
         action: a.action,
         by: a.by,
         reason: a.reason,
         post: a.post ? String(a.post) : null,
         user: a.user?.email ?? (a.user ? String(a.user._id ?? a.user) : null),
         report: a.report ? String(a.report) : null,
+        admin: a.admin?.email ?? (a.admin ? String(a.admin._id ?? a.admin) : null),
         meta: a.meta ?? null,
         at: a.at
     }));
 };
 
-module.exports = { listReports, restorePost, hidePost, lockUser, unlockUser, resolveDispute, userInfo, actionLog };
+module.exports = { listReports, restorePost, hidePost, lockUser, unlockUser, resolveDispute, userInfo, listUsers, actionLog };

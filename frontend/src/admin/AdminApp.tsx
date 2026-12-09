@@ -5,8 +5,12 @@ import { adminTokenStore, toApiError } from '../api/client';
 import { Alert, Spinner } from '../components/ui';
 import type { AdminProfile } from '../types';
 import AdminLayout from './AdminLayout';
+import AdminLogPage from './AdminLogPage';
 import AdminOverviewPage from './AdminOverviewPage';
+import AdminReportsPage from './AdminReportsPage';
 import AdminResearchPage from './AdminResearchPage';
+import AdminUserPage from './AdminUserPage';
+import AdminUsersPage from './AdminUsersPage';
 import '../styles/admin.css';
 
 /**
@@ -47,6 +51,10 @@ export default function AdminApp() {
     <Routes>
       <Route element={<AdminLayout admin={admin} />}>
         <Route index element={<AdminOverviewPage />} />
+        <Route path="bao-cao" element={<AdminReportsPage />} />
+        <Route path="nguoi-dung" element={<AdminUsersPage />} />
+        <Route path="nguoi-dung/:id" element={<AdminUserPage />} />
+        <Route path="nhat-ky" element={<AdminLogPage />} />
         <Route path="so-lieu" element={<AdminResearchPage />} />
         <Route path="*" element={<Navigate to="/quan-tri" replace />} />
       </Route>

@@ -1,16 +1,24 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router';
 import { adminApi } from '../api/admin';
 import { toApiError } from '../api/client';
 import { Alert, CardTitle, Spinner } from '../components/ui';
 import type { AdminOverview } from '../types';
 import { formatClock, formatDayMonth } from '../utils/format';
 
-function Stat({ value, label }: { value: number; label: string }) {
-  return (
-    <div className="stat">
+function Stat({ value, label, to }: { value: number; label: string; to?: string }) {
+  const body = (
+    <>
       <div className="stat__value">{value}</div>
       <div className="stat__label">{label}</div>
-    </div>
+    </>
+  );
+  return to ? (
+    <Link to={to} className="stat">
+      {body}
+    </Link>
+  ) : (
+    <div className="stat">{body}</div>
   );
 }
 
@@ -39,10 +47,10 @@ export default function AdminOverviewPage() {
           <section className="card">
             <CardTitle icon="users">Người dùng</CardTitle>
             <div className="stats">
-              <Stat value={data.users.total} label="Tài khoản" />
+              <Stat value={data.users.total} label="Tài khoản" to="/quan-tri/nguoi-dung" />
               <Stat value={data.users.newThisWeek} label="Mới trong 7 ngày" />
               <Stat value={data.users.test} label="Tài khoản thử" />
-              <Stat value={data.users.locked} label="Đang bị khóa" />
+              <Stat value={data.users.locked} label="Đang bị khóa" to="/quan-tri/nguoi-dung?locked=1" />
             </div>
           </section>
           <section className="card">
@@ -57,7 +65,7 @@ export default function AdminOverviewPage() {
           <section className="card">
             <CardTitle icon="flag">Báo cáo</CardTitle>
             <div className="stats">
-              <Stat value={data.reports.openPosts} label="Kèo có báo cáo chờ xử lý" />
+              <Stat value={data.reports.openPosts} label="Kèo có báo cáo chờ xử lý" to="/quan-tri/bao-cao" />
             </div>
           </section>
         </div>

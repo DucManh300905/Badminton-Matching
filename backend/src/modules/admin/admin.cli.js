@@ -91,7 +91,8 @@ const ACTION_LABELS = {
     reject_dispute: 'bác bỏ phản hồi',
     create_admin: 'tạo tài khoản quản trị',
     reset_admin_password: 'đặt lại mật khẩu quản trị',
-    remove_admin: 'xóa tài khoản quản trị'
+    remove_admin: 'xóa tài khoản quản trị',
+    export_research: 'tải số liệu nghiên cứu'
 };
 
 const when = (d) =>
@@ -136,7 +137,7 @@ const formatLog = (rows) =>
         ? 'Chưa có thao tác quản trị nào.'
         : rows
               .map((a) => {
-                  const target = [a.post && `kèo ${a.post}`, a.user && `tài khoản ${a.user}`].filter(Boolean).join(', ');
+                  const target = [a.post && `kèo ${a.post}`, a.user && `tài khoản ${a.user}`, a.admin && `quản trị ${a.admin}`].filter(Boolean).join(', ');
                   return `${when(a.at)}  ${a.by}: ${ACTION_LABELS[a.action] ?? a.action}${target ? ` (${target})` : ''} · ${a.reason}`;
               })
               .join('\n');

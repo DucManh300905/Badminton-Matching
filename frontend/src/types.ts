@@ -63,6 +63,92 @@ export interface ResearchSummary {
   summary: string;
 }
 
+// ── Báo cáo, người dùng, nhật ký trên trang quản trị (US-26 trên web) ──
+
+export type AdminReportType = 'post_report' | 'not_happened' | 'attendance_dispute';
+export type AdminResolution = 'restored' | 'removed' | 'accepted' | 'rejected';
+
+/** Lịch sử đăng kèo của một tài khoản */
+export interface HostHistory {
+  posts: number;
+  cancelled: number;
+  reported: number;
+  hidden: number;
+}
+
+/** Các báo cáo của một kèo, kèm chủ kèo */
+export interface AdminReportGroup {
+  post: {
+    id: string;
+    courtName: string;
+    district: string;
+    startsAt: string;
+    status: PostStatus;
+    hiddenBy: 'reports' | 'admin' | null;
+  };
+  host: { id: string; displayName: string; email: string | null; locked: boolean; history: HostHistory };
+  reports: {
+    id: string;
+    type: AdminReportType;
+    reason: ReportReason | null;
+    note: string;
+    status: 'open' | 'resolved';
+    resolution: AdminResolution | null;
+    reporter: { displayName: string; email: string | null };
+    at: string;
+  }[];
+}
+
+export interface AdminUserRow {
+  id: string;
+  email: string;
+  displayName: string;
+  createdAt: string;
+  lockedAt: string | null;
+  /** Tài khoản demo / thử (không tính vào số liệu nghiên cứu) */
+  test: boolean;
+  history: HostHistory;
+}
+
+export interface AdminUserPage {
+  total: number;
+  page: number;
+  limit: number;
+  items: AdminUserRow[];
+}
+
+export interface AdminUserDetail extends AdminUserRow {
+  posts: { id: string; courtName: string; startsAt: string; status: PostStatus; hiddenBy: 'reports' | 'admin' | null }[];
+}
+
+export type AdminActionType =
+  | 'restore_post'
+  | 'hide_post'
+  | 'lock_user'
+  | 'unlock_user'
+  | 'accept_dispute'
+  | 'reject_dispute'
+  | 'create_admin'
+  | 'reset_admin_password'
+  | 'remove_admin'
+  | 'export_research';
+
+export interface AdminActionRow {
+  id: string;
+  action: AdminActionType;
+  /** Người làm: email tài khoản quản trị, hoặc tên người chạy lệnh trên máy chủ */
+  by: string;
+  reason: string;
+  post: string | null;
+  /** Email tài khoản người chơi bị tác động */
+  user: string | null;
+  report: string | null;
+  /** Email tài khoản quản trị bị tác động */
+  admin: string | null;
+  meta: Record<string, unknown> | null;
+  at: string;
+}
+
 /** Trang đăng nhập chung: email quản trị trả role 'admin' */
 export type LoginResult = ({ role: 'user' } & AuthResult) | { role: 'admin'; token: string; admin: AdminProfile };
 
