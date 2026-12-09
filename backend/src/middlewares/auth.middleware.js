@@ -21,6 +21,11 @@ const verifyToken = async (token) => {
         throw tokenExpired();
     }
 
+    // Token quản trị (aud: 'admin', WBS 4.20) không dùng được cho API người chơi
+    if (decoded.aud !== undefined || !decoded.userId) {
+        throw tokenExpired();
+    }
+
     const user = await User.findById(decoded.userId).select('gender level +tokenVersion +lockedAt').lean();
 
     if (!user || (user.tokenVersion ?? 0) !== decoded.v || user.lockedAt) {

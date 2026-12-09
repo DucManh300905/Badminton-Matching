@@ -1,8 +1,9 @@
 const mongoose = require('mongoose');
 
 // ── Nhật ký thao tác của quản trị viên (US-26) ──
-// Mỗi lệnh quản trị có ghi (khôi phục / ẩn kèo, khóa / mở khóa tài khoản, xử lý phản hồi điểm danh) ghi một dòng:
-// ai làm, lúc nào, với kèo / tài khoản / báo cáo nào, lý do. Không sửa, không xóa.
+// Mỗi thao tác quản trị có ghi (khôi phục / ẩn kèo, khóa / mở khóa tài khoản, xử lý phản hồi điểm danh,
+// tạo / đổi mật khẩu / xóa tài khoản quản trị) ghi một dòng: ai làm, lúc nào, với đối tượng nào, lý do.
+// Không sửa, không xóa.
 
 const ADMIN_ACTIONS = /** @type {const} */ ([
     'restore_post',
@@ -10,7 +11,11 @@ const ADMIN_ACTIONS = /** @type {const} */ ([
     'lock_user',
     'unlock_user',
     'accept_dispute',
-    'reject_dispute'
+    'reject_dispute',
+    // WBS 4.20: tài khoản quản trị (chỉ bằng lệnh trên máy chủ)
+    'create_admin',
+    'reset_admin_password',
+    'remove_admin'
 ]);
 const MAX_ADMIN_REASON = 300;
 
@@ -23,6 +28,8 @@ const adminActionSchema = new mongoose.Schema(
         post: { type: mongoose.Schema.Types.ObjectId, ref: 'Post', default: undefined },
         user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: undefined },
         report: { type: mongoose.Schema.Types.ObjectId, ref: 'Report', default: undefined },
+        // Tài khoản quản trị bị tác động (tạo / đổi mật khẩu / xóa)
+        admin: { type: mongoose.Schema.Types.ObjectId, ref: 'Admin', default: undefined },
         // Thông tin thêm theo loại: resolved (số báo cáo đã đóng), hiddenPosts (số kèo bị ẩn khi khóa tài khoản)
         meta: { type: mongoose.Schema.Types.Mixed, default: undefined },
         at: { type: Date, required: true }

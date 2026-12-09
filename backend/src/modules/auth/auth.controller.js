@@ -6,6 +6,7 @@ const AppError = require('../../utils/AppError');
 const asyncHandler = require('../../utils/asyncHandler');
 const { signToken, BCRYPT_ROUNDS } = require('./auth.service');
 const { sendMail } = require('../../utils/mailer');
+const { tryAdminLogin, isAdminEmail } = require('../admin/admin.account');
 
 // Hash giả để khi email không tồn tại vẫn tốn thời gian bcrypt như bình thường
 // → không đo được thời gian phản hồi để dò email nào đã đăng ký.
@@ -17,6 +18,11 @@ const invalidCredentials = () => new AppError(401, 'INVALID_CREDENTIALS', 'Email
 const register = asyncHandler(async (req, res) => {
     // Chỉ lấy đúng các trường cho phép (không cho client tự đặt tokenVersion…)
     const { email, password, displayName, gender, level, phone } = req.body;
+
+    // Email của tài khoản quản trị (WBS 4.20): báo như email đã đăng ký
+    if (await isAdminEmail(email)) {
+        throw new AppError(409, 'DUPLICATE', 'email already exists', [{ field: 'email', msg: 'email already exists' }]);
+    }
 
     // Email trùng → lỗi unique 11000 → errorHandler trả 409 DUPLICATE (an toàn cả khi 2 request đến cùng lúc)
     const user = await User.create({
@@ -35,10 +41,18 @@ const register = asyncHandler(async (req, res) => {
     });
 });
 
-// POST /api/auth/login
+// POST /api/auth/login — trang đăng nhập chung: người chơi, hoặc quản trị viên (WBS 4.20, trả role: 'admin')
 const login = asyncHandler(async (req, res) => {
     const { email, password } = req.body;
     const user = await User.findOne({ email }).select('+password +tokenVersion +lockedAt');
+
+    if (!user) {
+        const admin = await tryAdminLogin(email, password, DUMMY_HASH);
+        if (!admin) {
+            throw invalidCredentials();
+        }
+        return res.json({ success: true, message: 'Đăng nhập thành công', data: { role: 'admin', ...admin } });
+    }
 
     // Sai email và sai mật khẩu trả CÙNG một lỗi → không lộ email nào đã đăng ký
     const ok = await bcrypt.compare(password, user?.password ?? DUMMY_HASH);
@@ -53,7 +67,7 @@ const login = asyncHandler(async (req, res) => {
     res.json({
         success: true,
         message: 'Đăng nhập thành công',
-        data: { token: signToken(user), user }
+        data: { role: 'user', token: signToken(user), user }
     });
 });
 

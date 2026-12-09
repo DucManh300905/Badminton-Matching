@@ -1,5 +1,6 @@
 const os = require('os');
 const service = require('./admin.service');
+const account = require('./admin.account');
 
 // ── Lệnh quản trị trên máy chủ (US-26): đọc tham số, gọi admin.service, in kết quả ──
 // npm run admin -- <lệnh> [mã / email] [--reason "..."] [--by tên] [--all] [--limit N]
@@ -16,6 +17,12 @@ const HELP = `Lệnh quản trị Badminton Matching (chạy trong thư mục ba
   npm run admin -- reject <mã phản hồi> --reason "..." Bác bỏ phản hồi điểm danh
   npm run admin -- log [--limit N]                    Nhật ký thao tác quản trị
 
+  Tài khoản đăng nhập trang quản trị (/quan-tri), mật khẩu nhập khi chạy lệnh:
+  npm run admin -- admins                             Danh sách tài khoản quản trị
+  npm run admin -- create-admin <email> --name "..."  Tạo tài khoản quản trị
+  npm run admin -- admin-password <email>             Đặt lại mật khẩu, đăng xuất mọi nơi
+  npm run admin -- remove-admin <email>               Xóa tài khoản quản trị
+
   --by <tên>  người làm (mặc định ADMIN_NAME trong .env, không có thì tên tài khoản máy chủ)`;
 
 const COMMANDS = {
@@ -28,7 +35,12 @@ const COMMANDS = {
     lock: { target: true, write: true },
     unlock: { target: true, write: true },
     accept: { target: true, write: true },
-    reject: { target: true, write: true }
+    reject: { target: true, write: true },
+    // WBS 4.20: tài khoản quản trị; `password` = cần nhập mật khẩu (utils/admin.js hỏi, không hiện ra màn hình)
+    admins: { target: false, write: false },
+    'create-admin': { target: true, write: false, password: true },
+    'admin-password': { target: true, write: false, password: true },
+    'remove-admin': { target: true, write: false }
 };
 
 /**
@@ -39,12 +51,12 @@ const parseAdminArgs = (argv, env = process.env) => {
     const [command = 'help', ...rest] = argv;
     const spec = COMMANDS[command];
     if (!spec) throw new Error(`Lệnh không có: ${command}. Xem: npm run admin -- help`);
-    const opts = { command, target: null, reason: null, by: env.ADMIN_NAME || os.userInfo().username, all: false, limit: 20 };
+    const opts = { command, target: null, reason: null, name: null, by: env.ADMIN_NAME || os.userInfo().username, all: false, limit: 20 };
     for (let i = 0; i < rest.length; i += 1) {
         const arg = rest[i];
         if (arg === '--all') {
             opts.all = true;
-        } else if (['--reason', '--by', '--limit'].includes(arg)) {
+        } else if (['--reason', '--by', '--limit', '--name'].includes(arg)) {
             const value = rest[i + 1];
             if (value === undefined || value.startsWith('--')) throw new Error(`Thiếu giá trị cho ${arg}`);
             opts[arg.slice(2)] = value;
@@ -59,6 +71,7 @@ const parseAdminArgs = (argv, env = process.env) => {
     if (!Number.isInteger(opts.limit) || opts.limit < 1 || opts.limit > 200) throw new Error('--limit phải là số từ 1 đến 200');
     if (spec.target && !opts.target) throw new Error(`Lệnh ${command} cần mã kèo / email / mã phản hồi`);
     if (spec.write && !opts.reason) throw new Error(`Lệnh ${command} cần lý do: --reason "..."`);
+    if (command === 'create-admin' && !opts.name) throw new Error('Lệnh create-admin cần tên hiển thị: --name "..."');
     return opts;
 };
 
@@ -75,7 +88,10 @@ const ACTION_LABELS = {
     lock_user: 'khóa tài khoản',
     unlock_user: 'mở khóa',
     accept_dispute: 'chấp nhận phản hồi',
-    reject_dispute: 'bác bỏ phản hồi'
+    reject_dispute: 'bác bỏ phản hồi',
+    create_admin: 'tạo tài khoản quản trị',
+    reset_admin_password: 'đặt lại mật khẩu quản trị',
+    remove_admin: 'xóa tài khoản quản trị'
 };
 
 const when = (d) =>
@@ -125,9 +141,17 @@ const formatLog = (rows) =>
               })
               .join('\n');
 
+const formatAdmins = (rows) =>
+    rows.length === 0
+        ? 'Chưa có tài khoản quản trị nào. Tạo: npm run admin -- create-admin <email> --name "..."'
+        : rows.map((a) => `${a.email}  ${a.displayName} · đăng nhập lần cuối: ${a.lastLoginAt ? when(a.lastLoginAt) : 'chưa'}`).join('\n');
+
+/** Lệnh cần mật khẩu không? (utils/admin.js hỏi trước khi chạy) @param {string} command */
+const needsPassword = (command) => !!COMMANDS[command]?.password;
+
 /**
  * Chạy một lệnh, trả về chữ để in.
- * @param {ReturnType<typeof parseAdminArgs>} opts
+ * @param {ReturnType<typeof parseAdminArgs> & { password?: string }} opts  password: với lệnh cần mật khẩu
  * @param {Date} [now]
  */
 const runCommand = async (opts, now = new Date()) => {
@@ -162,9 +186,23 @@ const runCommand = async (opts, now = new Date()) => {
                 ? 'Đã chấp nhận phản hồi: người này được ghi lại là "Có đến".'
                 : 'Đã bác bỏ phản hồi: giữ nguyên ghi nhận vắng.';
         }
+        case 'admins':
+            return formatAdmins(await account.listAdmins());
+        case 'create-admin': {
+            const a = await account.createAdmin({ email: opts.target, displayName: opts.name, password: opts.password }, opts.by, now);
+            return `Đã tạo tài khoản quản trị ${a.email} (${a.displayName}). Đăng nhập tại /quan-tri.`;
+        }
+        case 'admin-password': {
+            const a = await account.resetAdminPassword(opts.target, opts.password, opts.by, now);
+            return `Đã đặt lại mật khẩu cho ${a.email}; các phiên đang mở đã bị đăng xuất.`;
+        }
+        case 'remove-admin': {
+            const a = await account.removeAdmin(opts.target, opts.by, now);
+            return `Đã xóa tài khoản quản trị ${a.email}.`;
+        }
         default:
             return HELP;
     }
 };
 
-module.exports = { parseAdminArgs, runCommand, HELP };
+module.exports = { parseAdminArgs, runCommand, needsPassword, HELP };
