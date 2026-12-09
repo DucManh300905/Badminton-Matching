@@ -1,7 +1,7 @@
 # Báo cáo kiểm thử
 
 **Sinh viên thực hiện:** An Đức Mạnh – MSSV 23110310 · Đồ án cá nhân
-> Cập nhật: 09/12/2026, sau bản `v1.3.0`: thêm trang quản trị (WBS 4.20). Ngưỡng chất lượng: [QUALITY.md](QUALITY.md). Tự nghiệm thu theo user story: [RELEASE.md](RELEASE.md).
+> Cập nhật: 09/12/2026, bản `v1.4.0` (trang quản trị, WBS 4.20). Ngưỡng chất lượng: [QUALITY.md](QUALITY.md). Tự nghiệm thu theo user story: [RELEASE.md](RELEASE.md).
 
 ## 1. Chiến lược kiểm thử
 
@@ -34,7 +34,7 @@ cd e2e && npm test -- 03 08                # chỉ một số luồng
 - Đường dẫn Chrome và địa chỉ đổi được bằng biến `CHROME_PATH`, `E2E_URL`, `E2E_API`.
 - Luồng E2E chọn phần tử theo `data-testid` (ví dụ `[data-testid=filter-panel]`), `id` của ô nhập, vai trò ARIA hoặc chữ trên nút; không dựa vào tên class CSS, để đổi giao diện (WBS 4.19) không làm hỏng test. Thêm phần tử mới cần kiểm thử thì gắn `data-testid` trong component.
 
-## 4. Kết quả (09/12/2026, sau `v1.3.0`, có trang quản trị)
+## 4. Kết quả (09/12/2026, bản `v1.4.0`)
 
 ### 4.1 Tổng hợp
 
