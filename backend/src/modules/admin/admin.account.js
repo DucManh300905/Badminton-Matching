@@ -155,6 +155,29 @@ const removeAdmin = async (email, by, now = new Date()) =>
 
 const listAdmins = async () => (await Admin.find().sort({ createdAt: 1 }).lean()).map(publicAdmin);
 
+const ENV_ADMIN_NAME = 'Quản trị viên';
+
+/**
+ * Tạo tài khoản quản trị từ .env lúc máy chủ khởi động (ADMIN_EMAIL, ADMIN_PASSWORD, ADMIN_DISPLAY_NAME).
+ * Chỉ tạo khi email đó chưa có; không bao giờ sửa mật khẩu của tài khoản đã có (đổi bằng lệnh admin-password).
+ * Lỗi (mật khẩu yếu, email trùng người chơi…) chỉ báo, không chặn máy chủ chạy.
+ * @returns {Promise<{ status: 'skipped' | 'created' | 'exists' | 'failed', message?: string }>}
+ */
+const seedAdminFromEnv = async (env = process.env, now = new Date()) => {
+    const email = String(env.ADMIN_EMAIL ?? '').trim().toLowerCase();
+    const password = env.ADMIN_PASSWORD ?? '';
+    if (!email || !password) return { status: 'skipped' };
+    if (await isAdminEmail(email)) {
+        return { status: 'exists', message: `Đã có tài khoản quản trị ${email}; hãy xóa ADMIN_PASSWORD khỏi .env` };
+    }
+    try {
+        await createAdmin({ email, displayName: env.ADMIN_DISPLAY_NAME || ENV_ADMIN_NAME, password }, 'Tạo từ .env', now);
+        return { status: 'created', message: `Đã tạo tài khoản quản trị ${email}; hãy xóa ADMIN_PASSWORD khỏi .env` };
+    } catch (err) {
+        return { status: 'failed', message: `Không tạo được tài khoản quản trị từ .env: ${err.message}` };
+    }
+};
+
 module.exports = {
     ADMIN_AUDIENCE,
     ADMIN_TOKEN_TTL,
@@ -165,5 +188,6 @@ module.exports = {
     createAdmin,
     resetAdminPassword,
     removeAdmin,
-    listAdmins
+    listAdmins,
+    seedAdminFromEnv
 };

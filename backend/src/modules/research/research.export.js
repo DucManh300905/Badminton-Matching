@@ -8,7 +8,7 @@ const { vnDayRange, vnDateString } = require('../../utils/vnTime');
 const { buildExport, COLUMNS } = require('./research.compute');
 
 // ── Xuất số liệu nghiên cứu ra thư mục (US-22, WBS 6.3) ──
-// Chỉ chạy trên máy chủ bằng lệnh `npm run export:research`; không có API hay trang web nào.
+// Chạy trên máy chủ bằng lệnh `npm run export:research`, hoặc tải ở trang quản trị (admin.dashboard.js, WBS 4.20).
 
 // Tài khoản demo (seed:demo), smoke test và test tự động: loại cả kèo có họ
 const TEST_DOMAINS = ['@example.com', '@test.com', '@smoke.local'];
@@ -148,4 +148,4 @@ const runExport = async ({ from, to, out, salt, now = new Date() }) => {
     return { dir, posts: posts.length, excludedPosts, metrics };
 };
 
-module.exports = { TEST_DOMAINS, COLUMNS, isTestEmail, parseArgs, loadData, runExport };
+module.exports = { TEST_DOMAINS, COLUMNS, README, DATE_RE, isTestEmail, parseArgs, loadData, runExport };

@@ -5,6 +5,7 @@ const { Admin } = require('../../src/modules/admin/admin.model');
 const { AdminAction } = require('../../src/modules/admin/adminAction.model');
 const { parseAdminArgs, runCommand, needsPassword } = require('../../src/modules/admin/admin.cli');
 const { verifyToken } = require('../../src/middlewares/auth.middleware');
+const { seedAdminFromEnv } = require('../../src/modules/admin/admin.account');
 const { setupDatabase } = require('../helpers/db');
 const { createUserAndLogin, auth } = require('../helpers/auth');
 
@@ -82,6 +83,42 @@ describe('lệnh tạo / đổi mật khẩu / xóa tài khoản quản trị', 
         await request(app).get('/api/admin/me').set(auth(token)).expect(401);
         await adminLogin().expect(401);
         expect(await AdminAction.countDocuments({ action: 'remove_admin' })).toBe(1);
+    });
+});
+
+describe('tự tạo tài khoản quản trị từ .env lúc khởi động', () => {
+    const SEED_ENV = { ADMIN_EMAIL: ' QuanTri@Badminton.vn ', ADMIN_PASSWORD };
+
+    test('thiếu email hoặc mật khẩu: bỏ qua', async () => {
+        expect(await seedAdminFromEnv({})).toEqual({ status: 'skipped' });
+        expect(await seedAdminFromEnv({ ADMIN_EMAIL })).toEqual({ status: 'skipped' });
+        expect(await seedAdminFromEnv({ ADMIN_PASSWORD })).toEqual({ status: 'skipped' });
+        expect(await Admin.countDocuments()).toBe(0);
+    });
+
+    test('tạo một lần, tên mặc định, ghi nhật ký; khởi động lại không tạo lại, không đổi mật khẩu', async () => {
+        const first = await seedAdminFromEnv(SEED_ENV);
+        expect(first.status).toBe('created');
+        expect(first.message).not.toContain(ADMIN_PASSWORD);
+        const admin = await Admin.findOne({ email: ADMIN_EMAIL });
+        expect(admin.displayName).toBe('Quản trị viên');
+        expect(await AdminAction.findOne({ action: 'create_admin', admin: admin._id })).toMatchObject({ by: 'Tạo từ .env' });
+
+        const again = await seedAdminFromEnv({ ...SEED_ENV, ADMIN_PASSWORD: 'MatKhauKhac@2026' });
+        expect(again.status).toBe('exists');
+        expect(await Admin.countDocuments()).toBe(1);
+        expect((await adminLogin()).body.data.role).toBe('admin');
+    });
+
+    test('tên hiển thị tùy chọn; lỗi (mật khẩu yếu, email của người chơi) chỉ báo, không ném', async () => {
+        expect((await seedAdminFromEnv({ ...SEED_ENV, ADMIN_PASSWORD: '12345678' })).status).toBe('failed');
+        await createUserAndLogin({ email: 'nguoichoi@badminton.vn' });
+        const taken = await seedAdminFromEnv({ ADMIN_EMAIL: 'nguoichoi@badminton.vn', ADMIN_PASSWORD });
+        expect(taken).toMatchObject({ status: 'failed' });
+        expect(taken.message).toContain('người chơi');
+
+        expect((await seedAdminFromEnv({ ...SEED_ENV, ADMIN_DISPLAY_NAME: 'Mạnh' })).status).toBe('created');
+        expect(await Admin.findOne({ email: ADMIN_EMAIL })).toMatchObject({ displayName: 'Mạnh' });
     });
 });
 

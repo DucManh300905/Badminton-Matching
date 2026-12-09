@@ -15,15 +15,19 @@ const ADMIN_ACTIONS = /** @type {const} */ ([
     // WBS 4.20: tài khoản quản trị (chỉ bằng lệnh trên máy chủ)
     'create_admin',
     'reset_admin_password',
-    'remove_admin'
+    'remove_admin',
+    // Tải số liệu nghiên cứu ở trang quản trị (meta: from, to, posts)
+    'export_research'
 ]);
 const MAX_ADMIN_REASON = 300;
 
 const adminActionSchema = new mongoose.Schema(
     {
         action: { type: String, enum: ADMIN_ACTIONS, required: true },
-        // Tên người vận hành (tham số --by hoặc tên tài khoản trên máy chủ)
-        by: { type: String, required: true, trim: true, maxlength: 50 },
+        // Tên người vận hành (tham số --by hoặc tên tài khoản trên máy chủ; trang quản trị: email tài khoản quản trị)
+        by: { type: String, required: true, trim: true, maxlength: 254 },
+        // Tài khoản quản trị đã làm (thao tác trên trang quản trị)
+        actor: { type: mongoose.Schema.Types.ObjectId, ref: 'Admin', default: undefined },
         reason: { type: String, required: true, trim: true, maxlength: MAX_ADMIN_REASON },
         post: { type: mongoose.Schema.Types.ObjectId, ref: 'Post', default: undefined },
         user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: undefined },

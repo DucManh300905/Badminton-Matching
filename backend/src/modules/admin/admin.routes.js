@@ -1,7 +1,7 @@
 const express = require('express');
 
 const { requireAdmin } = require('../../middlewares/admin.middleware');
-const { me } = require('./admin.controller');
+const { me, getOverview, getResearch, downloadResearch } = require('./admin.controller');
 
 // ── API trang quản trị (WBS 4.20) ──
 // Chỉ token quản trị: đăng nhập ở trang đăng nhập chung (POST /api/auth/login trả role: 'admin').
@@ -9,6 +9,10 @@ const { me } = require('./admin.controller');
 
 const router = express.Router();
 
-router.get('/me', requireAdmin, me);
+router.use(requireAdmin);
+router.get('/me', me);
+router.get('/overview', getOverview);
+router.get('/research', getResearch);
+router.get('/research/download', downloadResearch);
 
 module.exports = router;

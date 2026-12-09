@@ -30,6 +30,42 @@ export interface AuthResult {
   user: User;
 }
 
+/** Tài khoản quản trị (WBS 4.20): tách khỏi người chơi */
+export interface AdminProfile {
+  id: string;
+  email: string;
+  displayName: string;
+}
+
+/** Tổng quan trang quản trị: người dùng gồm cả tài khoản demo / thử (đếm riêng ở `test`) */
+export interface AdminOverview {
+  users: { total: number; test: number; newThisWeek: number; locked: number };
+  posts: { upcoming: number; playedThisWeek: number; createdThisWeek: number; hidden: number };
+  reports: { openPosts: number };
+  generatedAt: string;
+}
+
+/** Số liệu nghiên cứu H1–H3 (cùng cách tính với lệnh export:research, US-22) */
+export interface ResearchMetrics {
+  h1: { posts: number; unevenPosts: number; share: number | null; people: number; meanAbsDiff: number | null };
+  h2: { payers: number; onTime: number; share: number | null; posts: number; fullyPaid: number; medianHours: number | null };
+  h3: { posts: number; full: number; share: number | null; postsNotCancelled: number; shareNotCancelled: number | null };
+}
+
+export interface ResearchSummary {
+  from: string;
+  to: string;
+  posts: number;
+  excludedPosts: number;
+  metrics: ResearchMetrics;
+  thresholds: { h1Share: number; h1Diff: number; h2Share: number; h2MedianHours: number; h3Share: number };
+  files: { name: string; rows: number }[];
+  summary: string;
+}
+
+/** Trang đăng nhập chung: email quản trị trả role 'admin' */
+export type LoginResult = ({ role: 'user' } & AuthResult) | { role: 'admin'; token: string; admin: AdminProfile };
+
 export interface SlotNeed {
   male: number;
   female: number;
