@@ -1,7 +1,7 @@
 # Phát hành và tự nghiệm thu
 
 **Sinh viên thực hiện:** An Đức Mạnh – MSSV 23110310 · Đồ án cá nhân
-> Cập nhật: 08/12/2026. Quy ước nhánh, tag và số phiên bản: [GIT.md](GIT.md) mục 5. Cách cập nhật máy chủ: [DEPLOY.md](DEPLOY.md) mục 5.
+> Cập nhật: 09/12/2026. Quy ước nhánh, tag và số phiên bản: [GIT.md](GIT.md) mục 5. Cách cập nhật máy chủ: [DEPLOY.md](DEPLOY.md) mục 5.
 
 ## 1. Các bản phát hành
 
@@ -14,6 +14,7 @@
 | `v1.1.0` | 03/12/2026 | — | Chống đăng kèo hàng loạt, chi tiêu theo tháng, báo rời kèo sát giờ (mục 6) |
 | `v1.2.0` | 08/12/2026 | — | Giao diện mới cho mọi màn hình, cùng luồng và dữ liệu (mục 7) |
 | `v1.3.0` | 09/12/2026 | — | Phản hồi điểm danh, báo cáo kèo giả, lệnh quản trị, độ tin cậy, hạn chế tham gia, đánh giá trình độ (mục 8) |
+| `v1.4.0` | 09/12/2026 | — | Trang quản trị trên web: tài khoản quản trị riêng, Tổng quan, Báo cáo, Người dùng, Nhật ký, Số liệu nghiên cứu (mục 9) |
 
 ## 2. Ghi chú phát hành v0.9.0
 
@@ -345,3 +346,53 @@ Kết quả chỉ ghi sau khi sinh viên tự làm trên thiết bị.
 | K21 | Ba tài khoản báo cáo một kèo; trên máy chủ chạy `npm run admin -- reports` rồi `restore <mã kèo> --reason "..."` | Kèo bị ẩn sau người thứ 3; lệnh liệt kê đúng kèo; khôi phục xong kèo hiện lại ở danh sách; `npm run admin -- log` có dòng vừa làm | | |
 | K22 | Trên máy chủ khóa tài khoản C (`lock`), rồi C tải lại trang và đăng nhập lại | C bị đăng xuất; đăng nhập báo tài khoản bị khóa; `unlock` xong đăng nhập được | | |
 | K23 | Sau giờ kết thúc một kèo, B chấm trình độ A và người khác, lưu, mở lại | Lựa chọn được giữ; sửa được; không ai thấy B chấm gì | | |
+
+## 9. Ghi chú phát hành và tự nghiệm thu v1.4.0
+
+### 9.1 Tính năng mới (WBS 4.20, PR #81)
+
+- **Tài khoản quản trị tách riêng:** lưu ở collection `admins`, không có tính năng của người chơi. Đăng nhập ở cùng trang Đăng nhập; email quản trị được chuyển sang `/quan-tri`. Token quản trị hạn 8 giờ, chỉ gọi được nhóm `/api/admin`; token người chơi gọi nhóm này nhận `403 NOT_ADMIN`.
+- **Tạo tài khoản quản trị:** tự tạo khi khởi động từ `ADMIN_EMAIL` / `ADMIN_PASSWORD` trong `.env` (chỉ tạo nếu email chưa có, không bao giờ đổi mật khẩu tài khoản đã có), hoặc bằng lệnh `npm run admin -- create-admin` ([DEPLOY.md](DEPLOY.md) mục 10.2).
+- **Trang quản trị `/quan-tri`** ([UI.md](UI.md) mục 3.10):
+  - **Tổng quan:** số người dùng (tách tài khoản thử), kèo sắp diễn ra / đang bị ẩn, số kèo có báo cáo chờ xử lý.
+  - **Báo cáo:** báo cáo gom theo kèo, kèm chủ kèo và lịch sử đăng kèo của chủ kèo; Khôi phục / Ẩn hẳn kèo; Chấp nhận / Bác bỏ phản hồi điểm danh.
+  - **Người dùng:** tìm theo email / tên, lọc tài khoản bị khóa, 20 người mỗi trang; trang chi tiết có Khóa / Mở khóa.
+  - **Nhật ký:** mọi thao tác của quản trị viên (ai, lúc nào, lý do).
+  - **Số liệu nghiên cứu (US-22):** chọn khoảng ngày, xem H1 – H3 so với ngưỡng, tải file zip đã ẩn danh như lệnh `export:research`.
+- Mọi thao tác ghi bắt buộc nhập lý do và được lưu vào `adminactions` (người làm là email quản trị). Lệnh `npm run admin` vẫn dùng được như trước.
+
+### 9.2 Thay đổi có thể ảnh hưởng người dùng và máy chủ
+
+- Thêm collection `admins` (Mongoose tự tạo, không cần lệnh chuyển dữ liệu); `adminactions` thêm trường `actor`.
+- `POST /api/auth/login` trả thêm `role` (`user` hoặc `admin`); ứng dụng người chơi không cần đổi.
+- `.env` thêm biến không bắt buộc `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_DISPLAY_NAME`. Xóa `ADMIN_PASSWORD` khỏi `.env` sau lần khởi động đầu tiên đã tạo xong tài khoản.
+- Giao diện quản trị là gói tải sau riêng (7,7 KB JS + 1,4 KB CSS gzip), người chơi không tải gói này.
+- Máy phát triển: `npm run seed:demo` nay xóa cả báo cáo và đánh giá trình độ của kèo mẫu cũ, nên Tổng quan không còn đếm báo cáo của kèo đã bị xóa.
+
+### 9.3 Kết quả test tự động (09/12/2026)
+
+| Phần | Kết quả |
+|---|---|
+| Backend | 42 / 42 bộ, **357 / 357 test đạt**, coverage dòng 98,1% |
+| Frontend | 22 / 22 file, **122 / 122 test đạt** |
+| E2E | 15 / 15 luồng, **260 / 260 bước đạt** |
+| Thư viện | 0 lỗ hổng (`npm audit --omit=dev`, backend và frontend) |
+| Gói JS chính | 107,9 KB gzip (ngưỡng ≤ 150 KB) |
+
+### 9.4 Tự nghiệm thu theo user story
+
+| Story | Mức | Test tự động | E2E | Kết quả |
+|---|---|---|---|---|
+| US-26 Quản trị (trang web) | S | `admin/admin-web.test.js`, `admin/admin-account.test.js`, `AdminReportsPage.test.tsx`, `AdminUsersPage.test.tsx`, `AdminApp.test.tsx` | 15 (16 bước) | **Đạt** (tự động) |
+| US-22 Xuất số liệu (trên web) | M | `admin/admin-dashboard.test.js`, `AdminResearchPage.test.tsx`, `adminResearch.test.ts` | 15 | **Đạt** (tự động) |
+
+### 9.5 Kiểm tra tay (trên production, sau khi deploy v1.4.0)
+
+Kết quả chỉ ghi sau khi sinh viên tự làm trên thiết bị.
+
+| Mã | Bước | Kết quả mong đợi | Điện thoại | Máy tính |
+|---|---|---|---|---|
+| K24 | Điền `ADMIN_EMAIL`, `ADMIN_PASSWORD` vào `.env` trên máy chủ, deploy, rồi đăng nhập bằng email đó ở trang Đăng nhập | Log khởi động báo đã tạo tài khoản quản trị; đăng nhập xong vào thẳng `/quan-tri`, không thấy giao diện người chơi | | |
+| K25 | Ba tài khoản báo cáo một kèo; quản trị viên mở Báo cáo, bấm Khôi phục kèo và ghi lý do | Kèo hiện ở Báo cáo với nhãn tạm ẩn; khôi phục xong kèo hiện lại ở Tìm kèo; Nhật ký có dòng vừa làm | | |
+| K26 | Quản trị viên khóa tài khoản C ở trang Người dùng, C tải lại trang; sau đó mở khóa | C bị đăng xuất, đăng nhập báo tài khoản bị khóa; mở khóa xong đăng nhập được | | |
+| K27 | Mở Số liệu nghiên cứu, chọn khoảng ngày, bấm Xem số liệu rồi Tải file zip | Hiện H1 – H3 (hoặc "chưa đủ dữ liệu"); file zip mở được, không có tên, email, số điện thoại | | |

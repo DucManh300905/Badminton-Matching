@@ -103,7 +103,8 @@ git switch develop
 | M5 (15/12/2026) | `v1.0.0` | Hoàn thành dự án: xuất số liệu nghiên cứu, số liên hệ của kèo, bộ lọc gọn, E2E trong repo; ghi chú phát hành và tự nghiệm thu ở [RELEASE.md](RELEASE.md) mục 4, 5 | Đã gắn (03/12/2026) |
 | — (03/12/2026) | `v1.1.0` | Chống đăng kèo hàng loạt, chi tiêu theo tháng, báo rời kèo sát giờ ([RELEASE.md](RELEASE.md) mục 6) | Đã gắn (03/12/2026) |
 | — (08/12/2026) | `v1.2.0` | Giao diện mới cho mọi màn hình ([RELEASE.md](RELEASE.md) mục 7) | Đã gắn (08/12/2026) |
-| — (09/12/2026) | `v1.3.0` | Phản hồi điểm danh, báo cáo kèo giả, lệnh quản trị, độ tin cậy, hạn chế tham gia, đánh giá trình độ ([RELEASE.md](RELEASE.md) mục 8) | Chờ gắn |
+| — (09/12/2026) | `v1.3.0` | Phản hồi điểm danh, báo cáo kèo giả, lệnh quản trị, độ tin cậy, hạn chế tham gia, đánh giá trình độ ([RELEASE.md](RELEASE.md) mục 8) | Đã gắn (09/12/2026) |
+| — (09/12/2026) | `v1.4.0` | Trang quản trị trên web: tài khoản quản trị riêng, Tổng quan, Báo cáo, Người dùng, Nhật ký, Số liệu nghiên cứu ([RELEASE.md](RELEASE.md) mục 9) | Chờ gắn |
 | A1 (18/01/2027) | `mobile-v0.1.0` | Bản thử app di động Android (giai đoạn 2) | |
 
 Số phiên bản theo SemVer `MAJOR.MINOR.PATCH`. Khi phát hành, cập nhật `version` trong `backend/package.json`, `frontend/package.json` và `APP_VERSION` trong `frontend/src/utils/constants.ts` (hiện ở footer mọi trang).
