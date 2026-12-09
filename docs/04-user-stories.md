@@ -1,7 +1,7 @@
 # User stories và use case — Badminton Matching
 
 **Sinh viên thực hiện:** An Đức Mạnh – MSSV 23110310 · Đồ án cá nhân
-Phiên bản 2.14 – 08/12/2026 (theo Charter 2.0) · Mã WBS: **2.4.1** (product backlog). Phạm vi và mức ưu tiên lấy từ [Charter](01-project-charter.md) mục 5; quy tắc nghiệp vụ BR-xx và chức năng F-xx ở [project.md](project.md).
+Phiên bản 2.15 – 09/12/2026 (theo Charter 2.0) · Mã WBS: **2.4.1** (product backlog). Phạm vi và mức ưu tiên lấy từ [Charter](01-project-charter.md) mục 5; quy tắc nghiệp vụ BR-xx và chức năng F-xx ở [project.md](project.md).
 
 ## 1. Cách đọc
 
@@ -17,7 +17,7 @@ Phiên bản 2.14 – 08/12/2026 (theo Charter 2.0) · Mã WBS: **2.4.1** (produ
 | **Người chơi vãng lai** | Đã đăng nhập; chơi 1–3 buổi / tuần, không có nhóm cố định | Tìm kèo đúng khu vực, đúng giờ, **đúng trình độ**; biết chắc mình có chỗ |
 | **Chủ kèo** | Người chơi đã thuê sân và cần thêm người (thường thiếu 1–4 người, sát giờ) | Đăng tuyển nhanh, không phải gõ lại bài đã viết trên Facebook; biết ai đã nhận chỗ nam / nữ |
 | **Người nghiên cứu** | Sinh viên thực hiện đồ án | Có số liệu sạch để trả lời RQ1–RQ3 |
-| **Quản trị viên** | Trong thời gian đồ án, chính là người nghiên cứu | Xử lý kèo bị báo cáo, khóa tài khoản vi phạm (E8) |
+| **Quản trị viên** | Trong thời gian đồ án, chính là người nghiên cứu. Tài khoản riêng, không phải người chơi; đăng nhập ở cùng trang rồi vào giao diện quản trị `/quan-tri` (WBS 4.20) | Xử lý kèo bị báo cáo, khóa tài khoản vi phạm (E8); tải số liệu thử nghiệm |
 
 ## 3. Danh sách user story
 
@@ -76,7 +76,7 @@ Ngày 28/11/2026 bỏ thông báo email ([PLAN.md](PLAN.md) mục 4): dự án s
 
 | Mã | User story | AC | Mức | Liên kết | Trạng thái |
 |---|---|---|:-:|---|---|
-| US-22 | Là **người nghiên cứu**, tôi muốn xuất số liệu kèo trong thời gian thử nghiệm để kiểm định H3 (≥ 60% kèo đủ người trước giờ chơi). | Mỗi kèo có thời điểm đăng, giờ chơi, trạng thái, số chỗ, thời điểm từng người tham gia; xuất ra CSV không chứa email hay tên; loại tài khoản thử (`@smoke.local`). | M | RQ3, WBS 6.3 | Xong (28/11: nhật ký sự kiện của kèo; 29/11: lệnh `npm run export:research` xuất CSV ẩn danh + `summary.txt` H1–H3, xem [DEPLOY.md](DEPLOY.md) mục 9) |
+| US-22 | Là **người nghiên cứu**, tôi muốn xuất số liệu kèo trong thời gian thử nghiệm để kiểm định H3 (≥ 60% kèo đủ người trước giờ chơi). | Mỗi kèo có thời điểm đăng, giờ chơi, trạng thái, số chỗ, thời điểm từng người tham gia; xuất ra CSV không chứa email hay tên; loại tài khoản thử (`@smoke.local`). | M | RQ3, WBS 6.3 | Xong (28/11: nhật ký sự kiện của kèo; 29/11: lệnh `npm run export:research` xuất CSV ẩn danh + `summary.txt` H1–H3, xem [DEPLOY.md](DEPLOY.md) mục 9; 09/12: xem H1–H3 và tải zip ngay ở trang quản trị, WBS 4.20) |
 
 ### E8 — Chống spam và kèo giả
 
@@ -86,7 +86,7 @@ Nền tảng mở cho mọi người đăng kèo nên có thể bị: đăng hà
 |---|---|---|:-:|---|---|
 | US-24 | Là **người chơi**, tôi muốn hệ thống chặn việc đăng kèo hàng loạt để danh sách không bị ngập kèo rác. | Mỗi tài khoản tối đa **3 kèo đang mở** và **5 kèo / ngày**; không cho đăng kèo **trùng** (cùng người, cùng sân, giờ bắt đầu cách nhau dưới 1 giờ); vượt giới hạn báo rõ lý do bằng tiếng Việt; giới hạn tạo tài khoản 10 / giờ / IP (đã có). | S | Quy tắc mới (BR-19) | Xong (03/12/2026, BR-19) |
 | US-25 | Là **người chơi**, tôi muốn báo cáo một kèo có dấu hiệu giả để quản trị viên kiểm tra. | Nút "Báo cáo" ở trang chi tiết, chọn lý do (kèo giả / sai thông tin / quảng cáo / lừa đảo, thu tiền trước) và ghi chú ngắn; mỗi người báo một kèo một lần; kèo bị **3 người khác nhau** báo cáo thì **tạm ẩn** khỏi danh sách cho tới khi quản trị viên xem; chủ kèo không thấy ai đã báo cáo. | S | Quy tắc mới (BR-20) | Xong (08/12/2026; báo "Kèo không diễn ra" của US-28 cũng tính vào ngưỡng 3 người; kèo tạm ẩn vẫn mở được bằng đường dẫn nhưng không tham gia được; quản trị viên khôi phục ở US-26) |
-| US-26 | Là **quản trị viên**, tôi muốn xem danh sách kèo bị báo cáo, ẩn kèo vi phạm và khóa tài khoản đăng kèo giả. | Danh sách báo cáo mới nhất trước, kèm lý do và lịch sử của chủ kèo; ẩn hoặc khôi phục kèo; khóa tài khoản thì mọi phiên đăng nhập cũ hết hiệu lực ngay (dùng `tokenVersion` sẵn có) và không đăng nhập lại được; mọi thao tác được ghi lại (ai, lúc nào, lý do). Bản tối thiểu: lệnh quản trị chạy trên máy chủ. | S | Vai trò mới | Xong (08/12/2026; lệnh `npm run admin` trên máy chủ, [DEPLOY.md](DEPLOY.md) mục 10; xử lý cả phản hồi điểm danh của US-28; khóa tài khoản thì ẩn luôn kèo sắp tới của người đó) |
+| US-26 | Là **quản trị viên**, tôi muốn xem danh sách kèo bị báo cáo, ẩn kèo vi phạm và khóa tài khoản đăng kèo giả. | Danh sách báo cáo mới nhất trước, kèm lý do và lịch sử của chủ kèo; ẩn hoặc khôi phục kèo; khóa tài khoản thì mọi phiên đăng nhập cũ hết hiệu lực ngay (dùng `tokenVersion` sẵn có) và không đăng nhập lại được; mọi thao tác được ghi lại (ai, lúc nào, lý do). Bản tối thiểu: lệnh quản trị chạy trên máy chủ. **Bổ sung 09/12/2026 (WBS 4.20):** tài khoản quản trị tách khỏi người chơi, đăng nhập ở cùng trang và tự chuyển sang giao diện quản trị riêng (không có tính năng người chơi); làm được mọi việc trên trên web, mỗi thao tác bắt buộc ghi lý do; tìm và lọc tài khoản; xem nhật ký. | S | Vai trò mới | Xong (08/12/2026; lệnh `npm run admin` trên máy chủ, [DEPLOY.md](DEPLOY.md) mục 10; xử lý cả phản hồi điểm danh của US-28; khóa tài khoản thì ẩn luôn kèo sắp tới của người đó. 09/12/2026: trang quản trị `/quan-tri`, WBS 4.20) |
 | US-27 | Là **người chơi**, tôi muốn chỉ tài khoản đã xác minh email mới được đăng kèo để giảm tài khoản ảo. | Đăng ký xong nhận email chứa link xác minh (hết hạn sau 24 giờ); chưa xác minh vẫn xem và tham gia được nhưng không đăng kèo được. | C | Cần F8 (email) | Chưa |
 
 ### E9 — Người chơi nhận chỗ nhưng không đến (bùng kèo)
@@ -185,6 +185,7 @@ flowchart LR
     NguoiChoi --- UC10
     ChuKeo --- UC11
     QuanTri --- UC12
+    QuanTri --- UC09
     NguoiChoi --- UC13
     ChuKeo --- UC13
     ChuKeo --- UC14
@@ -226,6 +227,17 @@ flowchart LR
 | Luồng phụ | 2a. Người khác gọi API hủy: 403 `NOT_AUTHOR`. 2b. Kèo đã bắt đầu: 409 `POST_STARTED`. |
 | Story | US-17 |
 
+**UC-12 Xử lý báo cáo, khóa tài khoản**
+
+| Mục | Nội dung |
+|---|---|
+| Tác nhân | Quản trị viên |
+| Tiền điều kiện | Có tài khoản quản trị (tạo từ `.env` hoặc lệnh `create-admin`); đã đăng nhập ở trang đăng nhập chung và được chuyển sang `/quan-tri` |
+| Luồng chính | 1. Mở "Báo cáo": danh sách kèo có báo cáo đang chờ, kèm lý do, người báo, chủ kèo và lịch sử của chủ kèo. 2. Chọn "Khôi phục kèo" (báo cáo sai) hoặc "Ẩn hẳn kèo" (vi phạm), ghi lý do, xác nhận. 3. Hệ thống đổi trạng thái ẩn của kèo, đóng các báo cáo đang chờ, ghi nhật ký (người làm, lúc nào, lý do) trong cùng transaction. 4. Nếu chủ kèo đăng kèo giả nhiều lần: bấm tên chủ kèo → "Khóa tài khoản", ghi lý do; mọi phiên của người đó hết hiệu lực ngay, kèo sắp diễn ra của họ bị ẩn. |
+| Luồng phụ | 2a. Phản hồi điểm danh (US-28): "Chấp nhận" ghi lại người đó "Có đến"; "Bác bỏ" giữ nguyên vắng. 2b. Không ghi lý do: báo "Hãy ghi lý do.", không gửi. 3a. Người khác vừa xử lý xong: báo nguyên câu của máy chủ (vd "Kèo này không bị ẩn"). 4a. Mở khóa: đăng nhập lại được, kèo đã ẩn không tự hiện lại. |
+| Hậu điều kiện | Thao tác nằm trong mục "Nhật ký", không sửa, không xóa được. |
+| Story | US-26 (cùng lệnh `npm run admin` trên máy chủ) |
+
 ## 6. Lịch sử thay đổi
 
 | Ngày | Thay đổi |
@@ -248,3 +260,4 @@ flowchart LR
 | 08/12/2026 | 2.12: US-29 xong (độ tin cậy cho người trong kèo và ở Hồ sơ) |
 | 08/12/2026 | 2.13: US-30 xong (BR-21: vắng 2 lần trong 30 ngày thì tạm không tham gia kèo mới 7 ngày) |
 | 08/12/2026 | 2.14: US-21 xong, thu hẹp còn đánh giá trình độ (phần "có đến không" trùng điểm danh US-28) |
+| 09/12/2026 | 2.15: US-26 thêm trang quản trị trên web (tài khoản quản trị riêng, đăng nhập chung trang); US-22 tải số liệu ở trang quản trị (WBS 4.20) |

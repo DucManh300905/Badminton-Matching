@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { authApi } from '../api/auth';
-import { tokenStore, UNAUTHORIZED_EVENT } from '../api/client';
+import { adminTokenStore, tokenStore, UNAUTHORIZED_EVENT } from '../api/client';
 import { usersApi } from '../api/users';
 import type { RegisterInput, User } from '../types';
 
@@ -13,7 +13,8 @@ interface AuthState {
   clearNotice: () => void;
   /** true ngay sau khi người dùng TỰ bấm đăng xuất → trang cần đăng nhập chuyển về trang chủ, không sang trang Đăng nhập */
   justLoggedOut: boolean;
-  login: (email: string, password: string) => Promise<void>;
+  /** Trả về loại tài khoản: 'admin' → trang gọi chuyển sang /quan-tri */
+  login: (email: string, password: string) => Promise<'user' | 'admin'>;
   register: (input: RegisterInput) => Promise<void>;
   logout: () => void;
   /** Cập nhật user sau khi sửa hồ sơ */
@@ -52,10 +53,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = useCallback(async (email: string, password: string) => {
     const result = await authApi.login(email, password);
-    tokenStore.set(result.token);
-    setUser(result.user);
     setNotice(null);
     setJustLoggedOut(false);
+    // Quản trị viên (WBS 4.20): chỉ giữ token quản trị, không đăng nhập vào phần người chơi
+    if (result.role === 'admin') {
+      tokenStore.clear();
+      setUser(null);
+      adminTokenStore.set(result.token);
+      return 'admin';
+    }
+    adminTokenStore.clear();
+    tokenStore.set(result.token);
+    setUser(result.user);
+    return 'user';
   }, []);
 
   const register = useCallback(async (input: RegisterInput) => {

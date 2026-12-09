@@ -1,0 +1,470 @@
+/*
+ * Giao diện quản trị (WBS 4.20): chỉ nạp cùng phần quản trị (tải sau), không vào gói chính.
+ * - Dưới 1024px: thanh điều hướng nằm ngang trên đầu.
+ * - Từ 1024px: thanh trái cố định, nội dung rộng hơn phần người chơi để đọc bảng số liệu.
+ */
+
+.admin {
+  min-height: 100vh;
+  background: var(--color-bg);
+}
+
+.admin-boot {
+  max-width: 480px;
+  margin: var(--space-10) auto;
+  padding: 0 var(--space-4);
+}
+
+/* ── Thanh điều hướng ── */
+.admin__side {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-surface);
+}
+
+.admin__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800;
+  color: var(--color-heading);
+}
+
+.admin__brand small {
+  display: block;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+.admin__nav {
+  display: flex;
+  order: 3;
+  flex-basis: 100%;
+  gap: var(--space-1);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.admin__link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.admin__link:hover {
+  background: var(--color-surface-2);
+}
+
+.admin__link--active,
+.admin__link--active:hover {
+  background: var(--color-strong);
+  color: var(--color-on-strong);
+}
+
+.admin__foot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+.admin__who {
+  display: none;
+}
+
+.admin__version {
+  display: none;
+}
+
+/* ── Nội dung ── */
+.admin__main {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-4) var(--space-10);
+}
+
+.admin__header {
+  margin-bottom: var(--space-4);
+}
+
+.admin__header h1 {
+  font-size: var(--text-xl);
+}
+
+.admin__sub {
+  margin-top: 4px;
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+
+.admin__stack {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.admin__stack .stats {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+
+/* ── Số liệu nghiên cứu ── */
+.admin-range {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.admin-range__field {
+  display: grid;
+  gap: 4px;
+  min-width: 160px;
+}
+
+.admin-research__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.admin-checks {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-check {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-3);
+  border-radius: var(--r-control);
+  background: var(--color-surface-2);
+}
+
+.admin-check__main {
+  display: grid;
+  gap: 2px;
+}
+
+.admin-check__side {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.admin-check__target {
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+
+.admin-verdict--pass {
+  background: var(--color-primary-soft);
+  color: var(--color-primary-ink);
+}
+
+.admin-verdict--fail {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+.admin-verdict--nodata {
+  background: var(--color-surface);
+  color: var(--color-muted);
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.admin-table th,
+.admin-table td {
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--color-line);
+  text-align: left;
+}
+
+.admin-table th:last-child,
+.admin-table td:last-child {
+  text-align: right;
+}
+
+.admin-table th {
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+
+.admin-summary {
+  margin-top: var(--space-3);
+}
+
+.admin-summary summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.admin-summary pre {
+  overflow-x: auto;
+  margin-top: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--r-control);
+  background: var(--color-surface-2);
+  font-size: 13px;
+  white-space: pre-wrap;
+}
+
+/* ── Báo cáo, Người dùng, Nhật ký ── */
+.admin__muted {
+  color: var(--color-muted);
+}
+
+.admin-empty {
+  padding: var(--space-4) 0;
+  color: var(--color-muted);
+}
+
+.admin-toggle {
+  display: flex;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.admin-range__grow {
+  flex: 1 1 240px;
+}
+
+.admin-check-inline {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+}
+
+.admin-badge {
+  margin-left: var(--space-2);
+  background: var(--color-surface-2);
+  color: var(--color-muted);
+}
+
+.admin-badge--warn {
+  background: var(--color-warn-soft);
+  color: var(--color-warn);
+}
+
+.admin-badge--danger {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+.admin-report__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.admin-report__title {
+  font-size: var(--text-md);
+  font-weight: 700;
+}
+
+.admin-report__host {
+  display: grid;
+  gap: 2px;
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-line);
+}
+
+.admin-report__list {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-report__item {
+  padding: var(--space-3);
+  border-radius: var(--r-control);
+  background: var(--color-surface-2);
+}
+
+.admin-report__note {
+  margin-top: 4px;
+  font-style: italic;
+}
+
+.admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.reason-form {
+  display: grid;
+  flex: 1 1 100%;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--color-line);
+  border-radius: var(--r-control);
+  background: var(--color-surface);
+}
+
+.reason-form__warning {
+  font-size: var(--text-sm);
+  color: var(--color-warn);
+}
+
+.reason-form__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.admin-table-wrap {
+  overflow-x: auto;
+}
+
+.admin-table td {
+  vertical-align: top;
+}
+
+.admin-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.admin-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.admin-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+}
+
+.admin-facts dt {
+  color: var(--color-muted);
+}
+
+.admin-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.admin-log {
+  display: grid;
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.admin-log__row {
+  display: grid;
+  gap: 2px;
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.admin-log__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+/* ── Máy tính ── */
+@media (min-width: 1024px) {
+  .admin {
+    padding-left: var(--rail-width);
+  }
+
+  .admin__side {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    width: var(--rail-width);
+    padding: var(--space-5) 14px;
+    border-right: 1px solid var(--color-line);
+    border-bottom: 0;
+  }
+
+  .admin__brand {
+    padding: 0 6px var(--space-5);
+  }
+
+  .admin__nav {
+    flex-direction: column;
+    order: 0;
+    flex-basis: auto;
+  }
+
+  .admin__foot {
+    flex-direction: column;
+    align-items: stretch;
+    margin: auto 0 0;
+  }
+
+  .admin__who {
+    display: grid;
+    gap: 2px;
+    padding: 0 12px var(--space-2);
+    font-size: var(--text-sm);
+    overflow-wrap: anywhere;
+  }
+
+  .admin__who span {
+    color: var(--color-muted);
+  }
+
+  .admin__version {
+    display: block;
+    padding: var(--space-2) 12px 0;
+    font-size: var(--text-xs);
+    color: var(--color-muted);
+  }
+
+  .admin__main {
+    padding-top: var(--space-6);
+  }
+}

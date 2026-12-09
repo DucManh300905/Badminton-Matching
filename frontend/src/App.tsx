@@ -1,5 +1,6 @@
 import { lazy, Suspense, type ComponentType, type ReactNode } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router';
+import { adminTokenStore } from './api/client';
 import Layout from './components/Layout';
 import RequireAuth from './components/RequireAuth';
 import { Spinner } from './components/ui';
@@ -19,6 +20,8 @@ const ChatPage = lazy(() => import('./pages/ChatPage'));
 const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage'));
 const InvoicePage = lazy(() => import('./pages/InvoicePage'));
 const ShuttleStockPage = lazy(() => import('./pages/ShuttleStockPage'));
+// Giao diện quản trị tách riêng một gói (WBS 4.20)
+const AdminApp = lazy(() => import('./admin/AdminApp'));
 
 const authed = (page: ReactNode) => <RequireAuth>{page}</RequireAuth>;
 const later = (Page: ComponentType) => (
@@ -33,10 +36,16 @@ function OldMyPosts() {
   return <Navigate to={`/lich-su${search}`} replace />;
 }
 
+/** Đang đăng nhập quản trị thì không vào phần người chơi (kể cả trang đăng nhập) */
+function UserArea() {
+  return adminTokenStore.get() ? <Navigate to="/quan-tri" replace /> : <Layout />;
+}
+
 export default function App() {
   return (
     <Routes>
-      <Route element={<Layout />}>
+      <Route path="quan-tri/*" element={later(AdminApp)} />
+      <Route element={<UserArea />}>
         <Route index element={<HomePage />} />
         <Route path="keo/moi" element={authed(<PostNewPage />)} />
         <Route path="keo/:id" element={<PostDetailPage />} />

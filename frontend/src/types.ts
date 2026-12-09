@@ -30,6 +30,128 @@ export interface AuthResult {
   user: User;
 }
 
+/** Tài khoản quản trị (WBS 4.20): tách khỏi người chơi */
+export interface AdminProfile {
+  id: string;
+  email: string;
+  displayName: string;
+}
+
+/** Tổng quan trang quản trị: người dùng gồm cả tài khoản demo / thử (đếm riêng ở `test`) */
+export interface AdminOverview {
+  users: { total: number; test: number; newThisWeek: number; locked: number };
+  posts: { upcoming: number; playedThisWeek: number; createdThisWeek: number; hidden: number };
+  reports: { openPosts: number };
+  generatedAt: string;
+}
+
+/** Số liệu nghiên cứu H1–H3 (cùng cách tính với lệnh export:research, US-22) */
+export interface ResearchMetrics {
+  h1: { posts: number; unevenPosts: number; share: number | null; people: number; meanAbsDiff: number | null };
+  h2: { payers: number; onTime: number; share: number | null; posts: number; fullyPaid: number; medianHours: number | null };
+  h3: { posts: number; full: number; share: number | null; postsNotCancelled: number; shareNotCancelled: number | null };
+}
+
+export interface ResearchSummary {
+  from: string;
+  to: string;
+  posts: number;
+  excludedPosts: number;
+  metrics: ResearchMetrics;
+  thresholds: { h1Share: number; h1Diff: number; h2Share: number; h2MedianHours: number; h3Share: number };
+  files: { name: string; rows: number }[];
+  summary: string;
+}
+
+// ── Báo cáo, người dùng, nhật ký trên trang quản trị (US-26 trên web) ──
+
+export type AdminReportType = 'post_report' | 'not_happened' | 'attendance_dispute';
+export type AdminResolution = 'restored' | 'removed' | 'accepted' | 'rejected';
+
+/** Lịch sử đăng kèo của một tài khoản */
+export interface HostHistory {
+  posts: number;
+  cancelled: number;
+  reported: number;
+  hidden: number;
+}
+
+/** Các báo cáo của một kèo, kèm chủ kèo */
+export interface AdminReportGroup {
+  post: {
+    id: string;
+    courtName: string;
+    district: string;
+    startsAt: string;
+    status: PostStatus;
+    hiddenBy: 'reports' | 'admin' | null;
+  };
+  host: { id: string; displayName: string; email: string | null; locked: boolean; history: HostHistory };
+  reports: {
+    id: string;
+    type: AdminReportType;
+    reason: ReportReason | null;
+    note: string;
+    status: 'open' | 'resolved';
+    resolution: AdminResolution | null;
+    reporter: { displayName: string; email: string | null };
+    at: string;
+  }[];
+}
+
+export interface AdminUserRow {
+  id: string;
+  email: string;
+  displayName: string;
+  createdAt: string;
+  lockedAt: string | null;
+  /** Tài khoản demo / thử (không tính vào số liệu nghiên cứu) */
+  test: boolean;
+  history: HostHistory;
+}
+
+export interface AdminUserPage {
+  total: number;
+  page: number;
+  limit: number;
+  items: AdminUserRow[];
+}
+
+export interface AdminUserDetail extends AdminUserRow {
+  posts: { id: string; courtName: string; startsAt: string; status: PostStatus; hiddenBy: 'reports' | 'admin' | null }[];
+}
+
+export type AdminActionType =
+  | 'restore_post'
+  | 'hide_post'
+  | 'lock_user'
+  | 'unlock_user'
+  | 'accept_dispute'
+  | 'reject_dispute'
+  | 'create_admin'
+  | 'reset_admin_password'
+  | 'remove_admin'
+  | 'export_research';
+
+export interface AdminActionRow {
+  id: string;
+  action: AdminActionType;
+  /** Người làm: email tài khoản quản trị, hoặc tên người chạy lệnh trên máy chủ */
+  by: string;
+  reason: string;
+  post: string | null;
+  /** Email tài khoản người chơi bị tác động */
+  user: string | null;
+  report: string | null;
+  /** Email tài khoản quản trị bị tác động */
+  admin: string | null;
+  meta: Record<string, unknown> | null;
+  at: string;
+}
+
+/** Trang đăng nhập chung: email quản trị trả role 'admin' */
+export type LoginResult = ({ role: 'user' } & AuthResult) | { role: 'admin'; token: string; admin: AdminProfile };
+
 export interface SlotNeed {
   male: number;
   female: number;

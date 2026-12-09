@@ -3,7 +3,7 @@
 **Sinh viên thực hiện:** An Đức Mạnh – MSSV 23110310 · Đồ án cá nhân
 Phiên bản 2.0 – 24/11/2026 (theo Charter 2.0) · Phương pháp: phân rã theo **giai đoạn → gói công việc**. Mỗi gói công việc có sản phẩm đầu ra, ước lượng công và mức ưu tiên rõ ràng.
 
-**Lộ trình 2 giai đoạn:** giai đoạn 1 là **ứng dụng web** (phạm vi đồ án, mục 1–4 của tài liệu này, 328 giờ công, **hạn hoàn thành 15/12/2026** ở mốc M5). Giai đoạn 2 là **app di động**, làm sau khi bảo vệ (mục 5), không tính vào khối lượng đồ án.
+**Lộ trình 2 giai đoạn:** giai đoạn 1 là **ứng dụng web** (phạm vi đồ án, mục 1–4 của tài liệu này, 345 giờ công, **hạn hoàn thành 15/12/2026** ở mốc M5). Giai đoạn 2 là **app di động**, làm sau khi bảo vệ (mục 5), không tính vào khối lượng đồ án.
 
 **Ưu tiên (MoSCoW):** M = Must · S = Should · C = Could (chỉ làm nếu còn thời gian)
 **Trạng thái:** Xong · Đang làm · Chưa (chưa bắt đầu)
@@ -38,7 +38,7 @@ Bản vẽ gốc chỉnh sửa được: [diagrams/wbs-tong-quan.drawio](diagram
 | 3.2 | Thiết kế CSDL (MongoDB collections, index) | `docs/database.md` | M | 4 | 3.1 | Xong |
 | 3.3 | Đặc tả API (endpoint, định dạng response, mã lỗi) | `docs/API.md` | M | 4 | 3.1 | Xong |
 | 3.4 | Wireframe các màn hình chính (từ giao diện đã làm): ảnh chụp giao diện thật, sơ đồ điều hướng | [UI.md](UI.md), ảnh `docs/ui/` (chụp tự động `e2e/chup-man-hinh.cjs`) | M | 3 | 4.5.1, 4.5.2 | Xong (03/12) |
-| **4** | **PHÁT TRIỂN** | | | **172** | | |
+| **4** | **PHÁT TRIỂN** | | | **199** | | |
 | 4.1.1 | Khởi tạo repo, cấu trúc mã nguồn | Repo + TypeScript + Vitest | M | 2 | – | Xong |
 | 4.1.2 | Cấu hình CI (GitHub Actions) + quy ước Git/PR | `.github/workflows/ci.yml`, `docs/GIT.md` | M | 2 | 4.1.1 | Xong |
 | 4.1.3 | Khung dự án + môi trường chạy thật (máy chủ Ubuntu: Nginx, PM2, MongoDB; [DEPLOY.md](DEPLOY.md)) | Ứng dụng chạy được ở local và trên máy chủ | M | 3 | 3.1 | Xong |
@@ -68,10 +68,11 @@ Bản vẽ gốc chỉnh sửa được: [diagrams/wbs-tong-quan.drawio](diagram
 | 4.16 | **Số liên hệ của từng kèo**: ô số khi đăng kèo (điền sẵn từ hồ sơ, đổi được), sửa ở trang chi tiết; mời thêm số khi tham gia; nút gọi trong chat riêng, Lịch sử; số trên hóa đơn | Trường `contactPhone`, `PATCH /posts/:id/contact-phone`, `ContactPhone.tsx` (US-43) | S | 3 | 4.15 | Xong |
 | 4.17 | **Trang Tìm kèo gọn hơn**: ô tìm tên sân / địa chỉ; mọi bộ lọc (ngày, khu vực, hợp trình độ) gom vào nút "Bộ lọc" (bảng trượt từ đáy trên điện thoại, xổ xuống trên máy tính, bấm "Áp dụng" mới lọc); nhãn bộ lọc đang bật có dấu × | `FilterPanel.tsx`, `utils/postFilter.ts` (US-07) | S | 3 | 4.15 | Xong |
 | 4.18 | **Chống đăng kèo hàng loạt** (BR-19: 3 kèo chưa diễn ra, 5 kèo / ngày, chặn kèo trùng) và **báo rời kèo sát giờ** (tin tự động trong nhóm chat, danh sách cho chủ kèo) | `assertPostLimits`, `lateLeaveNotice` (US-24, US-31) | S | 4 | 4.4.2, 4.13 | Xong (03/12) |
+| 4.20 | **Trang quản trị**: tài khoản quản trị tách riêng (bảng `admins`, token riêng 8 giờ), đăng nhập chung trang với người chơi, tạo từ `.env` hoặc lệnh; giao diện riêng `/quan-tri` gồm Tổng quan, Báo cáo (khôi phục / ẩn kèo, xử lý phản hồi điểm danh), Người dùng (tìm, khóa / mở khóa), Nhật ký, Số liệu nghiên cứu (xem H1–H3, tải zip) | `modules/admin/*`, `frontend/src/admin/*`, API `/api/admin/*`, E2E luồng 15 (US-26, US-22) | S | 17 | 4.7, 6.3 | Xong (09/12) |
 | **5** | **KIỂM THỬ & ĐÁNH GIÁ** | | | **28** | | |
 | 5.1 | Unit test (liên tục, coverage ≥ 80%) | `backend/tests/` (Jest), test frontend (Vitest) | M | 12 | 4.1.2 | Đang làm |
 | 5.2 | Integration / API test | Jest + Supertest + MongoDB trong RAM | M | 6 | 4.4.2 | Xong |
-| 5.3 | E2E test cho 3 luồng chính (đăng, tìm, tham gia); thực tế làm 10 luồng | Thư mục `e2e/` (Puppeteer + Chrome), [TEST-REPORT.md](TEST-REPORT.md) | S | 5 | 4.5.2 | Xong (03/12) |
+| 5.3 | E2E test cho 3 luồng chính (đăng, tìm, tham gia); thực tế làm 15 luồng | Thư mục `e2e/` (Puppeteer + Chrome), [TEST-REPORT.md](TEST-REPORT.md) | S | 5 | 4.5.2 | Xong (03/12) |
 | 5.5 | Usability test luồng đăng kèo, chia tiền theo khoản, thu tiền (≥ 8 người) | Tỉ lệ hoàn thành nhiệm vụ, thời gian, điểm SUS | M | 5 | 4.8.2 | Chưa |
 | **6** | **TRIỂN KHAI & PILOT** | | | **22** | | |
 | 6.1 | Deploy production | URL production (D6): https://sv26.bcse-vju.com (từ 08/12/2026; trước đó sv22) | M | 3 | 4.1.3 | Xong |
@@ -81,7 +82,7 @@ Bản vẽ gốc chỉnh sửa được: [diagrams/wbs-tong-quan.drawio](diagram
 | 7.1 | Viết báo cáo đồ án | Báo cáo (D8) | M | 20 | 5.5, 6.3 | Chưa |
 | 7.2 | Slide + video demo | Slide, video (D8) | M | 6 | 6.1 | Chưa |
 | 7.3 | Bảo vệ | – | M | 3 | 7.1, 7.2 | Chưa |
-| | **TỔNG GIAI ĐOẠN 1** | | | **328** | | |
+| | **TỔNG GIAI ĐOẠN 1** | | | **345** | | |
 
 ## 3. Tổng hợp khối lượng
 
@@ -89,7 +90,7 @@ Kế hoạch điều chỉnh ngày 17/11/2026 theo **hạn hoàn thành dự án
 
 | | Giờ công |
 |---|---:|
-| Tổng giai đoạn 1 (gồm cả 4.7 Uy tín) | 328 |
+| Tổng giai đoạn 1 (gồm cả 4.7 Uy tín) | 345 |
 | Còn lại tính từ 24/11 (không tính 7.3 Bảo vệ) | ~106 |
 | Số tuần còn lại (24/11/2026 → 15/12/2026) | 3 |
 | **Trung bình cần làm** | **~35 giờ/tuần** |
@@ -118,6 +119,8 @@ Cỡ mẫu đã giảm so với kế hoạch ban đầu: khảo sát ≥ 30 ph�
 
 **Bổ sung 03/12/2026:** thêm 4.18 Chống đăng kèo hàng loạt và báo rời kèo sát giờ (4h); làm cùng 4.8.5 Lịch sử chi tiêu theo tháng; phát hành `v1.1.0`. Tổng **328 giờ**.
 
+**Bổ sung 09/12/2026:** thêm 4.20 Trang quản trị (17h) theo yêu cầu: xuất số liệu và xử lý báo cáo bằng lệnh trên máy chủ bất tiện, nên làm giao diện quản trị riêng trên web (lệnh vẫn giữ). Đã làm xong. Tổng **345 giờ**.
+
 Nếu trễ so với lịch, cắt theo thứ tự: 4.7 Uy tín. 4.6 Thông báo email đã bỏ (28/11/2026); 5.3 E2E test và 3.4 Wireframe đã xong (03/12/2026). Xem [Gantt](03-gantt.md) mục 5.
 
 Giai đoạn 2 (app di động, mục 5) **không** nằm trong khối lượng trên và **không** được bắt đầu trước mốc M5.
@@ -145,6 +148,8 @@ Giai đoạn 2 (app di động, mục 5) **không** nằm trong khối lượng 
 **4.15 Số điện thoại, "Hôm nay" thành bộ lọc.** Số di động Việt Nam 10 chữ số, `+84` tự đổi thành `0`, không bắt buộc, nhập ở Đăng ký và Hồ sơ; chỉ người cùng kèo thấy, có nút gọi và Zalo. "Hôm nay" bỏ khỏi tiện ích; trang Tìm kèo dùng chung một hàng chip lọc cho điện thoại và máy tính (chip "Chọn ngày" mở lịch khi bấm ở bất kỳ đâu trên chip, kể cả máy tính); tiện ích mặc định: Tìm kèo, Lịch sử, Kho cầu.
 
 **4.16 Số liên hệ của từng kèo.** Kèo có trường `contactPhone`: không có trường (kèo cũ) = dùng số trong hồ sơ chủ kèo; `null` = chủ kèo không để số; còn lại là số riêng của kèo. Chỉ người trong kèo thấy (như 4.15). Ô "Lưu số này vào hồ sơ" chỉ ghi khi hồ sơ chưa có số, không ghi đè. Chat riêng chỉ hiện số khi hai người còn chung một kèo chưa hủy, chưa quá 2 giờ sau giờ kết thúc, và không ai chặn ai; người kia là chủ kèo của kèo đó thì dùng số liên hệ của kèo. **Tiêu chí chấp nhận:** test API (số riêng, để trống, kèo cũ, lưu vào hồ sơ, đổi / xóa số, quyền, Lịch sử, chat riêng, bị chặn); e2e ở 390 px và 1366 px, cả chế độ tối.
+
+**4.20 Trang quản trị.** Quản trị viên không phải người chơi: tài khoản nằm ở bảng `admins` riêng, không có hồ sơ, không đăng / tham gia kèo, không có trong số liệu nghiên cứu. Đăng nhập ở cùng trang với người chơi; backend nhận ra email quản trị và trả `role: "admin"` cùng token riêng (`aud: "admin"`, 8 giờ), frontend mở giao diện `/quan-tri` (tải sau, gói riêng). Hai loại token không dùng lẫn được; một email chỉ thuộc một loại tài khoản; lỗi đăng nhập giống hệt nhau nên không dò được email nào là quản trị. Mọi thao tác ghi cần lý do và vào nhật ký `adminactions` (người làm = email quản trị); trang web và lệnh `npm run admin` dùng chung một tầng xử lý. Số liệu nghiên cứu dùng lại đúng phần tính của lệnh `export:research` (cùng mã giả), đóng gói zip trong bộ nhớ. **Tiêu chí chấp nhận:** test API (quyền, đăng nhập chung, va chạm email, từng thao tác, nội dung zip không có thông tin cá nhân); test giao diện; E2E luồng 15 ở 1366 px và 390 px.
 
 **5.1 Unit test.** Mọi logic nghiệp vụ và bộ trích xuất phải có unit test. CI chạy typecheck + test + coverage trên mỗi lần push và Pull Request. Không merge vào `main` khi CI đỏ. Backend dùng Jest + Supertest với MongoDB chạy trong RAM (dạng replica set để test được transaction); frontend dùng Vitest. Ngưỡng coverage backend: lines/functions/statements ≥ 80%, branches ≥ 70%.
 

@@ -1,6 +1,6 @@
 # Tổng quan dự án — Badminton Matching
 
-> Đồ án cá nhân: An Đức Mạnh (MSSV 23110310). Cập nhật: 08/12/2026 (bản `v1.2.0`).
+> Đồ án cá nhân: An Đức Mạnh (MSSV 23110310). Cập nhật: 09/12/2026 (sau `v1.3.0`, thêm trang quản trị WBS 4.20).
 > Tài liệu liên quan: [Charter](01-project-charter.md) · [API.md](API.md) · [database.md](database.md) · [QUALITY.md](QUALITY.md) · [TEST-REPORT.md](TEST-REPORT.md) · [RISKS.md](RISKS.md) · [GIT.md](GIT.md)
 
 ## 1. Mục tiêu và phạm vi
@@ -50,8 +50,8 @@ Bản vẽ gốc sửa được (5 trang: kiến trúc, danh sách endpoint, lu�
 | `post` | `/api/posts` | Kèo, tham gia / rời / hủy, chi phí, đã trả, điểm danh, ảnh bìa / bill / chuyển khoản, số liên hệ, nhật ký sự kiện |
 | `shuttle` | `/api/shuttles` | Kho cầu, nhập thêm, thống kê |
 | `chat` | `/api/chats`, `/api/ws` | Nhóm theo kèo, nhắn riêng, tin chưa đọc, chặn; WebSocket đẩy tin mới |
-| `research` | lệnh `npm run export:research` | Xuất số liệu nghiên cứu ẩn danh (không có API) |
-| `report`, `admin` | `/api/posts/:id/report`…; lệnh `npm run admin` | Báo cáo kèo, phản hồi điểm danh; quản trị viên xử lý trên máy chủ (không có API quản trị) |
+| `research` | lệnh `npm run export:research`; `/api/admin/research` | Tính và xuất số liệu nghiên cứu ẩn danh (lệnh máy chủ và trang quản trị dùng chung) |
+| `report`, `admin` | `/api/posts/:id/report`…; `/api/admin/*`; lệnh `npm run admin` | Báo cáo kèo, phản hồi điểm danh; tài khoản và token quản trị riêng; trang quản trị và lệnh máy chủ dùng chung một tầng xử lý |
 | `rating` | `/api/posts/:id/ratings` | Đánh giá trình độ người cùng kèo sau buổi chơi |
 | `reliability` | `/api/users/me/reliability` | Độ tin cậy (tỷ lệ có mặt), hạn chế tham gia khi vắng nhiều (BR-21) |
 
@@ -62,7 +62,7 @@ Luồng xử lý khi người dùng bấm **"Tham gia kèo"**:
 3. `post.service` kiểm tra hạn chế tham gia (BR-21: vắng 2 lần trong 30 ngày → `409 JOIN_RESTRICTED`), rồi mở **transaction**: đọc kèo → `post.toRules()` → `rules.joinPost()` áp BR-06…BR-11 và BR-20 (kèo đang ẩn) → ghi lại danh sách người tham gia → ghi nhật ký `join` (và `full` nếu vừa đủ người) vào `postevents`.
 4. Nếu hai người bấm cùng lúc, MongoDB báo xung đột ghi cho transaction đến sau; transaction đó tự chạy lại, đọc thấy chỗ đã bị lấy và trả `409 NO_SLOT` / `POST_NOT_OPEN`.
 
-Sơ đồ tuần tự: ghép kèo (đăng → tìm → tham gia, kể cả trường hợp hai người cùng lấy chỗ cuối) ở trang 3, chia chi phí → thu tiền QR → ảnh chuyển khoản → đánh dấu đã trả ở trang 4, báo cáo kèo → tự ẩn → quản trị viên xử lý bằng lệnh ở trang 5 của [diagrams/api.drawio](diagrams/api.drawio).
+Sơ đồ tuần tự: ghép kèo (đăng → tìm → tham gia, kể cả trường hợp hai người cùng lấy chỗ cuối) ở trang 3, chia chi phí → thu tiền QR → ảnh chuyển khoản → đánh dấu đã trả ở trang 4, báo cáo kèo → tự ẩn → quản trị viên xử lý trên trang quản trị (hoặc bằng lệnh) ở trang 5 của [diagrams/api.drawio](diagrams/api.drawio).
 
 ### 3.2 Cấu trúc thư mục
 
@@ -79,13 +79,14 @@ backend/src/
 │  ├─ shuttle/            kho cầu
 │  ├─ chat/               model, service (quyền, thời hạn), hub WebSocket
 │  ├─ report/             báo cáo kèo, phản hồi điểm danh, tự ẩn kèo (BR-20)
-│  ├─ admin/              lệnh quản trị trên máy chủ, nhật ký thao tác
+│  ├─ admin/              tài khoản quản trị, API trang quản trị, lệnh máy chủ, nhật ký thao tác
 │  ├─ rating/             đánh giá trình độ sau buổi chơi
 │  ├─ reliability/        độ tin cậy, hạn chế tham gia (BR-21)
 │  └─ research/           tính số liệu và xuất CSV
 └─ utils/                 AppError, giờ VN, ảnh, email, VietQR, ngân hàng, số điện thoại, mật khẩu, script
 
 frontend/src/
+├─ admin/                 giao diện quản trị /quan-tri (gói tải sau riêng): khung, Tổng quan, Báo cáo, Người dùng, Nhật ký, Số liệu
 ├─ api/                   client.ts (axios, JWT, dịch mã lỗi) + mỗi tài nguyên một file
 ├─ components/            Layout, SideRail (máy tính), TabBar (điện thoại), bảng lọc, thẻ chi phí / thanh toán, ảnh, Icon…
 ├─ context/               AuthContext (đăng nhập), ChatContext (WebSocket, tin chưa đọc)
@@ -94,7 +95,7 @@ frontend/src/
 ├─ types.ts               kiểu dữ liệu dùng chung
 └─ styles/                CSS chia theo khu vực (index.css nạp theo thứ tự, biến màu ở tokens.css)
 
-e2e/                      14 luồng kiểm thử E2E trên Chrome (npm test)
+e2e/                      15 luồng kiểm thử E2E trên Chrome (npm test)
 ```
 
 ### 3.3 Nguyên tắc kỹ thuật
@@ -113,9 +114,8 @@ e2e/                      14 luồng kiểm thử E2E trên Chrome (npm test)
 | Khách (chưa đăng nhập) | Xem, tìm, lọc danh sách kèo; xem chi tiết kèo (không thấy chi phí, số điện thoại, số tài khoản); xem Tổng quan |
 | Người chơi (đã đăng nhập) | Mọi quyền của khách + đăng kèo, tham gia / rời kèo, Lịch sử, nhắn tin, kho cầu, gửi ảnh chuyển khoản, hồ sơ, Cài đặt |
 | Chủ kèo | Người chơi đã đăng kèo đó: hủy kèo (BR-13), nhập chi phí, đánh dấu đã trả, điểm danh, ảnh bìa / bill, sửa số liên hệ; không tự tham gia kèo của mình (BR-07) |
-| Người nghiên cứu (sinh viên) | Chạy lệnh xuất số liệu ẩn danh trên máy chủ ([DEPLOY.md](DEPLOY.md) mục 9) |
-
-Chưa có trang quản trị (US-26): xử lý vi phạm, nếu có, làm trực tiếp trên máy chủ.
+| Người nghiên cứu (sinh viên) | Tải số liệu ẩn danh ở trang quản trị, hoặc chạy lệnh trên máy chủ ([DEPLOY.md](DEPLOY.md) mục 9) |
+| Quản trị viên | Tài khoản riêng (bảng `admins`), không phải người chơi. Đăng nhập ở cùng trang, tự chuyển sang giao diện `/quan-tri`: Tổng quan, Báo cáo (khôi phục / ẩn kèo, xử lý phản hồi điểm danh), Người dùng (khóa / mở khóa), Nhật ký, Số liệu nghiên cứu ([DEPLOY.md](DEPLOY.md) mục 10) |
 
 ## 5. Chức năng
 
@@ -133,10 +133,10 @@ Chưa có trang quản trị (US-26): xử lý vi phạm, nếu có, làm trực
 | F10 | Ảnh chuyển khoản, email báo chủ kèo, nhãn "Chờ xác nhận" | Chi tiết kèo | `/posts/:id/proofs` | 4.14 · US-41 | Xong |
 | F11 | Nhắn tin nhóm theo kèo và nhắn riêng, thời gian thực, đếm tin chưa đọc, chặn | Lịch sử → Tin nhắn | `/chats/*`, `/api/ws` | 4.13 · US-40 | Xong |
 | F12 | Tổng quan (mọi tiện ích, tìm không dấu), Cài đặt (thanh dưới, Sáng / Tối / Theo máy), cài lên màn hình chính | Tổng quan, Cài đặt | `PUT /users/me/tab-bar` | 4.12, 4.8.3 · US-34, US-39 | Xong |
-| F13 | Nhật ký sự kiện của kèo, xuất số liệu nghiên cứu ẩn danh (CSV + `summary.txt` H1 – H3) | — (lệnh máy chủ) | — | 6.3 · US-22 | Xong |
+| F13 | Nhật ký sự kiện của kèo, xuất số liệu nghiên cứu ẩn danh (CSV + `summary.txt` H1 – H3) | Trang quản trị → Số liệu nghiên cứu; lệnh máy chủ | `/admin/research`, `/admin/research/download` | 6.3, 4.20 · US-22 | Xong |
 | F14 | Chống spam: giới hạn đăng ký, đăng nhập sai; giới hạn số kèo, chặn kèo trùng (BR-19) | Đăng kèo | `POST /posts` | 4.18 · US-24 | Xong |
 | F19 | Báo rời kèo sát giờ: tin tự động trong nhóm chat, danh sách cho chủ kèo | Chi tiết kèo, Tin nhắn | `DELETE /posts/:id/join` | 4.18 · US-31 | Xong |
-| F15 | Báo cáo kèo giả (tự tạm ẩn khi đủ 3 người báo, BR-20); quản trị bằng lệnh máy chủ: xem báo cáo, khôi phục / ẩn kèo, khóa tài khoản, xử lý phản hồi điểm danh | Chi tiết kèo; lệnh `npm run admin` | `POST /posts/:id/report` | US-25, US-26 | Xong |
+| F15 | Báo cáo kèo giả (tự tạm ẩn khi đủ 3 người báo, BR-20); quản trị trên trang quản trị (hoặc lệnh máy chủ): xem báo cáo, khôi phục / ẩn kèo, khóa tài khoản, xử lý phản hồi điểm danh, nhật ký | Chi tiết kèo; trang quản trị; lệnh `npm run admin` | `POST /posts/:id/report`, `/admin/*` | 4.20 · US-25, US-26 | Xong |
 | F16 | Thông báo email khi có người tham gia, nhắc trước giờ chơi | — | — | 4.6 · US-19, US-20 | **Bỏ** 28/11/2026, chuyển sang thông báo đẩy của app (giai đoạn 2) |
 | F17 | Độ tin cậy (đã chơi N kèo · có mặt X%), hạn chế người hay bùng kèo (BR-21), đánh giá trình độ sau buổi chơi; hiện cho người trong kèo và ở Hồ sơ | Chi tiết kèo, Hồ sơ | `GET /users/me/reliability`, `PUT /posts/:id/ratings` | 4.7 · US-21, US-29, US-30 | Xong |
 | F18 | App di động Android / iOS (React Native + Expo) | App | Dùng lại API hiện có | 8.x | Giai đoạn 2, sau đồ án |
@@ -188,7 +188,7 @@ Các tính năng 4.8.5 – 4.18 có quy tắc riêng, chưa đặt mã BR; mỗi
 | Độ tin cậy (US-29) | Tỉ lệ có mặt = (có mặt + 0,5 × rời sát giờ) / (có mặt + vắng + rời sát giờ); chỉ hiện khi có ít nhất 3 kèo được điểm danh; không tính kèo đã hủy và lần vắng có phản hồi đang chờ; chỉ người trong kèo thấy, không lộ ai đã ghi vắng | — | `user/reliability.test.js` |
 | Chi tiêu theo tháng (4.8.5) | 6 tháng gần nhất theo giờ VN; chỉ kèo đã diễn ra, chưa hủy; có khoản chi thì lấy phần của mình theo từng khoản, chưa có thì lấy giá dự kiến (đánh dấu ước tính) | — | `user/spending.test.js` |
 | Thanh dưới (4.12) | Đúng 3 tiện ích khác nhau trong danh mục; dữ liệu hỏng thì dùng mặc định | 400 | `user/tab-bar.test.js`, `features.test.ts` |
-| Quản trị (US-26) | Chỉ bằng lệnh máy chủ; mọi lệnh ghi bắt buộc lý do, ghi nhật ký `adminactions` cùng transaction; khóa tài khoản: không đăng nhập được, phiên cũ hết hiệu lực ngay, kèo sắp tới bị ẩn; khôi phục kèo đóng báo cáo đang chờ | 403 `ACCOUNT_LOCKED` | `admin/admin.test.js` |
+| Quản trị (US-26, WBS 4.20) | Trang quản trị và lệnh máy chủ; token quản trị riêng (`aud: admin`, 8 giờ), không dùng lẫn với token người chơi; mọi thao tác ghi bắt buộc lý do, ghi nhật ký `adminactions` cùng transaction; khóa tài khoản: không đăng nhập được, phiên cũ hết hiệu lực ngay, kèo sắp tới bị ẩn; khôi phục kèo đóng báo cáo đang chờ | 403 `ACCOUNT_LOCKED` | `admin/admin.test.js`, `admin-account.test.js`, `admin-web.test.js` |
 | Nhật ký và số liệu (6.3) | Mỗi thao tác ghi của kèo ghi sự kiện trong cùng transaction, chỉ mã và số (không tên, email, số điện thoại, tên sân); thao tác bị từ chối không ghi; xuất số liệu loại tài khoản demo / thử, mã kèo / người là mã giả HMAC | — | `post/events.test.js`, `research/*.test.js` |
 
 ### 6.3 Quy tắc đề xuất, chưa làm
@@ -231,4 +231,4 @@ Xem [README](../README.md) mục "Chạy dự án". Tài khoản mẫu sau `npm 
 | Test E2E trên Chrome | `cd e2e && npm install && npm test` ([TEST-REPORT.md](TEST-REPORT.md)) |
 | Smoke test máy chủ | `SMOKE_API_URL=https://…/api npm run smoke` (thư mục `backend`) |
 | Xuất số liệu nghiên cứu | `npm run export:research -- --from YYYY-MM-DD` trên máy chủ ([DEPLOY.md](DEPLOY.md) mục 9) |
-| Quản trị (báo cáo, khóa tài khoản) | `npm run admin -- help` trên máy chủ ([DEPLOY.md](DEPLOY.md) mục 10) |
+| Quản trị (báo cáo, khóa tài khoản) | Trang `/quan-tri`; hoặc `npm run admin -- help` trên máy chủ ([DEPLOY.md](DEPLOY.md) mục 10) |

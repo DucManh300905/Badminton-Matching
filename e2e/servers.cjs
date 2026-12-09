@@ -9,6 +9,9 @@ const { URL, API, OUT } = require('./lib.cjs');
 
 const ROOT = path.resolve(__dirname, '..');
 const BACKEND_LOG = path.join(OUT, 'backend.log');
+// Tài khoản quản trị cho luồng 15: backend tự tạo lúc khởi động nếu chưa có (WBS 4.20)
+const ADMIN_EMAIL = 'quantri@example.com';
+const ADMIN_PASSWORD = 'QuanTri@2026';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const up = async (url) => {
@@ -39,7 +42,7 @@ const startServers = async () => {
   const log = fs.openSync(BACKEND_LOG, 'w');
   const backend = spawn(process.execPath, ['src/server.js'], {
     cwd: path.join(ROOT, 'backend'),
-    env: { ...process.env, SMTP_USER: '', SMTP_PASS: '', NODE_ENV: 'development' },
+    env: { ...process.env, SMTP_USER: '', SMTP_PASS: '', NODE_ENV: 'development', ADMIN_EMAIL, ADMIN_PASSWORD },
     stdio: ['ignore', log, log],
   });
   const frontend = spawn(process.execPath, [path.join(ROOT, 'frontend/node_modules/vite/bin/vite.js'), '--port', '5173', '--strictPort'], {
@@ -64,4 +67,4 @@ const startServers = async () => {
   return stop;
 };
 
-module.exports = { ROOT, BACKEND_LOG, seed, startServers };
+module.exports = { ROOT, BACKEND_LOG, ADMIN_EMAIL, ADMIN_PASSWORD, seed, startServers };

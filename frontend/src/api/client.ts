@@ -2,6 +2,8 @@ import axios, { isAxiosError } from 'axios';
 
 export const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080/api';
 export const TOKEN_KEY = 'bm-token';
+/** Token quản trị (WBS 4.20) lưu riêng, không bao giờ gửi kèm API người chơi */
+export const ADMIN_TOKEN_KEY = 'bm-admin-token';
 /** Phát khi phiên đăng nhập hết hiệu lực; detail = mã lỗi (TOKEN_EXPIRED…) */
 export const UNAUTHORIZED_EVENT = 'bm:unauthorized';
 
@@ -23,29 +25,32 @@ const client = axios.create({
 });
 
 // localStorage có thể bị chặn (chế độ riêng tư, chính sách trình duyệt) → không để app sập
-export const tokenStore = {
+const makeTokenStore = (key: string) => ({
   get: () => {
     try {
-      return localStorage.getItem(TOKEN_KEY);
+      return localStorage.getItem(key);
     } catch {
       return null;
     }
   },
   set: (token: string) => {
     try {
-      localStorage.setItem(TOKEN_KEY, token);
+      localStorage.setItem(key, token);
     } catch {
       // bỏ qua: chỉ mất đăng nhập khi tải lại trang
     }
   },
   clear: () => {
     try {
-      localStorage.removeItem(TOKEN_KEY);
+      localStorage.removeItem(key);
     } catch {
       // bỏ qua
     }
   },
-};
+});
+
+export const tokenStore = makeTokenStore(TOKEN_KEY);
+export const adminTokenStore = makeTokenStore(ADMIN_TOKEN_KEY);
 
 // Tự gắn JWT vào mọi request
 client.interceptors.request.use((config) => {
@@ -102,6 +107,9 @@ const CODE_MESSAGES: Record<string, string> = {
   POST_LIMIT: 'Bạn đang có 3 kèo chưa diễn ra. Hủy bớt hoặc chờ kèo diễn ra rồi đăng tiếp.',
   DAILY_POST_LIMIT: 'Mỗi ngày đăng tối đa 5 kèo. Mai bạn đăng tiếp nhé.',
   NETWORK: 'Không kết nối được máy chủ. Kiểm tra mạng hoặc backend.',
+  // Trang quản trị (WBS 4.20)
+  NOT_ADMIN: 'Chỉ quản trị viên mới dùng được chức năng này.',
+  RESEARCH_NOT_CONFIGURED: 'Máy chủ chưa đặt RESEARCH_SALT nên chưa xuất được số liệu (docs/DEPLOY.md mục 9).',
 };
 
 /** Trường bị trùng → câu dễ hiểu (backend chỉ báo tên trường) */

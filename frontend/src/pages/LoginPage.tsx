@@ -8,7 +8,8 @@ import { useAuth } from '../context/AuthContext';
 export default function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
-  const from = (useLocation().state as { from?: string } | null)?.from ?? '/';
+  const state = useLocation().state as { from?: string; adminExpired?: boolean } | null;
+  const from = state?.from ?? '/';
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -20,8 +21,8 @@ export default function LoginPage() {
     setSubmitting(true);
     setError(null);
     try {
-      await login(email, password);
-      navigate(from, { replace: true });
+      const role = await login(email, password);
+      navigate(role === 'admin' ? '/quan-tri' : from, { replace: true });
     } catch (err) {
       setError(toApiError(err).message);
     } finally {
@@ -46,6 +47,7 @@ export default function LoginPage() {
         </section>
         <form onSubmit={handleSubmit} className="card stack">
           <h2 className="auth-card__title">Đăng nhập</h2>
+          {state?.adminExpired && !error && <Alert tone="info">Phiên quản trị đã hết hạn, vui lòng đăng nhập lại.</Alert>}
           {error && <Alert>{error}</Alert>}
           <div className="field">
             <label htmlFor="email" className="label">
