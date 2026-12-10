@@ -1,6 +1,6 @@
 # Thiết kế cơ sở dữ liệu — Badminton Matching
 
-> Cập nhật: 09/12/2026. MongoDB 8 + Mongoose 9. Database khi chạy trên máy: `badminton_matching`.
+> Cập nhật: 10/12/2026. MongoDB 8 + Mongoose 9. Database khi chạy trên máy: `badminton_matching`.
 > Tài liệu liên quan: [API.md](API.md) · [project.md](project.md) (quy tắc BR-xx)
 > Sơ đồ dữ liệu (3 trang: kèo, chi phí, kho cầu, nhật ký; nhắn tin; báo cáo, quản trị, đánh giá trình độ): [diagrams/database.drawio](diagrams/database.drawio), mở bằng https://app.diagrams.net hoặc extension Draw.io Integration trong VS Code.
 
@@ -25,9 +25,13 @@ Bản vẽ gốc: [diagrams/database.drawio](diagrams/database.drawio). Ký hi�
 
 *Hình 1. Người dùng, kèo, chi phí, kho cầu, nhật ký. Khung nét đứt là một document `posts`: người tham gia, khoản chi, khách nằm trong kèo nên đổi chỗ chỉ cần khóa một document. Số chỗ còn và phần tiền mỗi người không lưu mà tính khi đọc.*
 
-Sơ đồ phần nhắn tin (`conversations`, `messages`, `chatreads`, `blocks`): trang 2 của [diagrams/database.drawio](diagrams/database.drawio). Sơ đồ báo cáo, quản trị, đánh giá trình độ (`reports`, `adminactions`, `admins`, `levelratings`): trang 3.
+![Hình 2. Sơ đồ dữ liệu phần nhắn tin: conversations, messages, chatreads, blocks](diagrams/database-2-nhan-tin.png)
 
-*Nhắn tin: `messages` và `chatreads` nối với `conversations` qua `key` (chuỗi), không qua `_id`. Quyền nhắn tin không lưu mà tính từ `posts` ở mỗi lần đọc / gửi.*
+*Hình 2. Nhắn tin (trang 2 của bản vẽ gốc): `messages` và `chatreads` nối với `conversations` qua `key` (chuỗi), không qua `_id`. Quyền nhắn tin không lưu mà tính từ `posts` ở mỗi lần đọc / gửi.*
+
+![Hình 3. Sơ đồ dữ liệu phần báo cáo, quản trị, đánh giá trình độ: reports, adminactions, admins, levelratings](diagrams/database-3-bao-cao-quan-tri.png)
+
+*Hình 3. Báo cáo, quản trị, đánh giá trình độ (trang 3 của bản vẽ gốc): `reports`, `adminactions`, `admins`, `levelratings`. Mỗi file `.drawio` có ảnh PNG cho từng trang; sửa bản vẽ thì xuất lại ảnh của trang đó.*
 
 ## 3. Các collection
 

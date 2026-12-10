@@ -1,6 +1,6 @@
 # Tổng quan dự án — Badminton Matching
 
-> Đồ án cá nhân: An Đức Mạnh (MSSV 23110310). Cập nhật: 09/12/2026 (sau `v1.3.0`, thêm trang quản trị WBS 4.20).
+> Đồ án cá nhân: An Đức Mạnh (MSSV 23110310). Cập nhật: 10/12/2026 (bản `v1.4.0`).
 > Tài liệu liên quan: [Charter](01-project-charter.md) · [API.md](API.md) · [database.md](database.md) · [QUALITY.md](QUALITY.md) · [TEST-REPORT.md](TEST-REPORT.md) · [RISKS.md](RISKS.md) · [GIT.md](GIT.md)
 
 ## 1. Mục tiêu và phạm vi
@@ -62,7 +62,7 @@ Luồng xử lý khi người dùng bấm **"Tham gia kèo"**:
 3. `post.service` kiểm tra hạn chế tham gia (BR-21: vắng 2 lần trong 30 ngày → `409 JOIN_RESTRICTED`), rồi mở **transaction**: đọc kèo → `post.toRules()` → `rules.joinPost()` áp BR-06…BR-11 và BR-20 (kèo đang ẩn) → ghi lại danh sách người tham gia → ghi nhật ký `join` (và `full` nếu vừa đủ người) vào `postevents`.
 4. Nếu hai người bấm cùng lúc, MongoDB báo xung đột ghi cho transaction đến sau; transaction đó tự chạy lại, đọc thấy chỗ đã bị lấy và trả `409 NO_SLOT` / `POST_NOT_OPEN`.
 
-Sơ đồ tuần tự: ghép kèo (đăng → tìm → tham gia, kể cả trường hợp hai người cùng lấy chỗ cuối) ở trang 3, chia chi phí → thu tiền QR → ảnh chuyển khoản → đánh dấu đã trả ở trang 4, báo cáo kèo → tự ẩn → quản trị viên xử lý trên trang quản trị (hoặc bằng lệnh) ở trang 5 của [diagrams/api.drawio](diagrams/api.drawio).
+Sơ đồ tuần tự (ảnh từng trang của [diagrams/api.drawio](diagrams/api.drawio), giải thích trong [API.md](API.md) mục 2.1): [ghép kèo](diagrams/api-3-ghep-keo.png) (đăng → tìm → tham gia, kể cả trường hợp hai người cùng lấy chỗ cuối), [chia chi phí và thu tiền](diagrams/api-4-chi-phi-thu-tien.png) (thu tiền QR → ảnh chuyển khoản → đánh dấu đã trả), [báo cáo và quản trị](diagrams/api-5-bao-cao-quan-tri.png) (báo cáo kèo → tự ẩn → quản trị viên xử lý trên trang quản trị hoặc bằng lệnh).
 
 ### 3.2 Cấu trúc thư mục
 
