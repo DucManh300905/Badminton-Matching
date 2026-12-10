@@ -1,7 +1,7 @@
 # WBS – CẤU TRÚC PHÂN RÃ CÔNG VIỆC
 
 **Sinh viên thực hiện:** An Đức Mạnh – MSSV 23110310 · Đồ án cá nhân
-Phiên bản 2.0 – 24/11/2026 (theo Charter 2.0) · Phương pháp: phân rã theo **giai đoạn → gói công việc**. Mỗi gói công việc có sản phẩm đầu ra, ước lượng công và mức ưu tiên rõ ràng.
+Phiên bản 2.0 – 24/11/2026 (theo Charter 2.0), cập nhật trạng thái 10/12/2026 · Phương pháp: phân rã theo **giai đoạn → gói công việc**. Mỗi gói công việc có sản phẩm đầu ra, ước lượng công và mức ưu tiên rõ ràng.
 
 **Lộ trình 2 giai đoạn:** giai đoạn 1 là **ứng dụng web** (phạm vi đồ án, mục 1–4 của tài liệu này, 345 giờ công, **hạn hoàn thành 15/12/2026** ở mốc M5). Giai đoạn 2 là **app di động**, làm sau khi bảo vệ (mục 5), không tính vào khối lượng đồ án.
 
@@ -24,7 +24,7 @@ Bản vẽ gốc chỉnh sửa được: [diagrams/wbs-tong-quan.drawio](diagram
 | 1.2.1 | Lập WBS | Tài liệu này | M | 4 | 1.1.2 | Xong |
 | 1.2.2 | Lập Gantt chart | [03-gantt.md](03-gantt.md) | M | 3 | 1.2.1 | Xong |
 | 1.2.3 | Kế hoạch quản lý rủi ro + kế hoạch chất lượng | `docs/RISKS.md`, `docs/QUALITY.md` | M | 3 | 1.1.2 | Xong |
-| 1.3.1 | Nhật ký tiến độ hằng tuần | Weekly log (việc đã làm / kế hoạch / vướng mắc) | M | 5 | – | Đang làm |
+| 1.3.1 | Nhật ký tiến độ hằng tuần | Weekly log (việc đã làm / kế hoạch / vướng mắc): [PLAN.md](PLAN.md) | M | 5 | – | Đang làm (cập nhật đến 10/12) |
 | 1.3.2 | Gặp và báo cáo GVHD | Báo cáo 2 tuần/lần | M | 4 | – | Chưa |
 | **2** | **KHẢO SÁT & PHÂN TÍCH** | | | **21** | | |
 | 2.1.1 | Thiết kế bảng hỏi (kèm phiếu đồng ý): cách chia tiền hiện nay, bùng kèo, bùng tiền, thời gian nhắc nợ (đầu vào cho RQ1, RQ2) | Google Form | M | 3 | 1.1.2 | Chưa |
@@ -52,7 +52,7 @@ Bản vẽ gốc chỉnh sửa được: [diagrams/wbs-tong-quan.drawio](diagram
 | 4.5.3 | Trang cá nhân | UI profile | S | 5 | 4.4.1 | Xong |
 | 4.5.4 | Giao diện kiểu app trên điện thoại / máy tính bảng (dưới 1024px): thanh tab đáy, thanh tiêu đề có nút quay lại, chip lọc, nút hành động dính ở đáy; máy tính giữ bố cục web | `TabBar`, `PageHeader`, CSS | S | 8 | 4.5.2 | Xong |
 | 4.6 | Thông báo qua email | Module notify | S | 4 | 4.4.2 | **Bỏ** (28/11/2026: chuyển sang thông báo đẩy của app di động, WBS 8.7) |
-| 4.7 | Đánh giá uy tín sau kèo | API + UI rating | C | 6 | 4.4.2 | Chưa |
+| 4.7 | Đánh giá uy tín sau kèo | API + UI: đánh giá trình độ (US-21), độ tin cậy (US-29), phản hồi điểm danh (US-28) | C | 6 | 4.4.2 | Xong (08/12, `v1.3.0`) |
 | 4.8.1 | Thu tiền kèo bằng mã QR chuyển khoản (VietQR): số tài khoản trong hồ sơ, QR đúng số tiền từng người, chủ kèo đánh dấu đã trả | API + UI thanh toán kèo (US-32) | M | 6 | 4.4.2 | Xong |
 | 4.8.2 | **Chi phí theo từng khoản** (sân, cầu, nước, ăn, khác): chủ kèo thêm / sửa bất cứ lúc nào, chọn người cùng chịu từng khoản (có "Chọn tất cả"), thêm bạn không dùng app; mọi người trong kèo xem được; điểm danh; "còn thiếu" khi chi phí tăng sau khi đã trả. Thay cho bản chốt chi phí chia đều | API + UI chi phí kèo (US-33, US-28) | M | 10 | 4.8.1 | Xong |
 | 4.8.3 | Cài web lên màn hình chính (PWA: manifest, biểu tượng) | `manifest.webmanifest`, biểu tượng | S | 2 | 4.5.2 | Xong |
@@ -70,16 +70,16 @@ Bản vẽ gốc chỉnh sửa được: [diagrams/wbs-tong-quan.drawio](diagram
 | 4.18 | **Chống đăng kèo hàng loạt** (BR-19: 3 kèo chưa diễn ra, 5 kèo / ngày, chặn kèo trùng) và **báo rời kèo sát giờ** (tin tự động trong nhóm chat, danh sách cho chủ kèo) | `assertPostLimits`, `lateLeaveNotice` (US-24, US-31) | S | 4 | 4.4.2, 4.13 | Xong (03/12) |
 | 4.20 | **Trang quản trị**: tài khoản quản trị tách riêng (bảng `admins`, token riêng 8 giờ), đăng nhập chung trang với người chơi, tạo từ `.env` hoặc lệnh; giao diện riêng `/quan-tri` gồm Tổng quan, Báo cáo (khôi phục / ẩn kèo, xử lý phản hồi điểm danh), Người dùng (tìm, khóa / mở khóa), Nhật ký, Số liệu nghiên cứu (xem H1–H3, tải zip) | `modules/admin/*`, `frontend/src/admin/*`, API `/api/admin/*`, E2E luồng 15 (US-26, US-22) | S | 17 | 4.7, 6.3 | Xong (09/12) |
 | **5** | **KIỂM THỬ & ĐÁNH GIÁ** | | | **28** | | |
-| 5.1 | Unit test (liên tục, coverage ≥ 80%) | `backend/tests/` (Jest), test frontend (Vitest) | M | 12 | 4.1.2 | Đang làm |
+| 5.1 | Unit test (liên tục, coverage ≥ 80%) | `backend/tests/` (Jest), test frontend (Vitest) | M | 12 | 4.1.2 | Xong (09/12, `v1.4.0`: 357 + 122 test, coverage dòng 98,1%) |
 | 5.2 | Integration / API test | Jest + Supertest + MongoDB trong RAM | M | 6 | 4.4.2 | Xong |
 | 5.3 | E2E test cho 3 luồng chính (đăng, tìm, tham gia); thực tế làm 15 luồng | Thư mục `e2e/` (Puppeteer + Chrome), [TEST-REPORT.md](TEST-REPORT.md) | S | 5 | 4.5.2 | Xong (03/12) |
 | 5.5 | Usability test luồng đăng kèo, chia tiền theo khoản, thu tiền (≥ 8 người) | Tỉ lệ hoàn thành nhiệm vụ, thời gian, điểm SUS | M | 5 | 4.8.2 | Chưa |
 | **6** | **TRIỂN KHAI & PILOT** | | | **22** | | |
 | 6.1 | Deploy production | URL production (D6): https://sv26.bcse-vju.com (từ 08/12/2026; trước đó sv22) | M | 3 | 4.1.3 | Xong |
 | 6.2 | Pilot 2 tuần tại Hà Nội | Log hệ thống, phản hồi | M | 12 | 6.1 | Chưa |
-| 6.3 | Xuất số liệu thử nghiệm đã ẩn danh (US-22) và phân tích RQ1–RQ3: **nhật ký sự kiện của kèo (xong 28/11)**, **lệnh xuất CSV + `summary.txt` H1–H3 (xong 29/11)**, phân tích | CSV (D3), thống kê, điểm SUS | M | 7 | 6.2 | Đang làm |
+| 6.3 | Xuất số liệu thử nghiệm đã ẩn danh (US-22) và phân tích RQ1–RQ3: **nhật ký sự kiện của kèo (xong 28/11)**, **lệnh xuất CSV + `summary.txt` H1–H3 (xong 29/11)**, **xem và tải trên trang quản trị (xong 09/12)**, phân tích | CSV (D3), thống kê, điểm SUS | M | 7 | 6.2 | Đang làm |
 | **7** | **KẾT THÚC** | | | **29** | | |
-| 7.1 | Viết báo cáo đồ án | Báo cáo (D8) | M | 20 | 5.5, 6.3 | Chưa |
+| 7.1 | Viết báo cáo đồ án | Báo cáo (D8) | M | 20 | 5.5, 6.3 | Đang làm (bản đầy đủ 09/12; chờ số liệu thử nghiệm) |
 | 7.2 | Slide + video demo | Slide, video (D8) | M | 6 | 6.1 | Chưa |
 | 7.3 | Bảo vệ | – | M | 3 | 7.1, 7.2 | Chưa |
 | | **TỔNG GIAI ĐOẠN 1** | | | **345** | | |
@@ -121,7 +121,7 @@ Cỡ mẫu đã giảm so với kế hoạch ban đầu: khảo sát ≥ 30 ph�
 
 **Bổ sung 09/12/2026:** thêm 4.20 Trang quản trị (17h) theo yêu cầu: xuất số liệu và xử lý báo cáo bằng lệnh trên máy chủ bất tiện, nên làm giao diện quản trị riêng trên web (lệnh vẫn giữ). Đã làm xong. Tổng **345 giờ**.
 
-Nếu trễ so với lịch, cắt theo thứ tự: 4.7 Uy tín. 4.6 Thông báo email đã bỏ (28/11/2026); 5.3 E2E test và 3.4 Wireframe đã xong (03/12/2026). Xem [Gantt](03-gantt.md) mục 5.
+4.7 Uy tín đã xong (08/12/2026) nên không còn gói nào để cắt. 4.6 Thông báo email đã bỏ (28/11/2026); 5.3 E2E test và 3.4 Wireframe đã xong (03/12/2026). Xem [Gantt](03-gantt.md) mục 5.
 
 Giai đoạn 2 (app di động, mục 5) **không** nằm trong khối lượng trên và **không** được bắt đầu trước mốc M5.
 
