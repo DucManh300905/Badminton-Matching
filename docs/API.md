@@ -1,8 +1,8 @@
 # Đặc tả API — Badminton Matching
 
-> Cập nhật: 09/12/2026. Địa chỉ gốc khi chạy trên máy: `http://localhost:8080/api`.
+> Cập nhật: 10/12/2026. Địa chỉ gốc khi chạy trên máy: `http://localhost:8080/api`.
 > Tài liệu liên quan: [project.md](project.md) (quy tắc BR-xx) · [database.md](database.md)
-> Sơ đồ API (5 trang: kiến trúc, danh sách endpoint, luồng ghép kèo, luồng chi phí và thu tiền, luồng báo cáo và quản trị): [diagrams/api.drawio](diagrams/api.drawio), mở bằng https://app.diagrams.net hoặc extension Draw.io Integration trong VS Code.
+> Sơ đồ API (5 trang: kiến trúc, danh sách endpoint, luồng ghép kèo, luồng chi phí và thu tiền, luồng báo cáo và quản trị): [diagrams/api.drawio](diagrams/api.drawio), mở bằng https://app.diagrams.net hoặc extension Draw.io Integration trong VS Code. Mỗi trang có ảnh PNG trong [diagrams/](diagrams) (Hình 1 – 5); sửa file `.drawio` thì xuất lại ảnh của trang đó.
 
 ![Hình 1. Kiến trúc phân lớp của Badminton Matching: trình duyệt, Cloudflare, Nginx, Express, module nghiệp vụ, MongoDB, lệnh trên máy chủ, thư mục ảnh, Gmail SMTP](diagrams/API.drawio.png)
 
@@ -184,6 +184,10 @@ Phản hồi của các endpoint có giới hạn kèm header chuẩn `RateLimit
 
 ## 2. Danh sách endpoint
 
+![Hình 2. Danh sách endpoint theo nhóm: xác thực, người dùng, kèo, kho cầu, nhắn tin, quản trị, hệ thống; mỗi endpoint ghi quyền truy cập](diagrams/api-2-endpoint.png)
+
+*Hình 2. 64 endpoint REST và 1 WebSocket theo nhóm, màu chữ bên phải là quyền: công khai, tùy chọn, đăng nhập, người trong kèo, chủ kèo, quản trị.*
+
 | Phương thức | Đường dẫn | Đăng nhập | Mô tả |
 |---|---|:-:|---|
 | GET | `/health` | | Kiểm tra server đang chạy |
@@ -254,6 +258,20 @@ Phản hồi của các endpoint có giới hạn kèm header chuẩn `RateLimit
 Cột "Đăng nhập": **Có** = token người chơi · **QT** = token quản trị (mục 1.3, 3.6).
 
 Ảnh tải lên được phục vụ tĩnh tại `/uploads/avatars/<file>`, `/uploads/covers/<file>`, `/uploads/bills/<file>` và `/uploads/proofs/<file>` (không qua `/api`; máy chủ chạy thật do Nginx phục vụ).
+
+### 2.1 Sơ đồ tuần tự
+
+![Hình 3. Luồng ghép kèo: chủ kèo đăng kèo, người chơi tìm và tham gia; transaction giữ chỗ, hai người cùng lấy chỗ cuối](diagrams/api-3-ghep-keo.png)
+
+*Hình 3. Ghép kèo: đăng → tìm → tham gia. Tham gia chạy trong transaction; hai người cùng lấy chỗ cuối thì transaction sau bị xung đột, chạy lại và nhận `409 NO_SLOT`.*
+
+![Hình 4. Luồng chia chi phí và thu tiền bằng mã QR: lưu khoản chi, xem phần của mình và chuỗi VietQR, gửi ảnh chuyển khoản, chủ kèo đánh dấu đã trả](diagrams/api-4-chi-phi-thu-tien.png)
+
+*Hình 4. Chi phí và thu tiền: chủ kèo lưu khoản chi → người chơi thấy phần của mình kèm mã VietQR → gửi ảnh chuyển khoản (chủ kèo nhận email) → chủ kèo đánh dấu đã trả. Hệ thống không giữ tiền.*
+
+![Hình 5. Luồng báo cáo kèo và xử lý của quản trị viên: báo cáo, tự ẩn khi đủ 3 người, quản trị viên xem và khóa tài khoản trong một transaction](diagrams/api-5-bao-cao-quan-tri.png)
+
+*Hình 5. Báo cáo và quản trị: đủ 3 người báo cáo thì kèo tự ẩn (BR-20); quản trị viên xem báo cáo trên trang `/quan-tri` (hoặc bằng lệnh), xử lý kèm lý do, mọi thao tác ghi vào `adminactions`.*
 
 ## 3. Chi tiết endpoint
 
