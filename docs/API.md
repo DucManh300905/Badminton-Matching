@@ -1,8 +1,8 @@
 # Đặc tả API — Badminton Matching
 
-> Cập nhật: 10/12/2026. Địa chỉ gốc khi chạy trên máy: `http://localhost:8080/api`.
+> Cập nhật: 12/12/2026. Địa chỉ gốc khi chạy trên máy: `http://localhost:8080/api`.
 > Tài liệu liên quan: [project.md](project.md) (quy tắc BR-xx) · [database.md](database.md)
-> Sơ đồ API (5 trang: kiến trúc, danh sách endpoint, luồng ghép kèo, luồng chi phí và thu tiền, luồng báo cáo và quản trị): [diagrams/api.drawio](diagrams/api.drawio), mở bằng https://app.diagrams.net hoặc extension Draw.io Integration trong VS Code. Mỗi trang có ảnh PNG trong [diagrams/](diagrams) (Hình 1 – 5); sửa file `.drawio` thì xuất lại ảnh của trang đó.
+> Sơ đồ API (6 trang: kiến trúc, danh sách endpoint, luồng ghép kèo, luồng chi phí và thu tiền, luồng báo cáo và quản trị, phụ thuộc giữa các module): [diagrams/api.drawio](diagrams/api.drawio), mở bằng https://app.diagrams.net hoặc extension Draw.io Integration trong VS Code. Mỗi trang có ảnh PNG trong [diagrams/](diagrams) (Hình 1 – 6); sửa file `.drawio` thì xuất lại ảnh của trang đó.
 
 ![Hình 1. Kiến trúc phân lớp của Badminton Matching: trình duyệt, Cloudflare, Nginx, Express, module nghiệp vụ, MongoDB, lệnh trên máy chủ, thư mục ảnh, Gmail SMTP](diagrams/API.drawio.png)
 
@@ -272,6 +272,12 @@ Cột "Đăng nhập": **Có** = token người chơi · **QT** = token quản t
 ![Hình 5. Luồng báo cáo kèo và xử lý của quản trị viên: báo cáo, tự ẩn khi đủ 3 người, quản trị viên xem và khóa tài khoản trong một transaction](diagrams/api-5-bao-cao-quan-tri.png)
 
 *Hình 5. Báo cáo và quản trị: đủ 3 người báo cáo thì kèo tự ẩn (BR-20); quản trị viên xem báo cáo trên trang `/quan-tri` (hoặc bằng lệnh), xử lý kèm lý do, mọi thao tác ghi vào `adminactions`.*
+
+### 2.2 Phụ thuộc giữa các module
+
+![Hình 6. Phụ thuộc giữa các module backend: post ở giữa gọi rating, reliability, report, chat, shuttle; user, auth, admin, research và các mũi tên gọi service](diagrams/api-6-phu-thuoc-module.png)
+
+*Hình 6. Phụ thuộc giữa các module (theo các `require` trong `backend/src/modules`, v1.4.0). Mũi tên xanh: module gọi service hoặc hàm của module kia; `post` là trung tâm, gọi 5 module khác. Dòng "đọc model" trong mỗi khối: module đó truy vấn thẳng collection của module khác trong cùng CSDL, không qua service. Đây là đánh đổi của modular monolith: transaction gọn trong một CSDL; muốn tách một module thành dịch vụ riêng thì phải thay các chỗ đọc model đó bằng lời gọi service hoặc API.*
 
 ## 3. Chi tiết endpoint
 

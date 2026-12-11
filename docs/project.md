@@ -37,7 +37,7 @@ Phạm vi chi tiết, mục tiêu đo được và câu hỏi nghiên cứu RQ1 
 
 ### 3.1 Kiểu kiến trúc: modular monolith
 
-Một ứng dụng backend duy nhất, chia **theo chức năng** thành 10 module. Mỗi module tự chứa routes → controller → service → model. Quy tắc nghiệp vụ của kèo và chi phí tách thành hàm thuần (`post.rules.js`, `post.costs.js`), không phụ thuộc CSDL, nên kiểm thử nhanh và dễ đọc.
+Một ứng dụng backend duy nhất, chia **theo chức năng** thành 10 module. Mỗi module tự chứa routes → controller → service → model. Quy tắc nghiệp vụ của kèo và chi phí tách thành hàm thuần (`post.rules.js`, `post.costs.js`), không phụ thuộc CSDL, nên kiểm thử nhanh và dễ đọc. Module nào gọi module nào: [API.md](API.md) mục 2.2 (Hình 6).
 
 ![Kiến trúc phân lớp của API](diagrams/API.drawio.png)
 
